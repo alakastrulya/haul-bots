@@ -10,4 +10,4 @@ The current connection is direct TCP on port 27777. Devices on the same Wi-Fi ca
 
 ## Build
 
-The project uses Unity `6000.6.4f1`. Open it in Unity Hub and use **File → Build Profiles** to make an Android build. Android Build Support must be installed in Unity Hub. The initial scene is in Build Settings. Do not commit generated `Library`, `Temp`, or `Builds` folders.
+The project uses Unity `6000.6.4f1`. Install Android Build Support in Unity Hub, then choose **Haul Bots → Build Android APK**. Output goes to `Builds/HaulBots.apk`. For automation, use Unity's `-batchmode -quit -executeMethod HaulBots.Editor.HaulBotsBuild.BuildAndroid`. The initial scene is in Build Settings. Do not commit generated `Library`, `Temp`, or `Builds` folders.
