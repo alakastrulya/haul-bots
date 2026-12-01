@@ -166,8 +166,8 @@ namespace HaulBots.Networking
                     for (int i = 1; i < parts.Length; i++)
                     {
                         var fields = parts[i].Split(',');
-                        if (fields.Length == 3 && int.TryParse(fields[0], out var id))
-                            Players.Add(new LobbyPlayer(id, Decode(fields[1]), fields[2] == "1"));
+                        if (fields.Length == 3 && int.TryParse(fields[0], out var playerId))
+                            Players.Add(new LobbyPlayer(playerId, Decode(fields[1]), fields[2] == "1"));
                     }
                     Changed?.Invoke();
                 }
