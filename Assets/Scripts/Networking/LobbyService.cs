@@ -21,6 +21,9 @@ namespace HaulBots.Networking
         public string Error { get; private set; } = "";
         public bool IsHost { get; private set; }
         public bool IsConnected { get; private set; }
+        public bool IsConnecting { get; private set; }
+        public bool LocalReady => Players.Exists(p => p.Id == localId && p.Ready);
+        DateTime connectDeadline;
         public bool Started { get; private set; }
         public readonly List<LobbyPlayer> Players = new List<LobbyPlayer>();
 
@@ -35,6 +38,10 @@ namespace HaulBots.Networking
 
         public void Tick()
         {
+            if (IsConnecting && DateTime.UtcNow > connectDeadline)
+            {
+                CloseTransport(); Error = "Хост не ответил. Проверь IP и сеть Wi-Fi."; Changed?.Invoke();
+            }
             while (true)
             {
                 Action action;
@@ -75,11 +82,14 @@ namespace HaulBots.Networking
         {
             Close();
             localName = Clean(playerName);
-            code = code.Trim();
+            code = (code ?? "").Trim();
             if (code.Length != 6 || !int.TryParse(code, out _)) { Error = "Код комнаты должен содержать 6 цифр"; Changed?.Invoke(); return; }
             if (string.IsNullOrWhiteSpace(address)) { Error = "Введите IP адрес хоста"; Changed?.Invoke(); return; }
             cancellation = new CancellationTokenSource();
             RoomCode = code;
+            IsConnecting = true;
+            connectDeadline = DateTime.UtcNow.AddSeconds(10);
+            Changed?.Invoke();
             var token = cancellation.Token;
             ThreadPool.QueueUserWorkItem(_ =>
             {
@@ -93,7 +103,7 @@ namespace HaulBots.Networking
                     var peer = new Peer(client);
                     Post(() => { if (token.IsCancellationRequested) { peer.Close(); return; } server = peer; Send(peer, "HELLO|" + code + "|" + localName); ReadLoop(peer, token); });
                 }
-                catch (Exception e) { Post(() => { if (!token.IsCancellationRequested) { Error = "Подключение: " + e.Message; Changed?.Invoke(); } }); }
+                catch (Exception e) { Post(() => { if (!token.IsCancellationRequested) { CloseTransport(); Error = "Подключение: " + e.Message; Changed?.Invoke(); } }); }
             });
         }
 
@@ -158,7 +168,7 @@ namespace HaulBots.Networking
             }
             else
             {
-                if (parts[0] == "WELCOME" && parts.Length == 2 && int.TryParse(parts[1], out var id)) { localId = id; IsConnected = true; Error = ""; Changed?.Invoke(); }
+                if (parts[0] == "WELCOME" && parts.Length == 2 && int.TryParse(parts[1], out var id)) { localId = id; IsConnecting = false; IsConnected = true; Error = ""; Changed?.Invoke(); }
                 else if (parts[0] == "REJECT" && parts.Length == 2) { Error = parts[1]; CloseTransport(); Changed?.Invoke(); }
                 else if (parts[0] == "STATE" && parts.Length >= 2)
                 {
@@ -237,7 +247,7 @@ namespace HaulBots.Networking
             cancellation?.Cancel(); listener?.Stop(); listener = null;
             server?.Close(); server = null;
             foreach (var peer in peers) peer.Close();
-            peers.Clear(); IsConnected = false;
+            peers.Clear(); IsConnected = false; IsConnecting = false;
         }
         public void Dispose() { Close(); }
 
