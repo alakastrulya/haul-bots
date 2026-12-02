@@ -12,7 +12,7 @@ namespace HaulBots.Networking
         static readonly Color Ink = Hex("121622"), Panel = Hex("202838"), Muted = Hex("94A4BB"), Mint = Hex("79E2CA"), Gold = Hex("F8C971"), White = Hex("F1F5FA");
         RectTransform root;
         Font font;
-        bool dirty = true, joinPage;
+        bool dirty = true, joinPage, internet;
         bool Portrait => Screen.height > Screen.width;
         string playerName = "", address = "", code = "", notice = "";
         int lastWidth, lastHeight;
@@ -30,6 +30,9 @@ namespace HaulBots.Networking
         }
         void Awake()
         {
+            Application.runInBackground = true;
+            LobbyText.Load();
+            internet = PlayerPrefs.GetInt("HaulBots.Internet", 0) == 1;
             Lobby = new LobbyService();
             Lobby.Changed += Changed;
             playerName = PlayerPrefs.GetString("HaulBots.PlayerName", "Бот-01");
@@ -57,9 +60,14 @@ namespace HaulBots.Networking
             }
         }
         void Changed() { dirty = true; }
-        void Update() { Lobby.Tick(); }
+        void OnEnable()
+        {
+            if (Lobby == null) { Lobby = new LobbyService(); Lobby.Changed += Changed; dirty = true; }
+        }
+        void Update() { Lobby?.Tick(); }
         void LateUpdate()
         {
+            if (root == null || Lobby == null) return;
             if (lastWidth != Screen.width || lastHeight != Screen.height || lastSafe != Screen.safeArea)
             {
                 lastWidth = Screen.width; lastHeight = Screen.height; lastSafe = Screen.safeArea;
@@ -70,7 +78,7 @@ namespace HaulBots.Networking
             }
             if (dirty) { dirty = false; Draw(); }
         }
-        void OnDestroy() { if (Lobby != null) { Lobby.Changed -= Changed; Lobby.Dispose(); Lobby = null; } }
+        void OnDisable() { if (Lobby != null) { Lobby.Changed -= Changed; Lobby.Dispose(); Lobby = null; } }
         void SaveName()
         {
             playerName = playerName.Trim();
@@ -82,85 +90,101 @@ namespace HaulBots.Networking
             foreach (Transform child in root) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
             Label(root, "STAR STUDIO  /  CO-OP EXTRACTION", 20, 10, 800, 25, 18, Muted);
             Label(root, "HAUL BOTS", 20, 38, 750, 78, 64, White, true);
-            Label(root, "Собери команду. Забери ценности. Вернись целым.", 24, 122, 950, 40, 23, Muted);
-            Box(root, "Signal", Portrait ? 650 : 1130, 55, 12, 12, Mint);
-            Label(root, "ЭКИПАЖ  /  2–4", Portrait ? 674 : 1154, 41, 240, 40, 20, Mint, true);
+            Label(root, T("Собери команду. Забери ценности. Вернись целым."), 24, 122, 950, 40, 23, Muted);
+            string[] languages = { "RU", "EN", "ҚАЗ" };
+            for (int i = 0; i < languages.Length; i++)
+            {
+                var language = (LobbyLanguage)i;
+                Button(root, "Language" + i, languages[i], (Portrait ? 614 : 1094) + i * 92, 48, 84, 56,
+                    LobbyText.Language == language ? Mint : Muted, () => { LobbyText.Set(language); dirty = true; });
+            }
             var left = Frame(root, "Crew bay", 20, 185, Portrait ? 856 : 480, Portrait ? 300 : 610);
             if (Portrait)
             {
                 Hangar(left, 24, 22);
-                Label(left, "ТВОЙ БОТ", 480, 24, 350, 30, 20, Mint, true);
-                Label(left, "Большая\nдобыча ждёт.", 480, 64, 350, 94, 34, White, true);
-                Label(left, "Позывной", 480, 173, 350, 30, 20, Muted);
+                Label(left, T("ТВОЙ БОТ"), 480, 24, 350, 30, 20, Mint, true);
+                Label(left, T("Большая\nдобыча ждёт."), 480, 64, 350, 94, 34, White, true);
+                Label(left, T("Позывной"), 480, 173, 350, 30, 20, Muted);
                 if (Lobby.IsConnected || Lobby.IsConnecting) Label(left, playerName, 480, 214, 350, 62, 27, Mint, true);
-                else Field(left, "PlayerName", playerName, "Позывной", 480, 214, 350, 62, 20, v => playerName = v);
+                else Field(left, "PlayerName", playerName, T("Позывной"), 480, 214, 350, 62, 20, v => playerName = v);
             }
             else
             {
-                Label(left, "01   /   ГРУЗОВОЙ ОТСЕК", 26, 20, 430, 35, 20, Mint, true);
+                Label(left, T("01   /   ГРУЗОВОЙ ОТСЕК"), 26, 20, 430, 35, 20, Mint, true);
                 Hangar(left);
-                Label(left, "Маленькие боты.\nБольшая добыча.", 28, 355, 420, 92, 36, White, true);
-                Label(left, "Твой позывной", 28, 466, 420, 30, 20, Muted);
+                Label(left, T("Маленькие боты.\nБольшая добыча."), 28, 355, 420, 92, 36, White, true);
+                Label(left, T("Твой позывной"), 28, 466, 420, 30, 20, Muted);
                 if (Lobby.IsConnected || Lobby.IsConnecting) Label(left, playerName, 28, 507, 420, 65, 28, Mint, true);
-                else Field(left, "PlayerName", playerName, "Позывной", 28, 506, 424, 66, 20, v => playerName = v);
+                else Field(left, "PlayerName", playerName, T("Позывной"), 28, 506, 424, 66, 20, v => playerName = v);
             }
             var content = Frame(root, "Lobby panel", Portrait ? 20 : 524, Portrait ? 510 : 185, 856, 610);
             if (Lobby.IsConnected) Room(content);
             else if (joinPage) Join(content);
             else Home(content);
-            string status = !string.IsNullOrEmpty(Lobby.Error) ? Lobby.Error : notice;
+            string status = !string.IsNullOrEmpty(Lobby.Error) ? Lobby.Error : Lobby.IsConnecting ? T(Lobby.IsHost ? "Создаём комнату…" : "Подключаемся…") : T(notice);
             Label(root, status, 24, Portrait ? 1130 : 801, Portrait ? 850 : 1350, 65, 21, string.IsNullOrEmpty(Lobby.Error) ? Mint : Gold);
         }
         void Home(RectTransform p)
         {
-            Label(p, "02   /   НАЧАЛО СМЕНЫ", 32, 24, 790, 32, 20, Muted, true);
-            Label(p, "Работа лучше в команде", 32, 77, 790, 65, 42, White, true);
-            Label(p, "Открой отсек для друзей или присоединись к их экипажу.", 32, 151, 790, 52, 23, Muted);
+            Label(p, T("02   /   НАЧАЛО СМЕНЫ"), 32, 24, 790, 32, 20, Muted, true);
+            Label(p, T("Работа лучше в команде"), 32, 77, 790, 65, 42, White, true);
+            Label(p, T("Открой отсек для друзей или присоединись к их экипажу."), 32, 151, 790, 52, 23, Muted);
             var a = Frame(p, "Create card", 32, 225, 380, 246);
-            Label(a, "01  /  КАПИТАН", 22, 16, 336, 30, 19, Mint, true);
-            Label(a, "Твоя команда", 22, 65, 336, 47, 30, White, true);
-            Label(a, "Пригласи до трёх друзей", 22, 120, 336, 36, 21, Muted);
-            Button(a, "CreateRoom", "Создать комнату", 18, 170, 344, 60, Mint, () => { SaveName(); notice = ""; Lobby.Host(playerName); });
+            Label(a, T("01  /  КАПИТАН"), 22, 16, 336, 30, 19, Mint, true);
+            Label(a, T("Твоя команда"), 22, 65, 336, 47, 30, White, true);
+            Label(a, T("Пригласи до трёх друзей"), 22, 120, 336, 36, 21, Muted);
+            Button(a, "CreateRoom", T(Lobby.IsConnecting ? "Отмена" : "Создать комнату"), 18, 170, 344, 60, Mint, () => { SaveName(); notice = ""; if (Lobby.IsConnecting) Lobby.Close(); else if (internet) Lobby.HostInternet(playerName); else Lobby.Host(playerName); });
             var b = Frame(p, "Join card", 440, 225, 384, 246);
-            Label(b, "02  /  ЭКИПАЖ", 22, 16, 340, 30, 19, Gold, true);
-            Label(b, "Тебя уже ждут", 22, 65, 340, 47, 30, White, true);
-            Label(b, "Подключись к друзьям", 22, 120, 340, 36, 21, Muted);
-            Button(b, "OpenJoin", "Ввести код", 18, 170, 348, 60, Gold, () => { joinPage = true; notice = ""; dirty = true; });
-            Label(p, "ЛОКАЛЬНАЯ СЕТЬ", 32, 512, 790, 30, 18, Mint, true);
-            Label(p, "Подключите устройства к одной сети Wi-Fi.", 32, 546, 790, 35, 22, Muted);
+            Label(b, T("02  /  ЭКИПАЖ"), 22, 16, 340, 30, 19, Gold, true);
+            Label(b, T("Тебя уже ждут"), 22, 65, 340, 47, 30, White, true);
+            Label(b, T("Подключись к друзьям"), 22, 120, 340, 36, 21, Muted);
+            var joinButton = Button(b, "OpenJoin", T("Ввести код"), 18, 170, 348, 60, Gold, () => { joinPage = true; notice = ""; dirty = true; });
+            joinButton.interactable = !Lobby.IsConnecting;
+            var lan = Button(p, "ModeLAN", T("ЛОКАЛЬНАЯ СЕТЬ"), 32, 490, 380, 52, internet ? Muted : Mint, () => SetMode(false));
+            var online = Button(p, "ModeOnline", T("ИНТЕРНЕТ"), 440, 490, 384, 52, internet ? Mint : Muted, () => SetMode(true));
+            lan.interactable = online.interactable = !Lobby.IsConnecting;
+            Label(p, T(internet ? "Играй с друзьями из любой сети по коду комнаты." : "Подключите устройства к одной сети Wi-Fi."), 32, 548, 790, 50, 22, Muted);
+        }
+        void SetMode(bool value)
+        {
+            internet = value; code = ""; notice = "";
+            Lobby.Close(); PlayerPrefs.SetInt("HaulBots.Internet", value ? 1 : 0); dirty = true;
         }
         void Join(RectTransform p)
         {
-            Label(p, "02   /   ПОДКЛЮЧЕНИЕ", 32, 24, 790, 32, 20, Muted, true);
-            Label(p, "Найди свой экипаж", 32, 77, 790, 65, 42, White, true);
-            Label(p, "Попроси у капитана IP и код из его лобби.", 32, 150, 790, 40, 23, Muted);
-            Label(p, "IP капитана", 32, 216, 790, 30, 21, Muted);
-            Field(p, "HostAddress", address, "Например, 192.168.1.10", 32, 256, 790, 72, 64, v => address = v);
-            Label(p, "Код комнаты", 32, 346, 790, 30, 21, Muted);
-            Field(p, "RoomCode", code, "6 цифр", 32, 386, 790, 72, 6, v => code = v, true);
-            Button(p, "Back", Lobby.IsConnecting ? "Отмена" : "Назад", 32, 500, 234, 76, Muted, () => { Lobby.Close(); joinPage = false; dirty = true; });
-            var connect = Button(p, "JoinRoom", Lobby.IsConnecting ? "Подключаемся…" : "Войти в комнату", 290, 500, 532, 76, Mint, () => { SaveName(); notice = ""; Lobby.Join(address, code, playerName); });
+            Label(p, T("02   /   ПОДКЛЮЧЕНИЕ"), 32, 24, 790, 32, 20, Muted, true);
+            Label(p, T("Найди свой экипаж"), 32, 77, 790, 65, 42, White, true);
+            Label(p, T(internet ? "Попроси у капитана код интернет-комнаты." : "Попроси у капитана IP и код из его лобби."), 32, 150, 790, 40, 23, Muted);
+            if (!internet)
+            {
+                Label(p, T("IP капитана"), 32, 216, 790, 30, 21, Muted);
+                Field(p, "HostAddress", address, T("Например, 192.168.1.10"), 32, 256, 790, 72, 64, v => address = v);
+            }
+            Label(p, T("Код комнаты"), 32, internet ? 236 : 346, 790, 30, 21, Muted);
+            Field(p, "RoomCode", code, T(internet ? "Буквы и цифры" : "6 цифр"), 32, internet ? 280 : 386, 790, 72, internet ? 12 : 6, v => code = v, !internet);
+            Button(p, "Back", Lobby.IsConnecting ? T("Отмена") : T("Назад"), 32, 500, 234, 76, Muted, () => { Lobby.Close(); joinPage = false; dirty = true; });
+            var connect = Button(p, "JoinRoom", Lobby.IsConnecting ? T("Подключаемся…") : T("Войти в комнату"), 290, 500, 532, 76, Mint, () => { SaveName(); notice = ""; if (internet) Lobby.JoinInternet(code, playerName); else Lobby.Join(address, code, playerName); });
             connect.interactable = !Lobby.IsConnecting;
         }
         void Room(RectTransform p)
         {
-            Label(p, Lobby.Started ? "02   /   ЭКИПАЖ СОБРАН" : "02   /   КОМНАТА ЭКИПАЖА", 32, 24, 790, 32, 20, Mint, true);
-            Label(p, "КОД  " + Lobby.RoomCode, 32, 72, 520, 62, 42, White, true);
-            Button(p, "CopyCode", "Копировать", 590, 72, 232, 60, Gold, () => { GUIUtility.systemCopyBuffer = Lobby.RoomCode; notice = "Код скопирован"; dirty = true; });
-            Label(p, Lobby.IsHost ? "IP: " + LocalAddress() + "   •   одна сеть Wi-Fi" : "На связи с капитаном", 32, 142, 790, 35, 21, Muted);
+            Label(p, Lobby.Started ? T("02   /   ЭКИПАЖ СОБРАН") : T("02   /   КОМНАТА ЭКИПАЖА"), 32, 24, 790, 32, 20, Mint, true);
+            Label(p, T("КОД  ") + Lobby.RoomCode, 32, 72, 520, 62, 42, White, true);
+            Button(p, "CopyCode", T("Копировать"), 590, 72, 232, 60, Gold, () => { GUIUtility.systemCopyBuffer = Lobby.RoomCode; notice = "Код скопирован"; dirty = true; });
+            Label(p, Lobby.IsInternet ? T("Подключение через интернет") : Lobby.IsHost ? "IP: " + LocalAddress() + T("   •   одна сеть Wi-Fi") : T("На связи с капитаном"), 32, 142, 790, 35, 21, Muted);
             for (int i = 0; i < 4; i++)
             {
                 var row = Frame(p, "Crew slot " + i, 32, 198 + i * 62, 790, 54);
                 bool occupied = i < Lobby.Players.Count;
                 Label(row, "0" + (i + 1), 16, 4, 60, 44, 22, occupied ? Mint : Muted, true);
-                Label(row, occupied ? Lobby.Players[i].Name : "Ожидаем бота…", 82, 4, 450, 44, 24, occupied ? White : Muted);
-                Label(row, occupied ? (Lobby.Players[i].Ready ? "ГОТОВ" : "НЕ ГОТОВ") : "—", 560, 4, 210, 44, 19, occupied && Lobby.Players[i].Ready ? Mint : Muted, true);
+                Label(row, occupied ? Lobby.Players[i].Name : T("Ожидаем бота…"), 82, 4, 450, 44, 24, occupied ? White : Muted);
+                Label(row, occupied ? (Lobby.Players[i].Ready ? T("ГОТОВ") : T("НЕ ГОТОВ")) : "—", 560, 4, 210, 44, 19, occupied && Lobby.Players[i].Ready ? Mint : Muted, true);
             }
-            Label(p, Lobby.Started ? "Экипаж готов. Игровая сцена ещё в разработке." : Lobby.CanStart ? "Все готовы. Капитан может начать смену." : "Для старта нужны 2–4 готовых игрока.", 32, 452, 790, 37, 21, Gold);
-            Button(p, "LeaveRoom", "Выйти", 32, 508, 180, 68, Muted, () => { Lobby.Close(); notice = "Ты вышла из комнаты"; });
-            var ready = Button(p, "ToggleReady", Lobby.LocalReady ? "Не готов" : "Я готов!", 228, 508, 260, 68, Mint, () => Lobby.SetReady(!Lobby.LocalReady));
+            Label(p, Lobby.Started ? T("Экипаж готов. Игровая сцена ещё в разработке.") : Lobby.CanStart ? T("Все готовы. Капитан может начать смену.") : T("Для старта нужны 2–4 готовых игрока."), 32, 452, 790, 37, 21, Gold);
+            Button(p, "LeaveRoom", T("Выйти"), 32, 508, 180, 68, Muted, () => { Lobby.Close(); notice = "Ты вышла из комнаты"; });
+            var ready = Button(p, "ToggleReady", Lobby.LocalReady ? T("Не готов") : T("Я готов!"), 228, 508, 260, 68, Mint, () => Lobby.SetReady(!Lobby.LocalReady));
             ready.interactable = !Lobby.Started;
-            var start = Button(p, "StartMatch", Lobby.Started ? "Собрались!" : "Начать смену", 504, 508, 318, 68, Gold, () => Lobby.StartMatch());
+            var start = Button(p, "StartMatch", Lobby.Started ? T("Собрались!") : T("Начать смену"), 504, 508, 318, 68, Gold, () => Lobby.StartMatch());
             start.interactable = Lobby.CanStart;
         }
         void Hangar(RectTransform p, float x = 24, float y = 76)
@@ -204,6 +228,7 @@ namespace HaulBots.Networking
         Text Label(Transform p, string value, float x, float y, float w, float h, int size, Color color, bool bold = false)
         {
             var t = Rect(p, value, x, y, w, h).gameObject.AddComponent<Text>(); t.font = font; t.text = value; t.fontSize = size; t.color = color;
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = Mathf.Max(16, size - 6); t.resizeTextMaxSize = size;
             t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal; t.alignment = TextAnchor.MiddleLeft; t.raycastTarget = false; return t;
         }
         Button Button(Transform p, string name, string title, float x, float y, float w, float h, Color color, UnityEngine.Events.UnityAction action)
@@ -225,12 +250,13 @@ namespace HaulBots.Networking
             input.contentType = digits ? InputField.ContentType.IntegerNumber : InputField.ContentType.Standard;
             input.text = value; input.interactable = !Lobby.IsConnecting; input.onValueChanged.AddListener(change);
         }
+        static string T(string key) => LobbyText.Get(key);
         static Color Hex(string value) { ColorUtility.TryParseHtmlString("#" + value, out var c); return c; }
         static string LocalAddress()
         {
             try { foreach (var ip in System.Net.Dns.GetHostAddresses(System.Net.Dns.GetHostName())) if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !System.Net.IPAddress.IsLoopback(ip)) return ip.ToString(); }
             catch (System.Exception) { }
-            return "посмотри в настройках Wi-Fi";
+            return T("посмотри в настройках Wi-Fi");
         }
     }
 }
