@@ -148,11 +148,12 @@ namespace HaulBots.Networking
             Label(p, "КОД  " + Lobby.RoomCode, 32, 72, 520, 62, 42, White, true);
             Button(p, "CopyCode", "Копировать", 590, 72, 232, 60, Gold, () => { GUIUtility.systemCopyBuffer = Lobby.RoomCode; notice = "Код скопирован"; dirty = true; });
             Label(p, Lobby.IsHost ? "IP: " + LocalAddress() + "   •   одна сеть Wi-Fi" : "На связи с капитаном", 32, 142, 790, 35, 21, Muted);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < LobbyService.MaxPlayers; i++)
             {
                 var row = Frame(p, "Crew slot " + i, 32, 198 + i * 62, 790, 54);
                 bool occupied = i < Lobby.Players.Count;
-                Label(row, "0" + (i + 1), 16, 4, 60, 44, 22, occupied ? Mint : Muted, true);
+                if (occupied) Robot(row, 8, 2, 50, i);
+                else Label(row, "0" + (i + 1), 16, 4, 60, 44, 22, occupied ? Mint : Muted, true);
                 Label(row, occupied ? Lobby.Players[i].Name : "Ожидаем бота…", 82, 4, 450, 44, 24, occupied ? White : Muted);
                 Label(row, occupied ? (Lobby.Players[i].Ready ? "ГОТОВ" : "НЕ ГОТОВ") : "—", 560, 4, 210, 44, 19, occupied && Lobby.Players[i].Ready ? Mint : Muted, true);
             }
@@ -171,20 +172,17 @@ namespace HaulBots.Networking
             for (int i = 0; i < 11; i++) Box(art, "Hazard marking", i * 39, 242, 22, 8, Gold);
             Box(art, "Crate", 316, 152, 84, 60, Hex("6B5961"));
             Box(art, "Crate stripe", 350, 152, 12, 60, Gold);
-            Robot(art, 56, 74, Mint, .85f);
-            Robot(art, 179, 49, Gold, 1.05f);
+            Robot(art, 40, 72, 145, 1);
+            Robot(art, 154, 40, 180, 0);
             Label(art, "BAY 01", 13, 8, 180, 28, 17, Muted, true);
         }
-        void Robot(Transform p, float x, float y, Color color, float scale)
+        void Robot(Transform parent, float x, float y, float size, int slot)
         {
-            var r = Rect(p, "Haul bot", x, y, 116, 162); r.localScale = Vector3.one * scale;
-            Box(r, "Antenna", 55, 0, 7, 23, Muted); Box(r, "Signal", 49, 0, 19, 10, Mint);
-            Box(r, "Shell shadow", 5, 26, 108, 76, Ink); Box(r, "Shell", 0, 19, 108, 76, color);
-            Box(r, "Visor", 12, 35, 84, 37, Ink);
-            Box(r, "Left eye", 27, 45, 13, 16, White); Box(r, "Right eye", 68, 45, 13, 16, White);
-            Box(r, "Torso", 19, 101, 70, 36, color); Box(r, "Badge", 43, 108, 22, 12, Ink);
-            Box(r, "Arm L", 0, 105, 13, 32, Muted); Box(r, "Arm R", 96, 105, 13, 32, Muted);
-            Box(r, "Wheel L", 18, 140, 25, 23, Ink); Box(r, "Wheel R", 65, 140, 25, 23, Ink);
+            var bot = Rect(parent, "Haul bot", x, y, size, size).gameObject;
+            var portrait = bot.AddComponent<Image>();
+            portrait.preserveAspect = true;
+            portrait.raycastTarget = false;
+            bot.AddComponent<CrewSpriteAnimator>().SetSlot(slot);
         }
         RectTransform Rect(Transform parent, string name, float x, float y, float w, float h)
         {
