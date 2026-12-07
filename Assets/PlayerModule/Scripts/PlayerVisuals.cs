@@ -3,6 +3,8 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerController), typeof(PlayerGrab))]
 public sealed class PlayerVisuals : MonoBehaviour
 {
+    private static readonly Color GrabBeamColor = new Color(1f, 0.91f, 0.68f, 0.8f);
+
     public enum VisualState
     {
         Idle,
@@ -35,6 +37,7 @@ public sealed class PlayerVisuals : MonoBehaviour
 
     private PlayerController controller;
     private PlayerGrab grab;
+    private LineRenderer grabTether;
     private GrabbableItem previousItem;
     private Vector3 leftHandPosition;
     private Vector3 leftHandVelocity;
@@ -56,6 +59,20 @@ public sealed class PlayerVisuals : MonoBehaviour
         controller = GetComponent<PlayerController>();
         grab = GetComponent<PlayerGrab>();
 
+        Transform tetherTransform = transform.Find("Grab Tether");
+        if (tetherTransform == null || !tetherTransform.TryGetComponent(out grabTether))
+        {
+            Debug.LogError("PlayerVisuals requires the existing Grab Tether LineRenderer.", this);
+        }
+        else
+        {
+            grabTether.positionCount = 2;
+            grabTether.useWorldSpace = true;
+            grabTether.startColor = GrabBeamColor;
+            grabTether.endColor = GrabBeamColor;
+            grabTether.enabled = false;
+        }
+
         ConfigureArm(leftArm, 0.24f);
         ConfigureArm(leftArmHighlight, 0.14f);
         ConfigureArm(rightArm, 0.24f);
@@ -71,6 +88,30 @@ public sealed class PlayerVisuals : MonoBehaviour
         GrabbableItem heldItem = grab.HeldItem;
         UpdateState(heldItem, deltaTime);
         UpdateArms(heldItem, deltaTime);
+        UpdateGrabTether(heldItem);
+    }
+
+    private void UpdateGrabTether(GrabbableItem heldItem)
+    {
+        if (grabTether == null)
+            return;
+
+        if (heldItem == null)
+        {
+            grabTether.enabled = false;
+            return;
+        }
+
+        Vector3 leftHand = visualRoot.TransformPoint(leftHandIdle);
+        Vector3 rightHand = visualRoot.TransformPoint(rightHandIdle);
+        Vector3 itemPosition = heldItem.transform.position;
+        Vector3 origin = (itemPosition - leftHand).sqrMagnitude <= (itemPosition - rightHand).sqrMagnitude
+            ? leftHand
+            : rightHand;
+
+        grabTether.SetPosition(0, origin);
+        grabTether.SetPosition(1, itemPosition);
+        grabTether.enabled = true;
     }
 
     private void UpdateState(GrabbableItem heldItem, float deltaTime)

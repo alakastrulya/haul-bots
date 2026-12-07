@@ -441,6 +441,7 @@ GameObject:
   - component: {fileID: 4219144537654706229}
   - component: {fileID: 8795608712466031060}
   - component: {fileID: 7678428892830344191}
+  - component: {fileID: 8446942339984938369}
   m_Layer: 0
   m_Name: Visual Body
   m_TagString: Untagged
@@ -457,8 +458,8 @@ Transform:
   m_GameObject: {fileID: 1118432189165071559}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -0.5625, z: 0}
+  m_LocalScale: {x: 1.21, y: 1.09375, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7283581217602236249}
@@ -512,7 +513,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: b36aa1c4717c74491a4a6d9c4022466e, type: 3}
+  m_Sprite: {fileID: 100000, guid: 7751da1f20ae42d293a509669720cfd6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -530,7 +531,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1118432189165071559}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ba49c621dcd8443db8c5a58b9e2e7a4d, type: 3}
   m_Name: 
@@ -548,6 +549,20 @@ MonoBehaviour:
   leftWalk: {fileID: 21300000, guid: b104f0e856d224563a203bc712b5882f, type: 3}
   rightIdle: {fileID: 21300000, guid: 9f0b912a5befc4fff8844ca91363a450, type: 3}
   rightWalk: {fileID: 21300000, guid: 9dd6e0d8e8a9f43d98837d26e35c3216, type: 3}
+--- !u!114 &8446942339984938369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118432189165071559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25589b7d7d294ffa944653007a4924c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaulBots.CrewSpriteAnimator
+  slot: 0
+  action: 0
 --- !u!1 &1290278286638589961
 GameObject:
   m_ObjectHideFlags: 0
@@ -797,6 +812,7 @@ GameObject:
   - component: {fileID: 7097875485558305143}
   - component: {fileID: 3931685999665022844}
   - component: {fileID: 8426938486963911689}
+  - component: {fileID: 3023548572790334980}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -917,7 +933,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerGrab
   inputActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   grabRange: 1.2
-  tetherLength: 0.6
   maximumCarryDistance: 3
   rotationSpeed: 150
   holdOffset: {x: 0, y: 0.55}
@@ -961,6 +976,22 @@ MonoBehaviour:
   leftHandIdle: {x: -0.42, y: -0.1}
   rightHandIdle: {x: 0.42, y: -0.1}
   armGripSpacing: 0.55
+--- !u!114 &3023548572790334980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3709391964770793749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a295b31c8f02e4c40bbf4697c0493ea0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCrewAnimationBridge
+  crewAnimator: {fileID: 8446942339984938369}
+  characterRenderer: {fileID: 8795608712466031060}
+  crewSlot: 0
+  movementDeadZone: 0.0001
 --- !u!1 &4028808334884950507
 GameObject:
   m_ObjectHideFlags: 0
