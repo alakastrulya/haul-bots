@@ -6,10 +6,12 @@ using UnityEngine.InputSystem.UI;
 namespace HaulBots.Networking
 {
     /// <summary>Touch-capable lobby UI. Gameplay subscribes to Lobby.MatchStarted.</summary>
-    public sealed class LobbyBootstrap : MonoBehaviour
+    public sealed partial class LobbyBootstrap : MonoBehaviour
     {
         public static LobbyService Lobby { get; private set; }
-        static readonly Color Ink = Hex("121622"), Panel = Hex("202838"), Muted = Hex("94A4BB"), Mint = Hex("79E2CA"), Gold = Hex("F8C971"), White = Hex("F1F5FA");
+        static Color Panel => GamePreferences.HighContrast ? Hex("111725") : Hex("202838");
+        static Color Muted => GamePreferences.HighContrast ? Hex("CED8E8") : Hex("94A4BB");
+        static readonly Color Ink = Hex("121622"), Mint = Hex("79E2CA"), Gold = Hex("F8C971"), White = Hex("F1F5FA");
         RectTransform root;
         Font font;
         bool dirty = true, joinPage, internet;
@@ -32,6 +34,8 @@ namespace HaulBots.Networking
         {
             Application.runInBackground = true;
             LobbyText.Load();
+            GamePreferences.Load();
+            CreateUiAudio();
             internet = PlayerPrefs.GetInt("HaulBots.Internet", 0) == 1;
             Lobby = new LobbyService();
             Lobby.Changed += Changed;
@@ -59,12 +63,24 @@ namespace HaulBots.Networking
                 events.gameObject.AddComponent<InputSystemUIInputModule>();
             }
         }
-        void Changed() { dirty = true; }
+        void Changed() { if (!settingsOpen) dirty = true; }
         void OnEnable()
         {
-            if (Lobby == null) { Lobby = new LobbyService(); Lobby.Changed += Changed; dirty = true; }
+            if (Lobby == null) { LobbyText.Load(); GamePreferences.Load(); Lobby = new LobbyService(); Lobby.Changed += Changed; dirty = true; }
         }
-        void Update() { Lobby?.Tick(); }
+        void Update()
+        {
+            Lobby?.Tick(); GamePreferences.Tick();
+            if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                if (confirmReset) { confirmReset = false; dirty = true; }
+                else SetSettingsOpen(!settingsOpen);
+            }
+        }
+        void OnApplicationPause(bool paused) { if (paused) GamePreferences.Save(); }
+        void OnApplicationQuit() { GamePreferences.Save(); }
+        void OnDestroy() { if (uiClick != null) Destroy(uiClick); }
+
         void LateUpdate()
         {
             if (root == null || Lobby == null) return;
@@ -78,7 +94,7 @@ namespace HaulBots.Networking
             }
             if (dirty) { dirty = false; Draw(); }
         }
-        void OnDisable() { if (Lobby != null) { Lobby.Changed -= Changed; Lobby.Dispose(); Lobby = null; } }
+        void OnDisable() { GamePreferences.Save(); if (Lobby != null) { Lobby.Changed -= Changed; Lobby.Dispose(); Lobby = null; } }
         void SaveName()
         {
             playerName = playerName.Trim();
@@ -91,13 +107,7 @@ namespace HaulBots.Networking
             Label(root, "STAR STUDIO  /  CO-OP EXTRACTION", 20, 10, 800, 25, 18, Muted);
             Label(root, "HAUL BOTS", 20, 38, 750, 78, 64, White, true);
             Label(root, T("Собери команду. Забери ценности. Вернись целым."), 24, 122, 950, 40, 23, Muted);
-            string[] languages = { "RU", "EN", "ҚАЗ" };
-            for (int i = 0; i < languages.Length; i++)
-            {
-                var language = (LobbyLanguage)i;
-                Button(root, "Language" + i, languages[i], (Portrait ? 614 : 1094) + i * 92, 48, 84, 56,
-                    LobbyText.Language == language ? Mint : Muted, () => { LobbyText.Set(language); dirty = true; });
-            }
+            Button(root, "OpenSettings", T("Настройки"), Portrait ? 626 : 1106, 48, 270, 60, Muted, () => SetSettingsOpen(true));
             var left = Frame(root, "Crew bay", 20, 185, Portrait ? 856 : 480, Portrait ? 300 : 610);
             if (Portrait)
             {
@@ -123,6 +133,7 @@ namespace HaulBots.Networking
             else Home(content);
             string status = !string.IsNullOrEmpty(Lobby.Error) ? Lobby.Error : Lobby.IsConnecting ? T(Lobby.IsHost ? "Создаём комнату…" : "Подключаемся…") : T(notice);
             Label(root, status, 24, Portrait ? 1130 : 801, Portrait ? 850 : 1350, 65, 21, string.IsNullOrEmpty(Lobby.Error) ? Mint : Gold);
+            if (settingsOpen) DrawSettings();
         }
         void Home(RectTransform p)
         {
@@ -189,26 +200,16 @@ namespace HaulBots.Networking
         }
         void Hangar(RectTransform p, float x = 24, float y = 76)
         {
-            var art = Box(p, "Hangar", x, y, 432, 255, Hex("141B29"));
-            for (int i = 0; i < 6; i++) Box(art, "Wall rib", 15 + i * 80, 0, 3, 240, Hex("2B3548"));
-            Box(art, "Floor", 0, 210, 432, 45, Hex("354051"));
-            for (int i = 0; i < 11; i++) Box(art, "Hazard marking", i * 39, 242, 22, 8, Gold);
-            Box(art, "Crate", 316, 152, 84, 60, Hex("6B5961"));
-            Box(art, "Crate stripe", 350, 152, 12, 60, Gold);
-            Robot(art, 56, 74, Mint, .85f);
-            Robot(art, 179, 49, Gold, 1.05f);
-            Label(art, "BAY 01", 13, 8, 180, 28, 17, Muted, true);
-        }
-        void Robot(Transform p, float x, float y, Color color, float scale)
-        {
-            var r = Rect(p, "Haul bot", x, y, 116, 162); r.localScale = Vector3.one * scale;
-            Box(r, "Antenna", 55, 0, 7, 23, Muted); Box(r, "Signal", 49, 0, 19, 10, Mint);
-            Box(r, "Shell shadow", 5, 26, 108, 76, Ink); Box(r, "Shell", 0, 19, 108, 76, color);
-            Box(r, "Visor", 12, 35, 84, 37, Ink);
-            Box(r, "Left eye", 27, 45, 13, 16, White); Box(r, "Right eye", 68, 45, 13, 16, White);
-            Box(r, "Torso", 19, 101, 70, 36, color); Box(r, "Badge", 43, 108, 22, 12, Ink);
-            Box(r, "Arm L", 0, 105, 13, 32, Muted); Box(r, "Arm R", 96, 105, 13, 32, Muted);
-            Box(r, "Wheel L", 18, 140, 25, 23, Ink); Box(r, "Wheel R", 65, 140, 25, 23, Ink);
+            var art = Box(p, "Crew illustration", x, y, 432, 255, Ink);
+            var picture = Rect(art, "Reference-inspired pixel crew", 0, 0, 432, 255).gameObject.AddComponent<RawImage>();
+            picture.texture = Resources.Load<Texture2D>("Art/LobbyCrew");
+            picture.raycastTarget = false;
+            if (picture.texture != null)
+            {
+                var fit = picture.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                fit.aspectRatio = (float)picture.texture.width / picture.texture.height;
+            }
         }
         RectTransform Rect(Transform parent, string name, float x, float y, float w, float h)
         {
@@ -223,10 +224,11 @@ namespace HaulBots.Networking
         RectTransform Frame(Transform p, string name, float x, float y, float w, float h)
         {
             var r = Box(p, name, x, y, w, h, Panel);
-            var border = r.gameObject.AddComponent<Outline>(); border.effectColor = Hex("465266"); border.effectDistance = new Vector2(2, -2); return r;
+            var border = r.gameObject.AddComponent<Outline>(); border.effectColor = GamePreferences.HighContrast ? Muted : Hex("465266"); border.effectDistance = new Vector2(2, -2); return r;
         }
         Text Label(Transform p, string value, float x, float y, float w, float h, int size, Color color, bool bold = false)
         {
+            size = Mathf.RoundToInt(size * GamePreferences.TextScale);
             var t = Rect(p, value, x, y, w, h).gameObject.AddComponent<Text>(); t.font = font; t.text = value; t.fontSize = size; t.color = color;
             t.resizeTextForBestFit = true; t.resizeTextMinSize = Mathf.Max(16, size - 6); t.resizeTextMaxSize = size;
             t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal; t.alignment = TextAnchor.MiddleLeft; t.raycastTarget = false; return t;
@@ -238,7 +240,7 @@ namespace HaulBots.Networking
             var b = r.gameObject.AddComponent<Button>(); b.targetGraphic = image;
             var colors = b.colors; colors.highlightedColor = new Color(1.12f, 1.12f, 1.12f); colors.pressedColor = new Color(.65f, .8f, .8f); colors.disabledColor = new Color(.33f, .38f, .43f); b.colors = colors;
             var text = Label(r, title, 8, 0, w - 16, h, 24, Ink, true); text.alignment = TextAnchor.MiddleCenter;
-            b.onClick.AddListener(action); return b;
+            b.onClick.AddListener(() => { PlayUiClick(); action(); }); return b;
         }
         void Field(Transform p, string name, string value, string placeholder, float x, float y, float w, float h, int limit, UnityEngine.Events.UnityAction<string> change, bool digits = false)
         {
