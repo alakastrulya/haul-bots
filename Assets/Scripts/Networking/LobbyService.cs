@@ -6,6 +6,8 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using UnityEngine;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
 
 namespace HaulBots.Networking
 {
@@ -18,7 +20,12 @@ namespace HaulBots.Networking
         public event Action MatchStarted;
 
         public string RoomCode { get; private set; } = "";
-        public string Error { get; private set; } = "";
+        string error = "";
+        public string Error { get => LobbyText.Get(error); private set => error = value; }
+        public string LastErrorDetail { get; private set; } = "";
+        public bool IsInternet { get; private set; }
+        RelayLobbyTransport relay;
+        readonly Dictionary<int, Peer> relayPeers = new Dictionary<int, Peer>();
         public bool IsHost { get; private set; }
         public bool IsConnected { get; private set; }
         public bool IsConnecting { get; private set; }
@@ -38,9 +45,10 @@ namespace HaulBots.Networking
 
         public void Tick()
         {
+            relay?.Tick();
             if (IsConnecting && DateTime.UtcNow > connectDeadline)
             {
-                CloseTransport(); Error = "Хост не ответил. Проверь IP и сеть Wi-Fi."; Changed?.Invoke();
+                CloseTransport(); Error = IsInternet ? "Время подключения истекло. Попробуй ещё раз." : "Хост не ответил. Проверь IP и сеть Wi-Fi."; Changed?.Invoke();
             }
             while (true)
             {
@@ -75,7 +83,7 @@ namespace HaulBots.Networking
                 Changed?.Invoke();
                 AcceptLoop(cancellation.Token);
             }
-            catch (Exception e) { Error = "Не удалось открыть порт: " + e.Message; CloseTransport(); Changed?.Invoke(); }
+            catch (Exception e) { LastErrorDetail = e.Message; Error = "Не удалось создать комнату. Попробуй ещё раз."; CloseTransport(); Changed?.Invoke(); }
         }
 
         public void Join(string address, string code, string playerName)
@@ -103,8 +111,92 @@ namespace HaulBots.Networking
                     var peer = new Peer(client);
                     Post(() => { if (token.IsCancellationRequested) { peer.Close(); return; } server = peer; Send(peer, "HELLO|" + code + "|" + localName); ReadLoop(peer, token); });
                 }
-                catch (Exception e) { Post(() => { if (!token.IsCancellationRequested) { CloseTransport(); Error = "Подключение: " + e.Message; Changed?.Invoke(); } }); }
+                catch (Exception e) { Post(() => { if (!token.IsCancellationRequested) { CloseTransport(); LastErrorDetail = e.Message; Error = "Подключение не удалось. Проверь адрес и сеть."; Changed?.Invoke(); } }); }
             });
+        }
+
+        public void HostInternet(string playerName) => ConnectInternet(true, "", playerName);
+        public void JoinInternet(string code, string playerName) => ConnectInternet(false, code, playerName);
+
+        async void ConnectInternet(bool host, string code, string playerName)
+        {
+            Close();
+            IsInternet = true;
+            code = (code ?? "").Trim().ToUpperInvariant();
+            if (!host && (code.Length < 4 || code.Length > 12 || !Array.TrueForAll(code.ToCharArray(), c => c >= 'A' && c <= 'Z' || c >= '0' && c <= '9')))
+            { Error = "Введите код интернет-комнаты"; Changed?.Invoke(); return; }
+            localName = Clean(playerName);
+            cancellation = new CancellationTokenSource();
+            var token = cancellation.Token;
+            IsHost = host; IsConnecting = true;
+            connectDeadline = DateTime.UtcNow.AddSeconds(35);
+            Changed?.Invoke();
+            try
+            {
+                await RelayLobbyTransport.Authenticate();
+                if (token.IsCancellationRequested) return;
+                Unity.Networking.Transport.Relay.RelayServerData data;
+                if (host)
+                {
+                    var allocation = await RelayLobbyTransport.Request(() => RelayService.Instance.CreateAllocationAsync(MaxPlayers - 1), token);
+                    if (token.IsCancellationRequested) return;
+                    var allocatedCode = await RelayLobbyTransport.Request(() => RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId), token);
+                    if (token.IsCancellationRequested) return;
+                    RoomCode = allocatedCode;
+                    data = allocation.ToRelayServerData("dtls");
+                }
+                else
+                {
+                    var allocation = await RelayLobbyTransport.Request(() => RelayService.Instance.JoinAllocationAsync(code), token);
+                    if (token.IsCancellationRequested) return;
+                    RoomCode = code;
+                    data = allocation.ToRelayServerData("dtls");
+                }
+                var transport = new RelayLobbyTransport(data, host);
+                relay = transport;
+                transport.Bound += () => Post(() =>
+                {
+                    if (token.IsCancellationRequested || !host) return;
+                    localId = ++nextId;
+                    Players.Add(new LobbyPlayer(localId, localName, true));
+                    IsConnecting = false; IsConnected = true; Changed?.Invoke();
+                });
+                transport.Connected += id => Post(() =>
+                {
+                    if (token.IsCancellationRequested) return;
+                    var peer = new Peer(message => transport.Send(id, message), () => transport.Close(id));
+                    relayPeers[id] = peer;
+                    if (host) peers.Add(peer);
+                    else { server = peer; Send(peer, "HELLO|" + RoomCode + "|" + localName); }
+                });
+                transport.Received += (id, message) => Post(() =>
+                {
+                    if (!token.IsCancellationRequested && relayPeers.TryGetValue(id, out var peer)) Receive(peer, message);
+                });
+                transport.Disconnected += id => Post(() =>
+                {
+                    if (!token.IsCancellationRequested && relayPeers.TryGetValue(id, out var peer))
+                    { relayPeers.Remove(id); Disconnect(peer); }
+                });
+                transport.Failed += () => Post(() =>
+                {
+                    if (token.IsCancellationRequested) return;
+                    CloseTransport(); Error = "Соединение с хостом потеряно"; Changed?.Invoke();
+                });
+            }
+            catch (Exception e)
+            {
+                if (token.IsCancellationRequested) return;
+                LastErrorDetail = e.ToString();
+                CloseTransport();
+                var reason = e is RelayServiceException relayError ? relayError.Reason : RelayExceptionReason.Unknown;
+                Error = reason == RelayExceptionReason.JoinCodeNotFound || reason == RelayExceptionReason.EntityNotFound || reason == RelayExceptionReason.AllocationNotFound
+                    ? "Интернет-комната не найдена. Проверь код."
+                    : reason == RelayExceptionReason.InactiveProject || reason == RelayExceptionReason.Forbidden
+                        ? "Настрой Relay в Unity Services для этого проекта."
+                        : "Интернет-сервис недоступен. Проверь соединение и попробуй снова.";
+                Changed?.Invoke();
+            }
         }
 
         async void AcceptLoop(CancellationToken token)
@@ -152,7 +244,7 @@ namespace HaulBots.Networking
                 {
                     if (parts[1] != RoomCode || Players.Count >= MaxPlayers || Started)
                     {
-                        Send(peer, "REJECT|" + (parts[1] != RoomCode ? "Неверный код комнаты" : "Комната недоступна"));
+                        Send(peer, "REJECT|" + (parts[1] != RoomCode ? "bad_code" : "unavailable"));
                         peer.Close(); return;
                     }
                     peer.Id = ++nextId;
@@ -169,7 +261,7 @@ namespace HaulBots.Networking
             else
             {
                 if (parts[0] == "WELCOME" && parts.Length == 2 && int.TryParse(parts[1], out var id)) { localId = id; IsConnecting = false; IsConnected = true; Error = ""; Changed?.Invoke(); }
-                else if (parts[0] == "REJECT" && parts.Length == 2) { Error = parts[1]; CloseTransport(); Changed?.Invoke(); }
+                else if (parts[0] == "REJECT" && parts.Length == 2) { Error = parts[1] == "bad_code" ? "Неверный код комнаты" : parts[1] == "unavailable" ? "Комната недоступна" : parts[1]; CloseTransport(); Changed?.Invoke(); }
                 else if (parts[0] == "STATE" && parts.Length >= 2)
                 {
                     Players.Clear();
@@ -226,7 +318,7 @@ namespace HaulBots.Networking
 
         static void Send(Peer peer, string message)
         {
-            try { lock (peer.Writer) { peer.Writer.WriteLine(message); peer.Writer.Flush(); } }
+            try { peer.Send(message); }
             catch (Exception) { peer.Close(); }
         }
 
@@ -240,14 +332,14 @@ namespace HaulBots.Networking
 
         public void Close()
         {
-            CloseTransport(); Players.Clear(); RoomCode = Error = ""; Started = false; IsHost = false; nextId = localId = 0; Changed?.Invoke();
+            CloseTransport(); Players.Clear(); RoomCode = Error = LastErrorDetail = ""; IsInternet = false; Started = false; IsHost = false; nextId = localId = 0; Changed?.Invoke();
         }
         void CloseTransport()
         {
-            cancellation?.Cancel(); listener?.Stop(); listener = null;
+            cancellation?.Cancel(); cancellation?.Dispose(); cancellation = null; listener?.Stop(); listener = null;
             server?.Close(); server = null;
             foreach (var peer in peers) peer.Close();
-            peers.Clear(); IsConnected = false; IsConnecting = false;
+            peers.Clear(); relay?.Dispose(); relay = null; relayPeers.Clear(); IsConnected = false; IsConnecting = false;
         }
         public void Dispose() { Close(); }
 
@@ -265,6 +357,14 @@ namespace HaulBots.Networking
             public readonly StreamReader Reader;
             public readonly StreamWriter Writer;
             readonly TcpClient client;
+            readonly Action<string> relaySend;
+            readonly Action relayClose;
+            public Peer(Action<string> send, Action close) { relaySend = send; relayClose = close; }
+            public void Send(string message)
+            {
+                if (relaySend != null) { relaySend(message); return; }
+                lock (Writer) { Writer.WriteLine(message); Writer.Flush(); }
+            }
             public Peer(TcpClient client)
             {
                 this.client = client;
@@ -273,7 +373,7 @@ namespace HaulBots.Networking
                 Reader = new StreamReader(stream, Encoding.UTF8);
                 Writer = new StreamWriter(stream, new UTF8Encoding(false));
             }
-            public void Close() { client.Close(); }
+            public void Close() { if (relayClose != null) relayClose(); else client.Close(); }
         }
     }
 }

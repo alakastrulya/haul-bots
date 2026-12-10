@@ -1,4 +1,0 @@
-repository "Lab1/Haul Bots@18966902863017@cloud"
-  path "/"
-    br "/main"
-    co "/main"
