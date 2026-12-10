@@ -13,3 +13,15 @@
 *.user
 *.apk
 *.aab
+
+# macOS and local tool files
+.DS_Store
+/.utmp/
+
+# Unity Version Control (Plastic) files
+/.plastic/
+/ignore.conf
+
+# Signing keys: never commit them, the repository is public
+*.keystore
+*.jks
