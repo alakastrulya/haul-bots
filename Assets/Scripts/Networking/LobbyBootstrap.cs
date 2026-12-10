@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 
 namespace HaulBots.Networking
 {
@@ -9,6 +10,7 @@ namespace HaulBots.Networking
     public sealed partial class LobbyBootstrap : MonoBehaviour
     {
         public static LobbyService Lobby { get; private set; }
+        const string ShiftScene = "FacilityTest";
         static Color Panel => GamePreferences.HighContrast ? Hex("111725") : Hex("202838");
         static Color Muted => GamePreferences.HighContrast ? Hex("CED8E8") : Hex("94A4BB");
         static readonly Color Ink = Hex("121622"), Mint = Hex("79E2CA"), Gold = Hex("F8C971"), White = Hex("F1F5FA");
@@ -25,6 +27,7 @@ namespace HaulBots.Networking
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Create()
         {
+            if (SceneManager.GetActiveScene().path != "Assets/Scenes/SampleScene.unity") return;
             if (FindFirstObjectByType<LobbyBootstrap>() != null) return;
             var go = new GameObject("Haul Bots Lobby");
             DontDestroyOnLoad(go);
@@ -39,6 +42,7 @@ namespace HaulBots.Networking
             internet = PlayerPrefs.GetInt("HaulBots.Internet", 0) == 1;
             Lobby = new LobbyService();
             Lobby.Changed += Changed;
+            Lobby.MatchStarted += OnMatchStarted;
             playerName = PlayerPrefs.GetString("HaulBots.PlayerName", "Бот-01");
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var canvas = gameObject.AddComponent<Canvas>();
@@ -66,7 +70,7 @@ namespace HaulBots.Networking
         void Changed() { if (!settingsOpen) dirty = true; }
         void OnEnable()
         {
-            if (Lobby == null) { LobbyText.Load(); GamePreferences.Load(); Lobby = new LobbyService(); Lobby.Changed += Changed; dirty = true; }
+            if (Lobby == null) { LobbyText.Load(); GamePreferences.Load(); Lobby = new LobbyService(); Lobby.Changed += Changed; Lobby.MatchStarted += OnMatchStarted; dirty = true; }
         }
         void Update()
         {
@@ -94,7 +98,17 @@ namespace HaulBots.Networking
             }
             if (dirty) { dirty = false; Draw(); }
         }
-        void OnDisable() { GamePreferences.Save(); if (Lobby != null) { Lobby.Changed -= Changed; Lobby.Dispose(); Lobby = null; } }
+        void OnDisable() { GamePreferences.Save(); if (Lobby != null) { Lobby.Changed -= Changed; Lobby.MatchStarted -= OnMatchStarted; Lobby.Dispose(); Lobby = null; } }
+        // The host sends START to every peer, then every device loads the shift scene.
+        // Gameplay is not synchronised yet: after the lobby each device runs its own shift.
+        void OnMatchStarted() { StartCoroutine(LoadShift(1f)); }
+        System.Collections.IEnumerator LoadShift(float delay)
+        {
+            // Give the START message time to leave the socket before the lobby is disposed.
+            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+            Destroy(gameObject);
+            SceneManager.LoadScene(ShiftScene);
+        }
         void SaveName()
         {
             playerName = playerName.Trim();
@@ -151,9 +165,11 @@ namespace HaulBots.Networking
             Label(b, T("Подключись к друзьям"), 22, 120, 340, 36, 21, Muted);
             var joinButton = Button(b, "OpenJoin", T("Ввести код"), 18, 170, 348, 60, Gold, () => { joinPage = true; notice = ""; dirty = true; });
             joinButton.interactable = !Lobby.IsConnecting;
-            var lan = Button(p, "ModeLAN", T("ЛОКАЛЬНАЯ СЕТЬ"), 32, 490, 380, 52, internet ? Muted : Mint, () => SetMode(false));
-            var online = Button(p, "ModeOnline", T("ИНТЕРНЕТ"), 440, 490, 384, 52, internet ? Mint : Muted, () => SetMode(true));
+            var lan = Button(p, "ModeLAN", T("ЛОКАЛЬНАЯ СЕТЬ"), 32, 490, 250, 52, internet ? Muted : Mint, () => SetMode(false));
+            var online = Button(p, "ModeOnline", T("ИНТЕРНЕТ"), 292, 490, 250, 52, internet ? Mint : Muted, () => SetMode(true));
             lan.interactable = online.interactable = !Lobby.IsConnecting;
+            var solo = Button(p, "SoloShift", T("Одиночная смена"), 552, 490, 272, 52, Gold, () => StartCoroutine(LoadShift(0f)));
+            solo.interactable = !Lobby.IsConnecting;
             Label(p, T(internet ? "Играй с друзьями из любой сети по коду комнаты." : "Подключите устройства к одной сети Wi-Fi."), 32, 548, 790, 50, 22, Muted);
         }
         void SetMode(bool value)
@@ -183,15 +199,16 @@ namespace HaulBots.Networking
             Label(p, T("КОД  ") + Lobby.RoomCode, 32, 72, 520, 62, 42, White, true);
             Button(p, "CopyCode", T("Копировать"), 590, 72, 232, 60, Gold, () => { GUIUtility.systemCopyBuffer = Lobby.RoomCode; notice = "Код скопирован"; dirty = true; });
             Label(p, Lobby.IsInternet ? T("Подключение через интернет") : Lobby.IsHost ? "IP: " + LocalAddress() + T("   •   одна сеть Wi-Fi") : T("На связи с капитаном"), 32, 142, 790, 35, 21, Muted);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < LobbyService.MaxPlayers; i++)
             {
                 var row = Frame(p, "Crew slot " + i, 32, 198 + i * 62, 790, 54);
                 bool occupied = i < Lobby.Players.Count;
-                Label(row, "0" + (i + 1), 16, 4, 60, 44, 22, occupied ? Mint : Muted, true);
+                if (occupied) Robot(row, 8, 2, 50, i);
+                else Label(row, "0" + (i + 1), 16, 4, 60, 44, 22, Muted, true);
                 Label(row, occupied ? Lobby.Players[i].Name : T("Ожидаем бота…"), 82, 4, 450, 44, 24, occupied ? White : Muted);
                 Label(row, occupied ? (Lobby.Players[i].Ready ? T("ГОТОВ") : T("НЕ ГОТОВ")) : "—", 560, 4, 210, 44, 19, occupied && Lobby.Players[i].Ready ? Mint : Muted, true);
             }
-            Label(p, Lobby.Started ? T("Экипаж готов. Игровая сцена ещё в разработке.") : Lobby.CanStart ? T("Все готовы. Капитан может начать смену.") : T("Для старта нужны 2–4 готовых игрока."), 32, 452, 790, 37, 21, Gold);
+            Label(p, Lobby.Started ? T("Экипаж готов. Загружаем смену…") : Lobby.CanStart ? T("Все готовы. Капитан может начать смену.") : T("Для старта нужны 2–4 готовых игрока."), 32, 452, 790, 37, 21, Gold);
             Button(p, "LeaveRoom", T("Выйти"), 32, 508, 180, 68, Muted, () => { Lobby.Close(); notice = "Ты вышла из комнаты"; });
             var ready = Button(p, "ToggleReady", Lobby.LocalReady ? T("Не готов") : T("Я готов!"), 228, 508, 260, 68, Mint, () => Lobby.SetReady(!Lobby.LocalReady));
             ready.interactable = !Lobby.Started;
@@ -210,6 +227,14 @@ namespace HaulBots.Networking
                 fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
                 fit.aspectRatio = (float)picture.texture.width / picture.texture.height;
             }
+        }
+        void Robot(Transform parent, float x, float y, float size, int slot)
+        {
+            var bot = Rect(parent, "Haul bot", x, y, size, size).gameObject;
+            var portrait = bot.AddComponent<Image>();
+            portrait.preserveAspect = true;
+            portrait.raycastTarget = false;
+            bot.AddComponent<CrewSpriteAnimator>().SetSlot(slot);
         }
         RectTransform Rect(Transform parent, string name, float x, float y, float w, float h)
         {

@@ -1,0 +1,5722 @@
+fileFormatVersion: 2
+guid: fc7890c2a4a447d41907c812b968eecf
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2642565183798902185
+    second: banger_0
+  - first:
+      213: -5332404130486734649
+    second: banger_1
+  - first:
+      213: -3825261548440819154
+    second: banger_2
+  - first:
+      213: 8864235776045123891
+    second: banger_3
+  - first:
+      213: -1101596092500008642
+    second: banger_4
+  - first:
+      213: 462160761840849259
+    second: banger_5
+  - first:
+      213: -8768519092330047197
+    second: banger_6
+  - first:
+      213: 7447308627830631851
+    second: banger_7
+  - first:
+      213: -8217962670945661924
+    second: banger_8
+  - first:
+      213: 2760383938089056147
+    second: banger_9
+  - first:
+      213: 7883376895019346423
+    second: banger_10
+  - first:
+      213: -109844404253371486
+    second: banger_11
+  - first:
+      213: 5795993864069106347
+    second: banger_12
+  - first:
+      213: -6078295864971861700
+    second: banger_13
+  - first:
+      213: 6752004538966613107
+    second: banger_14
+  - first:
+      213: -4317654892500578639
+    second: banger_15
+  - first:
+      213: -7393433772512759337
+    second: banger_16
+  - first:
+      213: 6153369718296175373
+    second: banger_17
+  - first:
+      213: -3661989817970991889
+    second: banger_18
+  - first:
+      213: -6810961457709982205
+    second: banger_19
+  - first:
+      213: -1375790816964221445
+    second: banger_20
+  - first:
+      213: 7500013927186891046
+    second: banger_21
+  - first:
+      213: -4413117940380094454
+    second: banger_22
+  - first:
+      213: -5954935672704320946
+    second: banger_23
+  - first:
+      213: -4689964347844808304
+    second: banger_24
+  - first:
+      213: 6591585149183201167
+    second: banger_25
+  - first:
+      213: -2738556673348981190
+    second: banger_26
+  - first:
+      213: 1105324697252823563
+    second: banger_27
+  - first:
+      213: -6140054479784707684
+    second: banger_28
+  - first:
+      213: 1045850378972950346
+    second: banger_29
+  - first:
+      213: -2352784210842045322
+    second: banger_30
+  - first:
+      213: -677770962984778582
+    second: banger_31
+  - first:
+      213: 320906373205881379
+    second: banger_32
+  - first:
+      213: -5987483720627937793
+    second: banger_33
+  - first:
+      213: 2157263890818253465
+    second: banger_34
+  - first:
+      213: 2939048344784844218
+    second: banger_35
+  - first:
+      213: 7450962968837085764
+    second: banger_36
+  - first:
+      213: 5700055858526286030
+    second: banger_37
+  - first:
+      213: 165554459241702561
+    second: banger_38
+  - first:
+      213: 3695123495950198249
+    second: banger_39
+  - first:
+      213: -740271823168594803
+    second: banger_40
+  - first:
+      213: 5351119800300832234
+    second: banger_41
+  - first:
+      213: 8653290825385504987
+    second: banger_42
+  - first:
+      213: -7205330170065212110
+    second: banger_43
+  - first:
+      213: 7908889251310701974
+    second: banger_44
+  - first:
+      213: 4618895769079210846
+    second: banger_45
+  - first:
+      213: -8952062966618920998
+    second: banger_46
+  - first:
+      213: 707439359015231478
+    second: banger_47
+  - first:
+      213: 4653864454037714450
+    second: banger_48
+  - first:
+      213: -5938960246094949569
+    second: banger_49
+  - first:
+      213: 7079442778077849225
+    second: banger_50
+  - first:
+      213: -6024575811095944957
+    second: banger_51
+  - first:
+      213: 5075599233238556477
+    second: banger_52
+  - first:
+      213: 3297281743213908479
+    second: banger_53
+  - first:
+      213: -3541747107965172874
+    second: banger_54
+  - first:
+      213: -8749528442445518867
+    second: banger_55
+  - first:
+      213: -8064891567300762435
+    second: banger_56
+  - first:
+      213: -4194901011426494162
+    second: banger_57
+  - first:
+      213: -2191438000471998819
+    second: banger_58
+  - first:
+      213: 7078084992125510658
+    second: banger_59
+  - first:
+      213: -2332534754162416769
+    second: banger_60
+  - first:
+      213: -2510700825006035504
+    second: banger_61
+  - first:
+      213: 6260911063980278844
+    second: banger_62
+  - first:
+      213: 136579882059474617
+    second: banger_63
+  - first:
+      213: -5767067839910330986
+    second: banger_64
+  - first:
+      213: -371421553554405835
+    second: banger_65
+  - first:
+      213: -4594518823518951701
+    second: banger_66
+  - first:
+      213: -6342796762754357913
+    second: banger_67
+  - first:
+      213: 4522536659730627816
+    second: banger_68
+  - first:
+      213: 6450038599839690734
+    second: banger_69
+  - first:
+      213: -1187638303015475911
+    second: banger_70
+  - first:
+      213: 9033334697689902110
+    second: banger_71
+  - first:
+      213: -6226393371761843049
+    second: banger_72
+  - first:
+      213: 7730080827445588404
+    second: banger_73
+  - first:
+      213: -8929931314825818661
+    second: banger_74
+  - first:
+      213: -6616884023891178106
+    second: banger_75
+  - first:
+      213: -3303174138902696091
+    second: banger_76
+  - first:
+      213: 8055075553063353643
+    second: banger_77
+  - first:
+      213: -7009145525788323446
+    second: banger_78
+  - first:
+      213: -1154191230216885506
+    second: banger_79
+  - first:
+      213: -4132120636474470776
+    second: banger_80
+  - first:
+      213: 2895393620567762063
+    second: banger_81
+  - first:
+      213: -7416492633924664392
+    second: banger_82
+  - first:
+      213: 2873569824369403313
+    second: banger_83
+  - first:
+      213: 1919864675444971721
+    second: banger_84
+  - first:
+      213: -8597588861256125669
+    second: banger_85
+  - first:
+      213: -7127789945288612256
+    second: banger_86
+  - first:
+      213: 6884762227469156494
+    second: banger_87
+  - first:
+      213: -5838876948229171558
+    second: banger_88
+  - first:
+      213: 2736860140535302771
+    second: banger_89
+  - first:
+      213: -6912612978916442611
+    second: banger_90
+  - first:
+      213: -24318842258134424
+    second: banger_91
+  - first:
+      213: -8297091240254927451
+    second: banger_92
+  - first:
+      213: 6997684139579557149
+    second: banger_93
+  - first:
+      213: -5817495970687384012
+    second: banger_94
+  - first:
+      213: 2718297122077822343
+    second: banger_95
+  - first:
+      213: -4332266276615004033
+    second: banger_96
+  - first:
+      213: -4213639733141725292
+    second: banger_97
+  - first:
+      213: -7287331230949410737
+    second: banger_98
+  - first:
+      213: 2812376598691189749
+    second: banger_99
+  - first:
+      213: 5033765486742669599
+    second: banger_100
+  - first:
+      213: -1781141922885380909
+    second: banger_101
+  - first:
+      213: -8512633724663601339
+    second: banger_102
+  - first:
+      213: 2284636464507172732
+    second: banger_103
+  - first:
+      213: 7851566964379198506
+    second: banger_104
+  - first:
+      213: -9150424006627091340
+    second: banger_105
+  - first:
+      213: -855108525270557152
+    second: banger_106
+  - first:
+      213: 5212310040598323758
+    second: banger_107
+  - first:
+      213: 5696963735766945159
+    second: banger_108
+  - first:
+      213: -4000634584715849269
+    second: banger_109
+  - first:
+      213: 2349265687625608973
+    second: banger_110
+  - first:
+      213: -8998175439713984705
+    second: banger_111
+  - first:
+      213: -1268049227121871973
+    second: banger_112
+  - first:
+      213: 4058679758766705863
+    second: banger_113
+  - first:
+      213: 7598556280078332351
+    second: banger_114
+  - first:
+      213: -2549782055762761917
+    second: banger_115
+  - first:
+      213: -7840257897344956768
+    second: banger_116
+  - first:
+      213: -3122248917796952047
+    second: banger_117
+  - first:
+      213: 9205751390094912722
+    second: banger_118
+  - first:
+      213: -1316992158638991648
+    second: banger_119
+  - first:
+      213: 5939643595382303260
+    second: banger_120
+  - first:
+      213: 6375841190979746232
+    second: banger_121
+  - first:
+      213: 2825741536389604797
+    second: banger_122
+  - first:
+      213: -4883134795618224000
+    second: banger_123
+  - first:
+      213: 989745665385482666
+    second: banger_124
+  - first:
+      213: 3026171881215876377
+    second: banger_125
+  - first:
+      213: -4002715941635864192
+    second: banger_126
+  - first:
+      213: -8285931831807085687
+    second: banger_127
+  - first:
+      213: -5882147266693697215
+    second: banger_128
+  - first:
+      213: 3745033174645973486
+    second: banger_129
+  - first:
+      213: 4681348843851889437
+    second: banger_130
+  - first:
+      213: -200720834097238562
+    second: banger_131
+  - first:
+      213: 8337379462246871931
+    second: banger_132
+  - first:
+      213: 8828617381818058633
+    second: banger_133
+  - first:
+      213: -2502942319969943512
+    second: banger_134
+  - first:
+      213: -3350015398303116998
+    second: banger_135
+  - first:
+      213: 3608419047404888568
+    second: banger_136
+  - first:
+      213: -574162388264938806
+    second: banger_137
+  - first:
+      213: -5470501588439490297
+    second: banger_138
+  - first:
+      213: 8669315833138725101
+    second: banger_139
+  - first:
+      213: 4816720662801130771
+    second: banger_140
+  - first:
+      213: -412834614361210982
+    second: banger_141
+  - first:
+      213: -3934983644511861279
+    second: banger_142
+  - first:
+      213: -7755513971963735107
+    second: banger_143
+  - first:
+      213: -747589682148531388
+    second: banger_144
+  - first:
+      213: 4803181733919771717
+    second: banger_145
+  - first:
+      213: -3191054786458562058
+    second: banger_146
+  - first:
+      213: 2751919035338009298
+    second: banger_147
+  - first:
+      213: 8404284710000974380
+    second: banger_148
+  - first:
+      213: -3694138225710507679
+    second: banger_149
+  - first:
+      213: 5829075810644721696
+    second: banger_150
+  - first:
+      213: 2608749215225585862
+    second: banger_151
+  - first:
+      213: -4048134490657574873
+    second: banger_152
+  - first:
+      213: 437815134849690256
+    second: banger_153
+  - first:
+      213: 3097513669820155912
+    second: banger_154
+  - first:
+      213: 6414393834238163946
+    second: banger_155
+  - first:
+      213: -1756244072884375968
+    second: banger_156
+  - first:
+      213: -7914825201305842326
+    second: banger_157
+  - first:
+      213: 2243272295813998827
+    second: banger_158
+  - first:
+      213: 8799720965496449384
+    second: banger_159
+  - first:
+      213: 1491800025685629852
+    second: banger_160
+  - first:
+      213: -4942304444647719867
+    second: banger_161
+  - first:
+      213: 4401156657761849574
+    second: banger_162
+  - first:
+      213: -4740744324744649938
+    second: banger_163
+  - first:
+      213: 2581689739159639762
+    second: banger_164
+  - first:
+      213: 2708018307514827272
+    second: banger_165
+  - first:
+      213: -2302854563371436642
+    second: banger_166
+  - first:
+      213: 42397569021236603
+    second: banger_167
+  - first:
+      213: -2327837250427871272
+    second: banger_168
+  - first:
+      213: 7293662889095730868
+    second: banger_169
+  - first:
+      213: -2336938746358715440
+    second: banger_170
+  - first:
+      213: -8292604358799097732
+    second: banger_171
+  - first:
+      213: 5502558032058284747
+    second: banger_172
+  - first:
+      213: 7431296637205492542
+    second: banger_173
+  - first:
+      213: -6995033667969410729
+    second: banger_174
+  - first:
+      213: 3722365605701636292
+    second: banger_175
+  - first:
+      213: 7905706610602483616
+    second: banger_176
+  - first:
+      213: -8499772806454664864
+    second: banger_177
+  - first:
+      213: -360778423809108454
+    second: banger_178
+  - first:
+      213: 1969527115356556579
+    second: banger_179
+  - first:
+      213: -3162600277747581842
+    second: banger_180
+  - first:
+      213: 605148530027657722
+    second: banger_181
+  - first:
+      213: -7386353674725819225
+    second: banger_182
+  - first:
+      213: -4966511779262248567
+    second: banger_183
+  - first:
+      213: -3954575505694952152
+    second: banger_184
+  - first:
+      213: -4553850086926810370
+    second: banger_185
+  - first:
+      213: 5493789217577940913
+    second: banger_186
+  - first:
+      213: -8099438192764420790
+    second: banger_187
+  - first:
+      213: 3817627216259380879
+    second: banger_188
+  - first:
+      213: -6994979268339104008
+    second: banger_189
+  - first:
+      213: 95513867706070932
+    second: banger_190
+  - first:
+      213: 4129718154616062855
+    second: banger_191
+  - first:
+      213: -3065804459754590355
+    second: banger_192
+  - first:
+      213: -1849016393699900325
+    second: banger_193
+  - first:
+      213: 3631041727040113110
+    second: banger_194
+  - first:
+      213: -2581166580735496073
+    second: banger_195
+  - first:
+      213: -3453755031194984201
+    second: banger_196
+  - first:
+      213: -365230854601756986
+    second: banger_197
+  - first:
+      213: 1695124867258761092
+    second: banger_198
+  - first:
+      213: 7541745357896455964
+    second: banger_199
+  - first:
+      213: 4229147384033824690
+    second: banger_200
+  - first:
+      213: 6484044854575400603
+    second: banger_201
+  - first:
+      213: 6382809851227911012
+    second: banger_202
+  - first:
+      213: 258487900818412278
+    second: banger_203
+  - first:
+      213: -3932496689109749611
+    second: banger_204
+  - first:
+      213: -652568342810000018
+    second: banger_205
+  - first:
+      213: 2146071664184700335
+    second: banger_206
+  - first:
+      213: -1580650179164373900
+    second: banger_207
+  - first:
+      213: 4541929764197714136
+    second: banger_208
+  - first:
+      213: 8731068873326309475
+    second: banger_209
+  - first:
+      213: -1151506055928144849
+    second: banger_210
+  - first:
+      213: 5305911607461959840
+    second: banger_211
+  - first:
+      213: 881695031211349299
+    second: banger_212
+  - first:
+      213: 4431765029858979539
+    second: banger_213
+  - first:
+      213: -7562576175029778908
+    second: banger_214
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: banger_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1239
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9adf524a8074ca420800000000000000
+      internalID: 2642565183798902185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 604
+        width: 292
+        height: 642
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c0338312be7ff5b0800000000000000
+      internalID: -5332404130486734649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_2
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 1213
+        width: 20
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2a693883e0f9eac0800000000000000
+      internalID: -3825261548440819154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_3
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 1238
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3398a7c3977140b70800000000000000
+      internalID: 8864235776045123891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_4
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 1243
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e31249cb03856b0f0800000000000000
+      internalID: -1101596092500008642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_5
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 879
+        width: 218
+        height: 375
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b61d5a6a3cce96600800000000000000
+      internalID: 462160761840849259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_6
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 1195
+        width: 61
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 329df67d756ff4680800000000000000
+      internalID: -8768519092330047197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_7
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 903
+        width: 240
+        height: 351
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: badeb8e4db72a5760800000000000000
+      internalID: 7447308627830631851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_8
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 1237
+        width: 29
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1c0ddccd7ee3fd80800000000000000
+      internalID: -8217962670945661924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_9
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1203
+        width: 40
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 397fd79019ade4620800000000000000
+      internalID: 2760383938089056147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_10
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 1237
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f96622a481676d60800000000000000
+      internalID: 7883376895019346423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_11
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 903
+        width: 325
+        height: 345
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a3d9e7a811c97ef0800000000000000
+      internalID: -109844404253371486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_12
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 1237
+        width: 20
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: baace2cf5b18f6050800000000000000
+      internalID: 5795993864069106347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_13
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 1189
+        width: 28
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3160a07d1e85aba0800000000000000
+      internalID: -6078295864971861700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_14
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 1219
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37c1ee2ca50f3bd50800000000000000
+      internalID: 6752004538966613107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_15
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 1178
+        width: 42
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1be86cd40cb9414c0800000000000000
+      internalID: -4317654892500578639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_16
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 1221
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d1300fe72f356990800000000000000
+      internalID: -7393433772512759337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_17
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 1068
+        width: 94
+        height: 164
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0360b62829256550800000000000000
+      internalID: 6153369718296175373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_18
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 1221
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fecddb0a9affd2dc0800000000000000
+      internalID: -3661989817970991889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_19
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 1156
+        width: 39
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30ed156e3aa9a71a0800000000000000
+      internalID: -6810961457709982205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_20
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 1178
+        width: 9
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf56a9d8a8538ece0800000000000000
+      internalID: -1375790816964221445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_21
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 1187
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62105741ee6651860800000000000000
+      internalID: 7500013927186891046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_22
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 1188
+        width: 44
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a00bdbb6d9471c2c0800000000000000
+      internalID: -4413117940380094454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_23
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 1197
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4a38286e81db5da0800000000000000
+      internalID: -5954935672704320946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_24
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 1193
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 091b67d2646e9eeb0800000000000000
+      internalID: -4689964347844808304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_25
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 1142
+        width: 74
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8f0ecbf4c30a7b50800000000000000
+      internalID: 6591585149183201167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_26
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 1115
+        width: 65
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3e22cf0731bef9d0800000000000000
+      internalID: -2738556673348981190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_27
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 1191
+        width: 15
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b028835b4f6e65f00800000000000000
+      internalID: 1105324697252823563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_28
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 1193
+        width: 20
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c99f2e66bf42acaa0800000000000000
+      internalID: -6140054479784707684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_29
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 1191
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4fe3e6e06b938e00800000000000000
+      internalID: 1045850378972950346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_30
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 1189
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 674bc9fc93b395fd0800000000000000
+      internalID: -2352784210842045322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_31
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 1189
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa4c73076e21896f0800000000000000
+      internalID: -677770962984778582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_32
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 1159
+        width: 17
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 322781d65a6147400800000000000000
+      internalID: 320906373205881379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_33
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 1181
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffd9985774f28eca0800000000000000
+      internalID: -5987483720627937793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_34
+      rect:
+        serializedVersion: 2
+        x: 1019
+        y: 1173
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 992cffa341420fd10800000000000000
+      internalID: 2157263890818253465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_35
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 1156
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab5b998d5e899c820800000000000000
+      internalID: 2939048344784844218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_36
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 1162
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44adf10e753276760800000000000000
+      internalID: 7450962968837085764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_37
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 1154
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec0f7576a9aaa1f40800000000000000
+      internalID: 5700055858526286030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_38
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 1136
+        width: 27
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a4651e47ea2c4200800000000000000
+      internalID: 165554459241702561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_39
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 1148
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e5af41fd37b74330800000000000000
+      internalID: 3695123495950198249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_40
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 1148
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8c1ecee2b60ab5f0800000000000000
+      internalID: -740271823168594803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_41
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 1124
+        width: 21
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae58d7f5b1ff24a40800000000000000
+      internalID: 5351119800300832234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_42
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 1112
+        width: 28
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd0ff39982aa61870800000000000000
+      internalID: 8653290825385504987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_43
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 1122
+        width: 7
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23dabd3c266810c90800000000000000
+      internalID: -7205330170065212110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_44
+      rect:
+        serializedVersion: 2
+        x: 619
+        y: 1128
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69d8748fed402cd60800000000000000
+      internalID: 7908889251310701974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_45
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 1020
+        width: 62
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e536582ea3d991040800000000000000
+      internalID: 4618895769079210846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_46
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 1125
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad7efb37922e3c380800000000000000
+      internalID: -8952062966618920998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_47
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 1114
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ff9b3e495451d900800000000000000
+      internalID: 707439359015231478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_48
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 996
+        width: 112
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2163cbf4019d59040800000000000000
+      internalID: 4653864454037714450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_49
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 1108
+        width: 21
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3318544f13949da0800000000000000
+      internalID: -5938960246094949569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_50
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 1094
+        width: 14
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 986e80bb2bb3f3260800000000000000
+      internalID: 7079442778077849225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_51
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 1118
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30127392838646ca0800000000000000
+      internalID: -6024575811095944957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_52
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 1116
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3fdd676c96207640800000000000000
+      internalID: 5075599233238556477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_53
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 968
+        width: 96
+        height: 142
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff155a4964c42cd20800000000000000
+      internalID: 3297281743213908479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_54
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 1108
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 673087135cf29dec0800000000000000
+      internalID: -3541747107965172874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_55
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 1099
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de7abd31d3e639680800000000000000
+      internalID: -8749528442445518867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_56
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 1084
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db4aef269dfb31090800000000000000
+      internalID: -8064891567300762435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_57
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 1043
+        width: 40
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e293ff171c7b8c5c0800000000000000
+      internalID: -4194901011426494162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_58
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 1012
+        width: 29
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9ef292dfb27691e0800000000000000
+      internalID: -2191438000471998819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_59
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 1022
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2042aad8cc86a3260800000000000000
+      internalID: 7078084992125510658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_60
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 1026
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7365e7dffb21afd0800000000000000
+      internalID: -2332534754162416769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_61
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 1022
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dd2c34e6e2382dd0800000000000000
+      internalID: -2510700825006035504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_62
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 1023
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c348bd2e07933e650800000000000000
+      internalID: 6260911063980278844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_63
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 1020
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b6ae99ddaa35e100800000000000000
+      internalID: 136579882059474617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_64
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 1012
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69db096da5247ffa0800000000000000
+      internalID: -5767067839910330986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_65
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 1028
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 536477e901278daf0800000000000000
+      internalID: -371421553554405835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_66
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 1014
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be6ae4a097dfc30c0800000000000000
+      internalID: -4594518823518951701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_67
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 937
+        width: 31
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 765678923fbd9f7a0800000000000000
+      internalID: -6342796762754357913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_68
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 831
+        width: 79
+        height: 160
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ecfcee612743ce30800000000000000
+      internalID: 4522536659730627816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_69
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 982
+        width: 16
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eefa00bcee3238950800000000000000
+      internalID: 6450038599839690734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_70
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 935
+        width: 23
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9356d1b7149a48fe0800000000000000
+      internalID: -1187638303015475911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_71
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 823
+        width: 86
+        height: 145
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1c64010c0adc5d70800000000000000
+      internalID: 9033334697689902110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_72
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 950
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 794e94c97386799a0800000000000000
+      internalID: -6226393371761843049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_73
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 949
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b1b3fc8e83c64b60800000000000000
+      internalID: 7730080827445588404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_74
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 927
+        width: 21
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdd8b2f28c2821480800000000000000
+      internalID: -8929931314825818661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_75
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 917
+        width: 46
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68d420cb90b1c24a0800000000000000
+      internalID: -6616884023891178106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_76
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 948
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56fa2732f94c822d0800000000000000
+      internalID: -3303174138902696091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_77
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 947
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2d3643b98069cf60800000000000000
+      internalID: 8055075553063353643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_78
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 937
+        width: 13
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a815e54c7438abe90800000000000000
+      internalID: -7009145525788323446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_79
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 899
+        width: 23
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efa2d08f03d7bffe0800000000000000
+      internalID: -1154191230216885506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_80
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 919
+        width: 21
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88ec0ed8c22c7a6c0800000000000000
+      internalID: -4132120636474470776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_81
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 956
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f84afde48218e2820800000000000000
+      internalID: 2895393620567762063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_82
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 929
+        width: 17
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b38e936e33531990800000000000000
+      internalID: -7416492633924664392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_83
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 949
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b5e1dac788f0e720800000000000000
+      internalID: 2873569824369403313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_84
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 942
+        width: 16
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c8d7bc10cab4aa10800000000000000
+      internalID: 1919864675444971721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_85
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 937
+        width: 5
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1339ff8b7a3fa880800000000000000
+      internalID: -8597588861256125669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_86
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 937
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 066a8753fc0051d90800000000000000
+      internalID: -7127789945288612256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_87
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 931
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e808353d4c69b8f50800000000000000
+      internalID: 6884762227469156494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_88
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 915
+        width: 13
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a96559de95428fea0800000000000000
+      internalID: -5838876948229171558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_89
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 939
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37a488c1cc74bf520800000000000000
+      internalID: 2736860140535302771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_90
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 933
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0e3ee9ce177110a0800000000000000
+      internalID: -6912612978916442611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_91
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 939
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86aeadd442a99aff0800000000000000
+      internalID: -24318842258134424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_92
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 913
+        width: 39
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ad89931a7fcadc80800000000000000
+      internalID: -8297091240254927451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_93
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 917
+        width: 23
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d15460e46a4cc1160800000000000000
+      internalID: 6997684139579557149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_94
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 907
+        width: 29
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43689e0bc3a144fa0800000000000000
+      internalID: -5817495970687384012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_95
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 929
+        width: 11
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78d4a6394d459b520800000000000000
+      internalID: 2718297122077822343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_96
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 929
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7065f556c2b0e3c0800000000000000
+      internalID: -4332266276615004033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_97
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 909
+        width: 52
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49f9d9eccf42685c0800000000000000
+      internalID: -4213639733141725292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_98
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 945
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4876aafad23eda90800000000000000
+      internalID: -7287331230949410737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_99
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 931
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f31c9bad91970720800000000000000
+      internalID: 2812376598691189749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_100
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 937
+        width: 14
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f190be74a078bd540800000000000000
+      internalID: 5033765486742669599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_101
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 931
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d45cd7abdc1847e0800000000000000
+      internalID: -1781141922885380909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_102
+      rect:
+        serializedVersion: 2
+        x: 1067
+        y: 929
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5476a62babc0dd980800000000000000
+      internalID: -8512633724663601339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_103
+      rect:
+        serializedVersion: 2
+        x: 1085
+        y: 937
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c77badb82c8a4bf10800000000000000
+      internalID: 2284636464507172732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_104
+      rect:
+        serializedVersion: 2
+        x: 1101
+        y: 917
+        width: 23
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a24a3020e8e56fc60800000000000000
+      internalID: 7851566964379198506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_105
+      rect:
+        serializedVersion: 2
+        x: 1123
+        y: 913
+        width: 76
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47c19c4d8d9230180800000000000000
+      internalID: -9150424006627091340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_106
+      rect:
+        serializedVersion: 2
+        x: 1230
+        y: 921
+        width: 19
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02e17daa35b0224f0800000000000000
+      internalID: -855108525270557152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_107
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 899
+        width: 26
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e22a01dad58d55840800000000000000
+      internalID: 5212310040598323758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_108
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 917
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78dcba8755eaf0f40800000000000000
+      internalID: 5696963735766945159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_109
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 915
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc19edd9a04ea78c0800000000000000
+      internalID: -4000634584715849269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_110
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 917
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0f20f922b44a9020800000000000000
+      internalID: 2349265687625608973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_111
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 917
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3f1439ac1f002380800000000000000
+      internalID: -8998175439713984705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_112
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 917
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9331b342fbf66ee0800000000000000
+      internalID: -1268049227121871973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_113
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 865
+        width: 33
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cc8b5e9cb3535830800000000000000
+      internalID: 4058679758766705863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_114
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 901
+        width: 27
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb1f1e78dae737960800000000000000
+      internalID: 7598556280078332351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_115
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 0
+        width: 330
+        height: 919
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3476897caba5d9cd0800000000000000
+      internalID: -2549782055762761917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_116
+      rect:
+        serializedVersion: 2
+        x: 1085
+        y: 919
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a68d495bfec13390800000000000000
+      internalID: -7840257897344956768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_117
+      rect:
+        serializedVersion: 2
+        x: 1194
+        y: 883
+        width: 43
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1186d52d62b8ba4d0800000000000000
+      internalID: -3122248917796952047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_118
+      rect:
+        serializedVersion: 2
+        x: 1218
+        y: 913
+        width: 9
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dc6a297d1661cf70800000000000000
+      internalID: 9205751390094912722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_119
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 897
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e619540c9a19bde0800000000000000
+      internalID: -1316992158638991648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_120
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 604
+        width: 238
+        height: 309
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1aaf23616add6250800000000000000
+      internalID: 5939643595382303260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_121
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 889
+        width: 19
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b9b6a458c98b7850800000000000000
+      internalID: 6375841190979746232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_122
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 869
+        width: 43
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db5a197b4fc073720800000000000000
+      internalID: 2825741536389604797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_123
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 906
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08873dc76ce9b3cb0800000000000000
+      internalID: -4883134795618224000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_124
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 903
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa9c84350784cbd00800000000000000
+      internalID: 989745665385482666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_125
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 891
+        width: 31
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91dd529ea4f1ff920800000000000000
+      internalID: 3026171881215876377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_126
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 843
+        width: 86
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0894002fe0f7378c0800000000000000
+      internalID: -4002715941635864192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_127
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 893
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 983790456e4720d80800000000000000
+      internalID: -8285931831807085687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_128
+      rect:
+        serializedVersion: 2
+        x: 1035
+        y: 899
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 141ff24d93a6e5ea0800000000000000
+      internalID: -5882147266693697215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_129
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 909
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee1a3de84d709f330800000000000000
+      internalID: 3745033174645973486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_130
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 883
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1b3a7b78fd77f040800000000000000
+      internalID: 4681348843851889437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_131
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 880
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edd2d900775e63df0800000000000000
+      internalID: -200720834097238562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_132
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 877
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b73bcd4927254b370800000000000000
+      internalID: 8337379462246871931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_133
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 889
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 987ca159bbc858a70800000000000000
+      internalID: 8828617381818058633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_134
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 851
+        width: 37
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82046ec9833c34dd0800000000000000
+      internalID: -2502942319969943512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_135
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 851
+        width: 28
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a31dd009eba5281d0800000000000000
+      internalID: -3350015398303116998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_136
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 311
+        width: 329
+        height: 591
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f16251610ea31230800000000000000
+      internalID: 3608419047404888568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_137
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 888
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac21414995a2808f0800000000000000
+      internalID: -574162388264938806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_138
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 837
+        width: 78
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 701aadd0acfd414b0800000000000000
+      internalID: -5470501588439490297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_139
+      rect:
+        serializedVersion: 2
+        x: 76
+        y: 626
+        width: 170
+        height: 258
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de047e771d89f4870800000000000000
+      internalID: 8669315833138725101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_140
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 871
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 315ab883ced68d240800000000000000
+      internalID: 4816720662801130771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_141
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 857
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9fb3040b11554af0800000000000000
+      internalID: -412834614361210982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_142
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 863
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e506e749312469c0800000000000000
+      internalID: -3934983644511861279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_143
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 833
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db3d58a0221ee5490800000000000000
+      internalID: -7755513971963735107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_144
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 829
+        width: 14
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4432acd152700a5f0800000000000000
+      internalID: -747589682148531388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_145
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 830
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54ccee1b65458a240800000000000000
+      internalID: 4803181733919771717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_146
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 845
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f1d352249817b3d0800000000000000
+      internalID: -3191054786458562058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_147
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 819
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2da25f748c7c03620800000000000000
+      internalID: 2751919035338009298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_148
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 809
+        width: 41
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2adada7a6402a470800000000000000
+      internalID: 8404284710000974380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_149
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 827
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16955592bd8cbbcc0800000000000000
+      internalID: -3694138225710507679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_150
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 755
+        width: 96
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0200d46e09905e050800000000000000
+      internalID: 5829075810644721696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_151
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 819
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c0a999e693243420800000000000000
+      internalID: 2608749215225585862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_152
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 799
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7203951f02322d7c0800000000000000
+      internalID: -4048134490657574873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_153
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 813
+        width: 18
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09a6106ab8e631600800000000000000
+      internalID: 437815134849690256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_154
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 805
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8080c8875449cfa20800000000000000
+      internalID: 3097513669820155912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_155
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 783
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aebb8331531840950800000000000000
+      internalID: 6414393834238163946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_156
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 779
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06e67d8125190a7e0800000000000000
+      internalID: -1756244072884375968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_157
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 771
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6d0bd8f964e82290800000000000000
+      internalID: -7914825201305842326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_158
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 778
+        width: 46
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be8e7768444b12f10800000000000000
+      internalID: 2243272295813998827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_159
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 751
+        width: 25
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86929fe5893ee1a70800000000000000
+      internalID: 8799720965496449384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_160
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 733
+        width: 5
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9b19ee2830f3b410800000000000000
+      internalID: 1491800025685629852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_161
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 712
+        width: 31
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54c30f40b48696bb0800000000000000
+      internalID: -4942304444647719867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_162
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 596
+        width: 76
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e09db279ac041d30800000000000000
+      internalID: 4401156657761849574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_163
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 704
+        width: 24
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2365a8772e753eb0800000000000000
+      internalID: -4740744324744649938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_164
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 726
+        width: 32
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d691eea32104d320800000000000000
+      internalID: 2581689739159639762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_165
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 718
+        width: 58
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8020da09d40d49520800000000000000
+      internalID: 2708018307514827272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_166
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 698
+        width: 11
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e95bbd4c9fd9a00e0800000000000000
+      internalID: -2302854563371436642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_167
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 606
+        width: 81
+        height: 152
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b75d9d84d50a69000800000000000000
+      internalID: 42397569021236603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_168
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 664
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8df1359aa5cd1bfd0800000000000000
+      internalID: -2327837250427871272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_169
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 676
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b6100011cb483560800000000000000
+      internalID: 7293662889095730868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_170
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 660
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0db21718796819fd0800000000000000
+      internalID: -2336938746358715440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_171
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 624
+        width: 42
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c708ce29540caec80800000000000000
+      internalID: -8292604358799097732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_172
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 636
+        width: 25
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bca7ec850630d5c40800000000000000
+      internalID: 5502558032058284747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_173
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 631
+        width: 31
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3330393be4412760800000000000000
+      internalID: 7431296637205492542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_174
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 644
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75919c4b0f5acee90800000000000000
+      internalID: -6995033667969410729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_175
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 618
+        width: 53
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c05af3ebcf78a330800000000000000
+      internalID: 3722365605701636292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_176
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 650
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0af1b6fa646b6bd60800000000000000
+      internalID: 7905706610602483616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_177
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 646
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 061aebf8aadba0a80800000000000000
+      internalID: -8499772806454664864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_178
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 624
+        width: 11
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a169b3e5fe14efaf0800000000000000
+      internalID: -360778423809108454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_179
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 642
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32dc356f97a255b10800000000000000
+      internalID: 1969527115356556579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_180
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 613
+        width: 5
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6cbd46bdcf2c14d0800000000000000
+      internalID: -3162600277747581842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_181
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 612
+        width: 30
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af9f5a0c16be56800800000000000000
+      internalID: 605148530027657722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_182
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 606
+        width: 29
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7acf098a7766e7990800000000000000
+      internalID: -7386353674725819225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_183
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 594
+        width: 37
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 989c748b9d7631bb0800000000000000
+      internalID: -4966511779262248567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_184
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 624
+        width: 7
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8257791a7868e19c0800000000000000
+      internalID: -3954575505694952152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_185
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 592
+        width: 41
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef2885829797dc0c0800000000000000
+      internalID: -4553850086926810370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_186
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 612
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b7ba90af2cdd3c40800000000000000
+      internalID: 5493789217577940913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_187
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 602
+        width: 17
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4d7b0850e3099f80800000000000000
+      internalID: -8099438192764420790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_188
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 578
+        width: 33
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f86f00ef9bfeaf430800000000000000
+      internalID: 3817627216259380879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_189
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 617
+        width: 15
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f60d6b9a67dcee90800000000000000
+      internalID: -6994979268339104008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_190
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 650
+        height: 609
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4977ebb4b55535100800000000000000
+      internalID: 95513867706070932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_191
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 599
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7834f5c08c4bf4930800000000000000
+      internalID: 4129718154616062855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_192
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 609
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6fe48156131475d0800000000000000
+      internalID: -3065804459754590355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_193
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 597
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b54c4ade269f656e0800000000000000
+      internalID: -1849016393699900325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_194
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 606
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d9c8d0763d046230800000000000000
+      internalID: 3631041727040113110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_195
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 594
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 770b621abaadd2cd0800000000000000
+      internalID: -2581166580735496073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_196
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 594
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f0a760191cc110d0800000000000000
+      internalID: -3453755031194984201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_197
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 550
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ce237a09707eeaf0800000000000000
+      internalID: -365230854601756986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_198
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 501
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48fb3eae51b468710800000000000000
+      internalID: 1695124867258761092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_199
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 469
+        width: 33
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c179ed3f179a9a860800000000000000
+      internalID: 7541745357896455964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_200
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 447
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bfcb188323f0ba30800000000000000
+      internalID: 4229147384033824690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_201
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 417
+        width: 17
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b968aa8f074fbf950800000000000000
+      internalID: 6484044854575400603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_202
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 0
+        width: 331
+        height: 357
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 463bd4bfdbb449850800000000000000
+      internalID: 6382809851227911012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_203
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 334
+        width: 47
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f294035065569300800000000000000
+      internalID: 258487900818412278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_204
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 258
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 590b635b817fc69c0800000000000000
+      internalID: -3932496689109749611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_205
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 228
+        width: 19
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e650527bc8c91f6f0800000000000000
+      internalID: -652568342810000018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_206
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 166
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fada246eec068cd10800000000000000
+      internalID: 2146071664184700335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_207
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 178
+        width: 38
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47cffb46907601ae0800000000000000
+      internalID: -1580650179164373900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_208
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 162
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d847cd6e0d280f30800000000000000
+      internalID: 4541929764197714136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_209
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 93
+        width: 25
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 360b51091ecfa2970800000000000000
+      internalID: 8731068873326309475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_210
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 117
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2c11b3d7570500f0800000000000000
+      internalID: -1151506055928144849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_211
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 101
+        width: 9
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a8546cbe7262a940800000000000000
+      internalID: 5305911607461959840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_212
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 65
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 335549f95f86c3c00800000000000000
+      internalID: 881695031211349299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_213
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 37
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3de2ebc60dac08d30800000000000000
+      internalID: 4431765029858979539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: banger_214
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 0
+        width: 79
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 426848c79055c0790800000000000000
+      internalID: -7562576175029778908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      banger_0: 2642565183798902185
+      banger_1: -5332404130486734649
+      banger_10: 7883376895019346423
+      banger_100: 5033765486742669599
+      banger_101: -1781141922885380909
+      banger_102: -8512633724663601339
+      banger_103: 2284636464507172732
+      banger_104: 7851566964379198506
+      banger_105: -9150424006627091340
+      banger_106: -855108525270557152
+      banger_107: 5212310040598323758
+      banger_108: 5696963735766945159
+      banger_109: -4000634584715849269
+      banger_11: -109844404253371486
+      banger_110: 2349265687625608973
+      banger_111: -8998175439713984705
+      banger_112: -1268049227121871973
+      banger_113: 4058679758766705863
+      banger_114: 7598556280078332351
+      banger_115: -2549782055762761917
+      banger_116: -7840257897344956768
+      banger_117: -3122248917796952047
+      banger_118: 9205751390094912722
+      banger_119: -1316992158638991648
+      banger_12: 5795993864069106347
+      banger_120: 5939643595382303260
+      banger_121: 6375841190979746232
+      banger_122: 2825741536389604797
+      banger_123: -4883134795618224000
+      banger_124: 989745665385482666
+      banger_125: 3026171881215876377
+      banger_126: -4002715941635864192
+      banger_127: -8285931831807085687
+      banger_128: -5882147266693697215
+      banger_129: 3745033174645973486
+      banger_13: -6078295864971861700
+      banger_130: 4681348843851889437
+      banger_131: -200720834097238562
+      banger_132: 8337379462246871931
+      banger_133: 8828617381818058633
+      banger_134: -2502942319969943512
+      banger_135: -3350015398303116998
+      banger_136: 3608419047404888568
+      banger_137: -574162388264938806
+      banger_138: -5470501588439490297
+      banger_139: 8669315833138725101
+      banger_14: 6752004538966613107
+      banger_140: 4816720662801130771
+      banger_141: -412834614361210982
+      banger_142: -3934983644511861279
+      banger_143: -7755513971963735107
+      banger_144: -747589682148531388
+      banger_145: 4803181733919771717
+      banger_146: -3191054786458562058
+      banger_147: 2751919035338009298
+      banger_148: 8404284710000974380
+      banger_149: -3694138225710507679
+      banger_15: -4317654892500578639
+      banger_150: 5829075810644721696
+      banger_151: 2608749215225585862
+      banger_152: -4048134490657574873
+      banger_153: 437815134849690256
+      banger_154: 3097513669820155912
+      banger_155: 6414393834238163946
+      banger_156: -1756244072884375968
+      banger_157: -7914825201305842326
+      banger_158: 2243272295813998827
+      banger_159: 8799720965496449384
+      banger_16: -7393433772512759337
+      banger_160: 1491800025685629852
+      banger_161: -4942304444647719867
+      banger_162: 4401156657761849574
+      banger_163: -4740744324744649938
+      banger_164: 2581689739159639762
+      banger_165: 2708018307514827272
+      banger_166: -2302854563371436642
+      banger_167: 42397569021236603
+      banger_168: -2327837250427871272
+      banger_169: 7293662889095730868
+      banger_17: 6153369718296175373
+      banger_170: -2336938746358715440
+      banger_171: -8292604358799097732
+      banger_172: 5502558032058284747
+      banger_173: 7431296637205492542
+      banger_174: -6995033667969410729
+      banger_175: 3722365605701636292
+      banger_176: 7905706610602483616
+      banger_177: -8499772806454664864
+      banger_178: -360778423809108454
+      banger_179: 1969527115356556579
+      banger_18: -3661989817970991889
+      banger_180: -3162600277747581842
+      banger_181: 605148530027657722
+      banger_182: -7386353674725819225
+      banger_183: -4966511779262248567
+      banger_184: -3954575505694952152
+      banger_185: -4553850086926810370
+      banger_186: 5493789217577940913
+      banger_187: -8099438192764420790
+      banger_188: 3817627216259380879
+      banger_189: -6994979268339104008
+      banger_19: -6810961457709982205
+      banger_190: 95513867706070932
+      banger_191: 4129718154616062855
+      banger_192: -3065804459754590355
+      banger_193: -1849016393699900325
+      banger_194: 3631041727040113110
+      banger_195: -2581166580735496073
+      banger_196: -3453755031194984201
+      banger_197: -365230854601756986
+      banger_198: 1695124867258761092
+      banger_199: 7541745357896455964
+      banger_2: -3825261548440819154
+      banger_20: -1375790816964221445
+      banger_200: 4229147384033824690
+      banger_201: 6484044854575400603
+      banger_202: 6382809851227911012
+      banger_203: 258487900818412278
+      banger_204: -3932496689109749611
+      banger_205: -652568342810000018
+      banger_206: 2146071664184700335
+      banger_207: -1580650179164373900
+      banger_208: 4541929764197714136
+      banger_209: 8731068873326309475
+      banger_21: 7500013927186891046
+      banger_210: -1151506055928144849
+      banger_211: 5305911607461959840
+      banger_212: 881695031211349299
+      banger_213: 4431765029858979539
+      banger_214: -7562576175029778908
+      banger_22: -4413117940380094454
+      banger_23: -5954935672704320946
+      banger_24: -4689964347844808304
+      banger_25: 6591585149183201167
+      banger_26: -2738556673348981190
+      banger_27: 1105324697252823563
+      banger_28: -6140054479784707684
+      banger_29: 1045850378972950346
+      banger_3: 8864235776045123891
+      banger_30: -2352784210842045322
+      banger_31: -677770962984778582
+      banger_32: 320906373205881379
+      banger_33: -5987483720627937793
+      banger_34: 2157263890818253465
+      banger_35: 2939048344784844218
+      banger_36: 7450962968837085764
+      banger_37: 5700055858526286030
+      banger_38: 165554459241702561
+      banger_39: 3695123495950198249
+      banger_4: -1101596092500008642
+      banger_40: -740271823168594803
+      banger_41: 5351119800300832234
+      banger_42: 8653290825385504987
+      banger_43: -7205330170065212110
+      banger_44: 7908889251310701974
+      banger_45: 4618895769079210846
+      banger_46: -8952062966618920998
+      banger_47: 707439359015231478
+      banger_48: 4653864454037714450
+      banger_49: -5938960246094949569
+      banger_5: 462160761840849259
+      banger_50: 7079442778077849225
+      banger_51: -6024575811095944957
+      banger_52: 5075599233238556477
+      banger_53: 3297281743213908479
+      banger_54: -3541747107965172874
+      banger_55: -8749528442445518867
+      banger_56: -8064891567300762435
+      banger_57: -4194901011426494162
+      banger_58: -2191438000471998819
+      banger_59: 7078084992125510658
+      banger_6: -8768519092330047197
+      banger_60: -2332534754162416769
+      banger_61: -2510700825006035504
+      banger_62: 6260911063980278844
+      banger_63: 136579882059474617
+      banger_64: -5767067839910330986
+      banger_65: -371421553554405835
+      banger_66: -4594518823518951701
+      banger_67: -6342796762754357913
+      banger_68: 4522536659730627816
+      banger_69: 6450038599839690734
+      banger_7: 7447308627830631851
+      banger_70: -1187638303015475911
+      banger_71: 9033334697689902110
+      banger_72: -6226393371761843049
+      banger_73: 7730080827445588404
+      banger_74: -8929931314825818661
+      banger_75: -6616884023891178106
+      banger_76: -3303174138902696091
+      banger_77: 8055075553063353643
+      banger_78: -7009145525788323446
+      banger_79: -1154191230216885506
+      banger_8: -8217962670945661924
+      banger_80: -4132120636474470776
+      banger_81: 2895393620567762063
+      banger_82: -7416492633924664392
+      banger_83: 2873569824369403313
+      banger_84: 1919864675444971721
+      banger_85: -8597588861256125669
+      banger_86: -7127789945288612256
+      banger_87: 6884762227469156494
+      banger_88: -5838876948229171558
+      banger_89: 2736860140535302771
+      banger_9: 2760383938089056147
+      banger_90: -6912612978916442611
+      banger_91: -24318842258134424
+      banger_92: -8297091240254927451
+      banger_93: 6997684139579557149
+      banger_94: -5817495970687384012
+      banger_95: 2718297122077822343
+      banger_96: -4332266276615004033
+      banger_97: -4213639733141725292
+      banger_98: -7287331230949410737
+      banger_99: 2812376598691189749
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
