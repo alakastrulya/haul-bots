@@ -129,7 +129,12 @@ namespace HaulBots.Networking
             Label(b, "Подключись к друзьям", 22, 120, 340, 36, 21, Muted);
             Button(b, "OpenJoin", "Ввести код", 18, 170, 348, 60, Gold, () => { joinPage = true; notice = ""; dirty = true; });
             Label(p, "ЛОКАЛЬНАЯ СЕТЬ", 32, 512, 790, 30, 18, Mint, true);
-            Label(p, "Подключите устройства к одной сети Wi-Fi.", 32, 546, 790, 35, 22, Muted);
+            Label(p, "Подключите устройства к одной сети Wi-Fi.", 32, 546, 522, 35, 22, Muted);
+            Button(p, "LocalShift", "Локальная смена", 572, 512, 252, 58, Mint, () =>
+            {
+                Destroy(gameObject);
+                SceneManager.LoadScene("FacilityTest");
+            });
         }
         void Join(RectTransform p)
         {
