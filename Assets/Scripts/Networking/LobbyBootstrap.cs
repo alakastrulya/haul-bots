@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 
 namespace HaulBots.Networking
 {
@@ -23,6 +24,7 @@ namespace HaulBots.Networking
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Create()
         {
+            if (SceneManager.GetActiveScene().path != "Assets/Scenes/SampleScene.unity") return;
             if (FindFirstObjectByType<LobbyBootstrap>() != null) return;
             var go = new GameObject("Haul Bots Lobby");
             DontDestroyOnLoad(go);

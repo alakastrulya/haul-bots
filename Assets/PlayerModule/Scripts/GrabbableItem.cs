@@ -133,6 +133,7 @@ public sealed class GrabbableItem : MonoBehaviour
     }
 
     public WeightCategory Category => weightCategory;
+    public event Action Dropped;
     public bool IsHeld => HolderCount > 0;
     public int HolderCount
     {
@@ -315,7 +316,10 @@ public sealed class GrabbableItem : MonoBehaviour
         int remainingHolders = HolderCount;
 
         if (remainingHolders == 0)
+        {
             RestoreIndependentPhysics();
+            Dropped?.Invoke();
+        }
         else
         {
             ReinitializeCarryTargets(Body.position);

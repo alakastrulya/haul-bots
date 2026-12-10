@@ -1,0 +1,886 @@
+fileFormatVersion: 2
+guid: 56cf6363bf64d9044bb2f2332c2c461e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2274836018265071722
+    second: oldMan_0
+  - first:
+      213: -5098787658736835496
+    second: oldMan_1
+  - first:
+      213: -7220500164700055183
+    second: oldMan_2
+  - first:
+      213: -7289908834469802052
+    second: oldMan_3
+  - first:
+      213: 3469959875394199741
+    second: oldMan_4
+  - first:
+      213: 2010478444450943128
+    second: oldMan_5
+  - first:
+      213: 1602116838368168838
+    second: oldMan_6
+  - first:
+      213: -1737161120244463302
+    second: oldMan_7
+  - first:
+      213: 4778692393834639044
+    second: oldMan_8
+  - first:
+      213: -6006739481611317730
+    second: oldMan_9
+  - first:
+      213: 1149603150276467649
+    second: oldMan_10
+  - first:
+      213: -6290569194732079389
+    second: oldMan_11
+  - first:
+      213: -8347987191997131902
+    second: oldMan_12
+  - first:
+      213: -4301676706881177115
+    second: oldMan_13
+  - first:
+      213: 1789585438899680257
+    second: oldMan_14
+  - first:
+      213: 2676042291332969679
+    second: oldMan_15
+  - first:
+      213: -2336574801160714564
+    second: oldMan_16
+  - first:
+      213: 8666311460009882154
+    second: oldMan_17
+  - first:
+      213: 887783721568827422
+    second: oldMan_18
+  - first:
+      213: -3701601703284371424
+    second: oldMan_19
+  - first:
+      213: 2482430578398855005
+    second: oldMan_20
+  - first:
+      213: 5831929379993706152
+    second: oldMan_21
+  - first:
+      213: -7444760347219644119
+    second: oldMan_22
+  - first:
+      213: -4204621218212528995
+    second: oldMan_23
+  - first:
+      213: 6560611072388167243
+    second: oldMan_24
+  - first:
+      213: 6829851003127110529
+    second: oldMan_25
+  - first:
+      213: -9113955830380192343
+    second: oldMan_26
+  - first:
+      213: -7959364598392346332
+    second: oldMan_27
+  - first:
+      213: -6787987096250855547
+    second: oldMan_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: oldMan_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 355
+        height: 1240
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69fdb09a1b82e60e0800000000000000
+      internalID: -2274836018265071722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_1
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 0
+        width: 679
+        height: 1238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85468df83a77d39b0800000000000000
+      internalID: -5098787658736835496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_2
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 1197
+        width: 18
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17957662b51abcb90800000000000000
+      internalID: -7220500164700055183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_3
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 1197
+        width: 18
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbf0274e98a05da90800000000000000
+      internalID: -7289908834469802052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_4
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 1205
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db0eabd3f16c72030800000000000000
+      internalID: 3469959875394199741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_5
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 1203
+        width: 21
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89014164e77a6eb10800000000000000
+      internalID: 2010478444450943128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_6
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 927
+        width: 270
+        height: 309
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68b4b9fa6ccdb3610800000000000000
+      internalID: 1602116838368168838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_7
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 1205
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a39853e3a2d54e7e0800000000000000
+      internalID: -1737161120244463302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_8
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 1181
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ceef51e963515240800000000000000
+      internalID: 4778692393834639044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1067
+        width: 9
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1e4e3c3446c3aca0800000000000000
+      internalID: -6006739481611317730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_10
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 1092
+        width: 24
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cb16ec69f534ff00800000000000000
+      internalID: 1149603150276467649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_11
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 1042
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e6baf075a863b8a0800000000000000
+      internalID: -6290569194732079389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_12
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 969
+        width: 58
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 283108fd0edf52c80800000000000000
+      internalID: -8347987191997131902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_13
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 963
+        width: 27
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e976cb83df5d44c0800000000000000
+      internalID: -4301676706881177115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 901
+        width: 25
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 104b3dc9972e5d810800000000000000
+      internalID: 1789585438899680257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_15
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 937
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc4f2d22946332520800000000000000
+      internalID: 2676042291332969679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_16
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 927
+        width: 11
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb6cfa91991d29fd0800000000000000
+      internalID: -2336574801160714564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_17
+      rect:
+        serializedVersion: 2
+        x: 1101
+        y: 917
+        width: 25
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2239c65b5ce44870800000000000000
+      internalID: 8666311460009882154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_18
+      rect:
+        serializedVersion: 2
+        x: 1137
+        y: 929
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e18fb71579a025c00800000000000000
+      internalID: 887783721568827422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_19
+      rect:
+        serializedVersion: 2
+        x: 1139
+        y: 914
+        width: 34
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02011cfdcd441acc0800000000000000
+      internalID: -3701601703284371424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_20
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 0
+        width: 305
+        height: 932
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5ff705657d537220800000000000000
+      internalID: 2482430578398855005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_21
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 927
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ae50b94fdc2fe050800000000000000
+      internalID: 5831929379993706152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_22
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 739
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9213f0288e5eea890800000000000000
+      internalID: -7444760347219644119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_23
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 507
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9c3f51774f26a5c0800000000000000
+      internalID: -4204621218212528995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_24
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 326
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b46f03fb209fb0b50800000000000000
+      internalID: 6560611072388167243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_25
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 304
+        width: 62
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18b9c3e1d4188ce50800000000000000
+      internalID: 6829851003127110529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_26
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 214
+        width: 5
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ad9697c579b48180800000000000000
+      internalID: -9113955830380192343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_27
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 236
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 429210b7118aa8190800000000000000
+      internalID: -7959364598392346332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: oldMan_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 86
+        width: 5
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58f480443b93cc1a0800000000000000
+      internalID: -6787987096250855547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      oldMan_0: -2274836018265071722
+      oldMan_1: -5098787658736835496
+      oldMan_10: 1149603150276467649
+      oldMan_11: -6290569194732079389
+      oldMan_12: -8347987191997131902
+      oldMan_13: -4301676706881177115
+      oldMan_14: 1789585438899680257
+      oldMan_15: 2676042291332969679
+      oldMan_16: -2336574801160714564
+      oldMan_17: 8666311460009882154
+      oldMan_18: 887783721568827422
+      oldMan_19: -3701601703284371424
+      oldMan_2: -7220500164700055183
+      oldMan_20: 2482430578398855005
+      oldMan_21: 5831929379993706152
+      oldMan_22: -7444760347219644119
+      oldMan_23: -4204621218212528995
+      oldMan_24: 6560611072388167243
+      oldMan_25: 6829851003127110529
+      oldMan_26: -9113955830380192343
+      oldMan_27: -7959364598392346332
+      oldMan_28: -6787987096250855547
+      oldMan_3: -7289908834469802052
+      oldMan_4: 3469959875394199741
+      oldMan_5: 2010478444450943128
+      oldMan_6: 1602116838368168838
+      oldMan_7: -1737161120244463302
+      oldMan_8: 4778692393834639044
+      oldMan_9: -6006739481611317730
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
