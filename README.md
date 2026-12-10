@@ -21,7 +21,6 @@ AI notes for every part are in `DECISIONS.md`.
 Open `Assets/Scenes/SampleScene.unity` and press **Play**. The menu supports touch, Device Simulator and both screen orientations.
 
 - **Internet:** the captain creates a room, friends enter its code. Uses Unity Relay (DTLS); no shared Wi-Fi needed.
-- **Local network:** devices on one Wi-Fi network; enter the captain's IP and the six-digit code (TCP 27777).
 - **Solo shift:** starts a shift on this device without a room.
 - A room needs 2–4 ready players. When the captain leaves, the room closes. When the captain starts the shift, every device loads the shift scene.
 

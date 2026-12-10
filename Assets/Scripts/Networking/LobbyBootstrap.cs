@@ -16,9 +16,9 @@ namespace HaulBots.Networking
         static readonly Color Ink = Hex("121622"), Mint = Hex("79E2CA"), Gold = Hex("F8C971"), White = Hex("F1F5FA");
         RectTransform root;
         Font font;
-        bool dirty = true, joinPage, internet;
+        bool dirty = true, joinPage;
         bool Portrait => Screen.height > Screen.width;
-        string playerName = "", address = "", code = "", notice = "";
+        string playerName = "", code = "", notice = "";
         int lastWidth, lastHeight;
         Rect lastSafe;
 
@@ -39,7 +39,6 @@ namespace HaulBots.Networking
             LobbyText.Load();
             GamePreferences.Load();
             CreateUiAudio();
-            internet = PlayerPrefs.GetInt("HaulBots.Internet", 0) == 1;
             Lobby = new LobbyService();
             Lobby.Changed += Changed;
             Lobby.MatchStarted += OnMatchStarted;
@@ -158,39 +157,26 @@ namespace HaulBots.Networking
             Label(a, T("01  /  КАПИТАН"), 22, 16, 336, 30, 19, Mint, true);
             Label(a, T("Твоя команда"), 22, 65, 336, 47, 30, White, true);
             Label(a, T("Пригласи до трёх друзей"), 22, 120, 336, 36, 21, Muted);
-            Button(a, "CreateRoom", T(Lobby.IsConnecting ? "Отмена" : "Создать комнату"), 18, 170, 344, 60, Mint, () => { SaveName(); notice = ""; if (Lobby.IsConnecting) Lobby.Close(); else if (internet) Lobby.HostInternet(playerName); else Lobby.Host(playerName); });
+            Button(a, "CreateRoom", T(Lobby.IsConnecting ? "Отмена" : "Создать комнату"), 18, 170, 344, 60, Mint, () => { SaveName(); notice = ""; if (Lobby.IsConnecting) Lobby.Close(); else Lobby.HostInternet(playerName); });
             var b = Frame(p, "Join card", 440, 225, 384, 246);
             Label(b, T("02  /  ЭКИПАЖ"), 22, 16, 340, 30, 19, Gold, true);
             Label(b, T("Тебя уже ждут"), 22, 65, 340, 47, 30, White, true);
             Label(b, T("Подключись к друзьям"), 22, 120, 340, 36, 21, Muted);
             var joinButton = Button(b, "OpenJoin", T("Ввести код"), 18, 170, 348, 60, Gold, () => { joinPage = true; notice = ""; dirty = true; });
             joinButton.interactable = !Lobby.IsConnecting;
-            var lan = Button(p, "ModeLAN", T("ЛОКАЛЬНАЯ СЕТЬ"), 32, 490, 250, 52, internet ? Muted : Mint, () => SetMode(false));
-            var online = Button(p, "ModeOnline", T("ИНТЕРНЕТ"), 292, 490, 250, 52, internet ? Mint : Muted, () => SetMode(true));
-            lan.interactable = online.interactable = !Lobby.IsConnecting;
-            var solo = Button(p, "SoloShift", T("Одиночная смена"), 552, 490, 272, 52, Gold, () => StartCoroutine(LoadShift(0f)));
+            var solo = Button(p, "SoloShift", T("Одиночная смена"), 32, 490, 792, 52, Gold, () => StartCoroutine(LoadShift(0f)));
             solo.interactable = !Lobby.IsConnecting;
-            Label(p, T(internet ? "Играй с друзьями из любой сети по коду комнаты." : "Подключите устройства к одной сети Wi-Fi."), 32, 548, 790, 50, 22, Muted);
-        }
-        void SetMode(bool value)
-        {
-            internet = value; code = ""; notice = "";
-            Lobby.Close(); PlayerPrefs.SetInt("HaulBots.Internet", value ? 1 : 0); dirty = true;
+            Label(p, T("Играй с друзьями из любой сети по коду комнаты."), 32, 548, 790, 50, 22, Muted);
         }
         void Join(RectTransform p)
         {
             Label(p, T("02   /   ПОДКЛЮЧЕНИЕ"), 32, 24, 790, 32, 20, Muted, true);
             Label(p, T("Найди свой экипаж"), 32, 77, 790, 65, 42, White, true);
-            Label(p, T(internet ? "Попроси у капитана код интернет-комнаты." : "Попроси у капитана IP и код из его лобби."), 32, 150, 790, 40, 23, Muted);
-            if (!internet)
-            {
-                Label(p, T("IP капитана"), 32, 216, 790, 30, 21, Muted);
-                Field(p, "HostAddress", address, T("Например, 192.168.1.10"), 32, 256, 790, 72, 64, v => address = v);
-            }
-            Label(p, T("Код комнаты"), 32, internet ? 236 : 346, 790, 30, 21, Muted);
-            Field(p, "RoomCode", code, T(internet ? "Буквы и цифры" : "6 цифр"), 32, internet ? 280 : 386, 790, 72, internet ? 12 : 6, v => code = v, !internet);
+            Label(p, T("Попроси у капитана код интернет-комнаты."), 32, 150, 790, 40, 23, Muted);
+            Label(p, T("Код комнаты"), 32, 236, 790, 30, 21, Muted);
+            Field(p, "RoomCode", code, T("Буквы и цифры"), 32, 280, 790, 72, 12, v => code = v, false);
             Button(p, "Back", Lobby.IsConnecting ? T("Отмена") : T("Назад"), 32, 500, 234, 76, Muted, () => { Lobby.Close(); joinPage = false; dirty = true; });
-            var connect = Button(p, "JoinRoom", Lobby.IsConnecting ? T("Подключаемся…") : T("Войти в комнату"), 290, 500, 532, 76, Mint, () => { SaveName(); notice = ""; if (internet) Lobby.JoinInternet(code, playerName); else Lobby.Join(address, code, playerName); });
+            var connect = Button(p, "JoinRoom", Lobby.IsConnecting ? T("Подключаемся…") : T("Войти в комнату"), 290, 500, 532, 76, Mint, () => { SaveName(); notice = ""; Lobby.JoinInternet(code, playerName); });
             connect.interactable = !Lobby.IsConnecting;
         }
         void Room(RectTransform p)
