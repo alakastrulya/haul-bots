@@ -26,7 +26,7 @@ namespace HaulBots.Gameplay
         private readonly Queue<Vector2Int> search = new Queue<Vector2Int>();
         private int searchId;
 
-        public FacilityLayout(int seed, int columns, int rows, bool includePits, float extraDoorChance)
+        public FacilityLayout(int seed, int columns, int rows, int pitPatternInterval, float extraDoorChance)
         {
             RoomColumns = Mathf.Max(2, columns);
             RoomRows = Mathf.Max(2, rows);
@@ -90,7 +90,8 @@ namespace HaulBots.Gameplay
                 int side = random.Next(2) == 0 ? -1 : 1;
                 crates[center.x + 2 * side, center.y + 2] = true;
                 crates[center.x - 2 * side, center.y - 2] = true;
-                if (includePits && (x + 2 * y) % 3 != 0)
+                if (pitPatternInterval == 1 ||
+                    (pitPatternInterval > 1 && (x + 2 * y) % pitPatternInterval != 0))
                     pits[center.x + side * 3, center.y - 2] = true;
             }
 

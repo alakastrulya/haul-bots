@@ -208,6 +208,12 @@ I used Codex to help implement and test my enemy designs and the procedural faci
 - **What I changed** — With Codex, set up [EnemyStats.cs](Assets/Gameplay/EnemyStats.cs) and one asset per enemy. The scene binds each enemy's art to its Stats asset. The loader still applies floor scaling to the asset's base hull and chase speed, and each spawned enemy tracks its current hull separately.
 - **Checked** — Unity Play Mode spawned all five types with their assigned assets. Editing the Skull asset changed its hull and chase speed on floor 5, with the floor bonuses still applied.
 
+### 8. Expose floor generation tuning and document progression
+
+- **Asked** — Put level generation numbers in data assets and show difficulty growth across at least three floors.
+- **What I changed** — With Codex, added the enemy growth rate, explicit unlock floors, deterministic seed step, and pit interval to Facility Difficulty. Preserved the existing progression and documented the opening floors in the [balance table and level overview](Docs/LEVEL_BALANCE.md).
+- **Checked** — Ran generator checks for floors 1–40 and verified that changing the asset settings affected the generated output.
+
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
 Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
 
