@@ -25,6 +25,15 @@ public sealed class PlayerGrab : MonoBehaviour
 
     public GrabbableItem HeldItem => heldItem;
     public bool IsHolding => heldItem != null;
+
+    public void ConfigureLocalKeyboard(Key grab, Key rotateLeft, Key rotateRight)
+    {
+        useLocalKeyboardControls = true;
+        interactKey = grab;
+        rotateCounterClockwiseKey = rotateLeft;
+        rotateClockwiseKey = rotateRight;
+    }
+
     public float CarriedMovementSpeedMultiplier => heldItem != null
         ? heldItem.GetCarrySpeedMultiplier(body)
         : 1f;
@@ -207,6 +216,9 @@ public sealed class PlayerGrab : MonoBehaviour
             if (item == null || item.Body == null)
                 continue;
 
+            if (item.IsCargoCart && nearbyCollider != item.CartHandle)
+                continue;
+
             Vector2 closestPoint = nearbyCollider.ClosestPoint(body.position);
             float distance = Vector2.Distance(body.position, closestPoint);
             if (distance > grabRange || !HasClearGrabPath(item, nearbyCollider, closestPoint, distance))
@@ -297,6 +309,9 @@ public sealed class PlayerGrab : MonoBehaviour
             GrabbableItem hitItem = hitCollider.GetComponentInParent<GrabbableItem>();
             if (hitCollider == targetCollider || hitItem == item)
                 return true;
+
+            if (hitItem != null && hitItem.IsCargoCart)
+                continue;
 
             if (hit.distance < distance - 0.01f)
                 return false;

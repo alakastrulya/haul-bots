@@ -21,6 +21,22 @@ public sealed class PlayerController : MonoBehaviour
 
     public Vector2 MovementDirection { get; private set; }
     public Vector2 ActualMovementDirection { get; private set; }
+    public float MotorMultiplier { get; set; } = 1f;
+    private float speedBoostUntil;
+    public float SpeedBoostRemaining => Mathf.Max(0f, speedBoostUntil - Time.time);
+
+    public void ActivateSpeedBoost() => speedBoostUntil = Time.time + 10f;
+
+    public void ClearSpeedBoost() => speedBoostUntil = 0f;
+
+    public void ConfigureLocalKeyboard(Key up, Key down, Key left, Key right)
+    {
+        useLocalKeyboardControls = true;
+        upKey = up;
+        downKey = down;
+        leftKey = left;
+        rightKey = right;
+    }
 
     private void Awake()
     {
@@ -83,7 +99,9 @@ public sealed class PlayerController : MonoBehaviour
             return;
         }
 
-        body.MovePosition(body.position + direction * moveSpeed * carryMultiplier * Time.fixedDeltaTime);
+        float boostMultiplier = SpeedBoostRemaining > 0f ? 1.35f : 1f;
+        body.MovePosition(body.position + direction * moveSpeed * MotorMultiplier * boostMultiplier *
+            carryMultiplier * Time.fixedDeltaTime);
     }
 
     public void SetMobileMovement(Vector2 direction, bool isActive)
