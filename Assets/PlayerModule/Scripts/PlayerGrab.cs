@@ -6,20 +6,27 @@ public sealed class PlayerGrab : MonoBehaviour
 {
     [SerializeField] private InputActionAsset inputActions;
     [SerializeField, Min(0.1f)] private float grabRange = 1.2f;
+    [Tooltip("Part of the grab range in which a player joins an item someone is already carrying before picking a free one. 0.75 = three quarters of the range.")]
+    [SerializeField, Range(0f, 1f)] private float joinRangeFraction = 0.75f;
     [SerializeField, Min(0.1f)] private float maximumCarryDistance = 3f;
     [SerializeField, Min(0f)] private float rotationSpeed = 120f;
     [SerializeField] private Vector2 holdOffset = new Vector2(0f, 0.55f);
     [SerializeField] private LayerMask grabbableLayers = ~0;
+    [Tooltip("Fallback grab beam. Ignored when PlayerVisuals is present, because PlayerVisuals draws the beam.")]
     [SerializeField] private LineRenderer tetherRenderer;
     [SerializeField] private bool useLocalKeyboardControls;
+    [Tooltip("Grab/drop key. Used only with local keyboard controls; otherwise Player/Interact from the input asset is used.")]
     [SerializeField] private Key interactKey = Key.E;
+    [Tooltip("Rotation keys. Used in both control modes.")]
     [SerializeField] private Key rotateCounterClockwiseKey = Key.Q;
     [SerializeField] private Key rotateClockwiseKey = Key.R;
+    [Tooltip("Write grab, release and input messages to the Console. Errors and warnings are always logged.")]
+    [SerializeField] private bool logGrabEvents;
 
     private Rigidbody2D body;
     private InputAction interactAction;
-    private InputAction localInteractAction;
     private GrabbableItem heldItem;
+    private LineRenderer ownedTether;
     private float keyboardRotationInput;
     private float externalRotationInput;
 
@@ -41,15 +48,10 @@ public sealed class PlayerGrab : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        ownedTether = GetComponent<PlayerVisuals>() == null ? tetherRenderer : null;
 
         if (useLocalKeyboardControls)
         {
-            string keyPath = interactKey.ToString().ToLowerInvariant();
-            localInteractAction = new InputAction(
-                $"{name} Grab/Drop",
-                InputActionType.Button,
-                $"<Keyboard>/{keyPath}");
-            localInteractAction.performed += OnLocalInteractPerformed;
             ConfigureTether();
             return;
         }
@@ -74,42 +76,42 @@ public sealed class PlayerGrab : MonoBehaviour
 
     private void ConfigureTether()
     {
-        if (tetherRenderer != null)
+        if (ownedTether != null)
         {
-            tetherRenderer.positionCount = 2;
-            tetherRenderer.useWorldSpace = true;
-            tetherRenderer.enabled = false;
+            ownedTether.positionCount = 2;
+            ownedTether.useWorldSpace = true;
+            ownedTether.enabled = false;
         }
     }
 
     private void OnEnable()
     {
-        localInteractAction?.Enable();
         interactAction?.Enable();
     }
 
     private void OnDisable()
     {
-        localInteractAction?.Disable();
         interactAction?.Disable();
         keyboardRotationInput = 0f;
         externalRotationInput = 0f;
         ReleaseHeldItem();
     }
 
-    private void OnDestroy()
-    {
-        if (localInteractAction == null)
-            return;
-
-        localInteractAction.performed -= OnLocalInteractPerformed;
-        localInteractAction.Dispose();
-    }
-
     private void Update()
     {
-        if (!useLocalKeyboardControls && interactAction != null && interactAction.WasPressedThisFrame())
+        if (useLocalKeyboardControls)
+        {
+            if (WasKeyPressedThisFrame(interactKey))
+            {
+                if (logGrabEvents)
+                    Debug.Log($"[{name}] interaction input received; key={interactKey}", this);
+                ToggleGrab();
+            }
+        }
+        else if (interactAction != null && interactAction.WasPressedThisFrame())
+        {
             ToggleGrab();
+        }
 
         UpdateKeyboardRotationInput();
 
@@ -145,26 +147,27 @@ public sealed class PlayerGrab : MonoBehaviour
 
     private void UpdateKeyboardRotationInput()
     {
-        Keyboard keyboard = Keyboard.current;
         float direction = 0f;
 
-        if (keyboard != null)
-        {
-            Key counterClockwiseKey = useLocalKeyboardControls
-                ? rotateCounterClockwiseKey
-                : Key.Q;
-            Key clockwiseKey = useLocalKeyboardControls
-                ? rotateClockwiseKey
-                : Key.R;
+        if (IsKeyPressed(rotateCounterClockwiseKey))
+            direction -= 1f;
 
-            if (keyboard[counterClockwiseKey].isPressed)
-                direction -= 1f;
-
-            if (keyboard[clockwiseKey].isPressed)
-                direction += 1f;
-        }
+        if (IsKeyPressed(rotateClockwiseKey))
+            direction += 1f;
 
         keyboardRotationInput = direction;
+    }
+
+    private static bool IsKeyPressed(Key key)
+    {
+        Keyboard keyboard = Keyboard.current;
+        return keyboard != null && key != Key.None && keyboard[key].isPressed;
+    }
+
+    private static bool WasKeyPressedThisFrame(Key key)
+    {
+        Keyboard keyboard = Keyboard.current;
+        return keyboard != null && key != Key.None && keyboard[key].wasPressedThisFrame;
     }
 
     public void SetRotationInput(float direction)
@@ -182,7 +185,8 @@ public sealed class PlayerGrab : MonoBehaviour
 
     public bool TryGrabNearest()
     {
-        Debug.Log($"[{name}] requesting grab; item=nearest valid, heldItem={heldItem?.name ?? "none"}", this);
+        if (logGrabEvents)
+            Debug.Log($"[{name}] requesting grab; item=nearest valid, heldItem={heldItem?.name ?? "none"}", this);
 
         if (body == null)
         {
@@ -192,7 +196,8 @@ public sealed class PlayerGrab : MonoBehaviour
 
         if (IsHolding)
         {
-            Debug.Log($"[{name}] grab rejected; item={heldItem.name}, reason=player already holds an item, holders={heldItem.HolderCount}", this);
+            if (logGrabEvents)
+                Debug.Log($"[{name}] grab rejected; item={heldItem.name}, reason=player already holds an item, holders={heldItem.HolderCount}", this);
             return false;
         }
 
@@ -208,7 +213,7 @@ public sealed class PlayerGrab : MonoBehaviour
         GrabbableItem nearestRejectedItem = null;
         float nearestRejectedDistance = float.PositiveInfinity;
         string nearestRejectionReason = null;
-        float immediateJoinRange = grabRange * 0.75f;
+        float immediateJoinRange = grabRange * joinRangeFraction;
 
         foreach (Collider2D nearbyCollider in nearbyColliders)
         {
@@ -265,23 +270,27 @@ public sealed class PlayerGrab : MonoBehaviour
         {
             if (nearestRejectedItem != null)
             {
-                Debug.Log($"[{name}] grab rejected; item={nearestRejectedItem.name}, reason={nearestRejectionReason}, holders={nearestRejectedItem.HolderCount}", this);
+                if (logGrabEvents)
+                    Debug.Log($"[{name}] grab rejected; item={nearestRejectedItem.name}, reason={nearestRejectionReason}, holders={nearestRejectedItem.HolderCount}", this);
                 return false;
             }
 
-            Debug.Log($"[{name}] grab rejected; item=none, reason=no grabbable item within {grabRange:0.##} units, holders=0", this);
+            if (logGrabEvents)
+                Debug.Log($"[{name}] grab rejected; item=none, reason=no grabbable item within {grabRange:0.##} units, holders=0", this);
             return false;
         }
 
         if (!nearestItem.TryGrab(body))
         {
             string reason = nearestItem.GetGrabRejectionReason(body) ?? "item rejected request";
-            Debug.Log($"[{name}] grab rejected; item={nearestItem.name}, reason={reason}, holders={nearestItem.HolderCount}", this);
+            if (logGrabEvents)
+                Debug.Log($"[{name}] grab rejected; item={nearestItem.name}, reason={reason}, holders={nearestItem.HolderCount}", this);
             return false;
         }
 
         heldItem = nearestItem;
-        Debug.Log($"[{name}] grab accepted; item={heldItem.name}, holders={heldItem.HolderCount}", this);
+        if (logGrabEvents)
+            Debug.Log($"[{name}] grab accepted; item={heldItem.name}, holders={heldItem.HolderCount}", this);
         UpdateTetherVisual();
         return true;
     }
@@ -328,17 +337,13 @@ public sealed class PlayerGrab : MonoBehaviour
             return false;
         }
 
-        Debug.Log($"[{name}] releasing item={heldItem.name}; holdersBefore={heldItem.HolderCount}", this);
+        if (logGrabEvents)
+            Debug.Log($"[{name}] releasing item={heldItem.name}; holdersBefore={heldItem.HolderCount}", this);
         bool released = heldItem.Release(body);
-        Debug.Log($"[{name}] release {(released ? "accepted" : "rejected")}; item={heldItem.name}, holdersAfter={heldItem.HolderCount}", this);
+        if (logGrabEvents)
+            Debug.Log($"[{name}] release {(released ? "accepted" : "rejected")}; item={heldItem.name}, holdersAfter={heldItem.HolderCount}", this);
         ClearHeldState();
         return released;
-    }
-
-    private void OnLocalInteractPerformed(InputAction.CallbackContext context)
-    {
-        Debug.Log($"[{name}] interaction input received; key={interactKey}", this);
-        ToggleGrab();
     }
 
     private Vector2 GetHoldPoint()
@@ -348,20 +353,20 @@ public sealed class PlayerGrab : MonoBehaviour
 
     private void UpdateTetherVisual()
     {
-        if (tetherRenderer == null || heldItem == null)
+        if (ownedTether == null || heldItem == null)
             return;
 
-        tetherRenderer.SetPosition(0, GetHoldPoint());
-        tetherRenderer.SetPosition(1, heldItem.transform.position);
-        tetherRenderer.enabled = true;
+        ownedTether.SetPosition(0, GetHoldPoint());
+        ownedTether.SetPosition(1, heldItem.transform.position);
+        ownedTether.enabled = true;
     }
 
     private void ClearHeldState()
     {
         heldItem = null;
 
-        if (tetherRenderer != null)
-            tetherRenderer.enabled = false;
+        if (ownedTether != null)
+            ownedTether.enabled = false;
     }
 
     private void OnDrawGizmosSelected()
