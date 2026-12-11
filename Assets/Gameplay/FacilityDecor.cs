@@ -6,37 +6,17 @@ namespace HaulBots.Gameplay
 {
     internal sealed class FacilityDecor : IDisposable
     {
+        internal const int PixelsPerUnit = 64;
+
         private readonly List<Sprite> sprites = new List<Sprite>();
 
-        internal Sprite Floor { get; }
-        internal Sprite Brick { get; }
         internal Sprite Rack { get; }
-        internal Sprite Rug { get; }
         internal Sprite Dock { get; }
         internal Sprite Truck { get; }
         internal Sprite Beam { get; }
 
         internal FacilityDecor()
         {
-            Floor = Paint("Checker tiles", 32, 32, (x, y) =>
-            {
-                int row = y % 16;
-                int column = x % 16;
-                int tone = (x / 16 + y / 16) % 2 == 0 ? 0 : 8;
-                if (row == 0 || column == 0)
-                    tone -= 3;
-                return new Color32((byte)(17 + tone), (byte)(23 + tone), (byte)(37 + tone), 255);
-            });
-
-            Brick = Paint("Masonry blocks", 32, 32, (x, y) =>
-            {
-                int mortar = (x + (y / 8 % 2) * 8) % 16;
-                if (y < 2 || y % 8 == 1 || mortar == 0)
-                    return new Color32(30, 32, 47, 255);
-                int shade = y == 31 ? 27 : (y % 8 == 0 ? 12 : 0) + ((x / 8 + y / 8) % 3) * 4;
-                return new Color32((byte)(61 + shade), (byte)(62 + shade), (byte)(82 + shade), 255);
-            });
-
             Rack = Paint("Stores shelving", 24, 32, (x, y) =>
             {
                 if (x < 1 || x >= 23 || y < 1 || y >= 31)
@@ -46,17 +26,6 @@ namespace HaulBots.Gameplay
                 if ((x + y / 8 * 4) % 9 < 5 && y % 8 < 7)
                     return new Color32(70, 95, 103, 255);
                 return new Color32(40, 32, 44, 255);
-            });
-
-            Rug = Paint("Woven floor runner", 32, 24, (x, y) =>
-            {
-                int edge = Mathf.Min(x, 31 - x, y, 23 - y);
-                if (edge == 0)
-                    return new Color32(34, 23, 43, 255);
-                if (edge == 2 || edge == 4)
-                    return new Color32(119, 66, 73, 255);
-                int grain = (x + y) % 4 == 0 ? 8 : 0;
-                return new Color32((byte)(76 + grain), 40, 56, 255);
             });
 
             Dock = Paint("Cargo dock ramp", 48, 18, (x, y) =>
@@ -120,7 +89,7 @@ namespace HaulBots.Gameplay
             texture.Apply(false, true);
 
             Sprite sprite = Sprite.Create(texture, new Rect(0, 0, width, height),
-                pivot ?? Vector2.one * 0.5f, width, 0, SpriteMeshType.FullRect);
+                pivot ?? Vector2.one * 0.5f, PixelsPerUnit, 0, SpriteMeshType.FullRect);
             sprite.name = name;
             sprites.Add(sprite);
             return sprite;

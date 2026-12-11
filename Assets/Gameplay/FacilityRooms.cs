@@ -19,6 +19,21 @@ namespace HaulBots.Gameplay
             "Workshop", "Archive", "Pump Room", "Machine Shop",
             "Dispatch", "Cold Storage", "Switchgear", "Receiving"
         };
+        private static readonly string[][] RoomFurniture =
+        {
+            new[] { "Bookcase", "MarbleBust", "Cabinet", "Plant", "Portrait", "Trunks" },
+            new[] { "Workbench", "Locker", "Toolbox", "WireSpool", "ElectricalPanel", "ShippingBoxes" },
+            new[] { "Desk", "GrandfatherClock", "Chair", "Globe", "Portrait", "Bench" },
+            new[] { "IndustrialShelf", "Generator", "VentCanister", "FilingCabinet", "Pipes", "ShippingBoxes" },
+            new[] { "Armchair", "Armor", "StoneUrn", "Plant", "Portrait", "Trunks" }
+        };
+
+        // Corresponds to RoomNames. Rooms sharing a purpose reuse matching furniture.
+        private static readonly int[] RoomThemes = { 1, 1, 3, 1, 1, 0, 3, 3, 2, 3, 1, 4 };
+
+        private static readonly Color DoorTrim = new Color32(111, 119, 141, 255);
+        private static readonly Color DoorShadow = new Color32(32, 36, 48, 255);
+        private static Dictionary<string, Sprite> propSprites;
         private static readonly Color Gold = new Color(0.9f, 0.66f, 0.24f);
         private static readonly Color Darkness = new Color(0.022f, 0.027f, 0.045f);
 
@@ -27,6 +42,7 @@ namespace HaulBots.Gameplay
         private readonly List<Rect> metal = new List<Rect>();
         private readonly Sprite square;
         private readonly SpriteRenderer[] masks = new SpriteRenderer[4];
+        private readonly Dictionary<Vector2Int, List<SpriteRenderer>> roomDetails = new Dictionary<Vector2Int, List<SpriteRenderer>>();
         private SpriteRenderer bayOutline;
         private TextMesh bayLabel;
         private bool cargoSecured;
@@ -36,35 +52,43 @@ namespace HaulBots.Gameplay
 
         public Rect CollectionArea { get; }
         public Rect TruckArea { get; }
-        public string RoomName => LobbyText.Get(room == Vector2Int.zero ? RoomNames[0] :
-            RoomNames[1 + (room.y * run.Layout.RoomColumns + room.x - 1) % (RoomNames.Length - 1)]);
+        public string RoomName => LobbyText.Get(RoomNames[RoomIndex(room.x, room.y)]);
 
         public FacilityRooms(FacilityRun run, Sprite square, FacilityDecor decor, Sprite crate, Sprite panel,
             int wallLayer, int pitLayer)
         {
             this.run = run;
             this.square = square;
+            if (propSprites == null)
+            {
+                propSprites = new Dictionary<string, Sprite>();
+                foreach (Sprite sprite in Resources.LoadAll<Sprite>("Art/FacilityProps"))
+                    propSprites.Add(sprite.name, sprite);
+            }
+
+            Sprite floorTile = propSprites["FacilityFloor"];
+            Sprite wallTile = propSprites["FacilityBrick"];
+            Sprite rug = propSprites["FacilityRug"];
             float cellSize = FacilityLayout.CellSize;
             float roomSize = FacilityLayout.RoomSize;
             for (int y = 0; y < run.Layout.RoomRows; y++)
             for (int x = 0; x < run.Layout.RoomColumns; x++)
             {
                 Vector2 center = FacilityLayout.World(FacilityLayout.RoomCenter(x, y));
-                Tiled("Checkerboard floor", decor.Floor, center, Vector2.one * roomSize, cellSize * 2f,
+                Tiled("Checkerboard floor", floorTile, center, Vector2.one * roomSize,
                     FloorColors[(x + 3 * y) % FloorColors.Length], -4);
+                DrawFloorEdge(center, roomSize);
                 if (x != 0 || y != 0)
                 {
-                    int side = (x + y) % 2 == 0 ? 1 : -1;
-                    Vector2 rugCenter = center + new Vector2(4.1f * side, -4.1f);
-                    Vector2 rugSize = new Vector2(3f, 2.25f);
+                    int side = RugSide(x, y);
+                    Vector2 rugCenter = center + new Vector2(3.55f * side, -4.35f);
+                    Vector2 rugSize = rug.bounds.size;
                     rugs.Add(new Rect(rugCenter - rugSize * .5f, rugSize));
-                    Draw("Woven runner", decor.Rug, rugCenter, rugSize, FloorColors[(x + y) % FloorColors.Length], -3);
+                    Draw("Woven runner", rug, rugCenter, rugSize, FloorColors[(x + y) % FloorColors.Length], -3);
                 }
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    Vector2 fixture = center + new Vector2(side * roomSize * 0.36f, roomSize / 2f);
-                    Draw("Wall fixture", panel, fixture, new Vector2(1.2f, 0.86f), Color.white, 2);
-                }
+                var key = new Vector2Int(x, y);
+                roomDetails.Add(key, new List<SpriteRenderer>());
+                DecorateRoom(key, center, panel);
             }
 
             for (int y = 0; y < run.Layout.Height; y++)
@@ -97,12 +121,26 @@ namespace HaulBots.Gameplay
                     if (run.Layout.HasCrate(cell))
                     {
                         Vector2 center = FacilityLayout.World(cell);
-                        Draw("Crate shadow", square, center + new Vector2(0.12f, -0.12f),
-                            Vector2.one * cellSize, new Color(0.02f, 0.025f, 0.04f, 0.7f), -2);
-                        Sprite prop = (x + y) % 3 == 0 ? decor.Rack : crate;
-                        SpriteRenderer obstacle = Draw("Room furnishing", prop, center, Vector2.one * cellSize,
-                            Color.white, 0);
-                        AddSolid(obstacle, wallLayer, Vector2.one * cellSize);
+                        int roomX = x / FacilityLayout.RoomStride;
+                        int roomY = y / FacilityLayout.RoomStride;
+                        int side = x % FacilityLayout.RoomStride < FacilityLayout.RoomStride / 2 ? 0 : 1;
+                        string propName = PropsForRoom(roomX, roomY)[side];
+
+                        if (propSprites.TryGetValue(propName, out Sprite sprite))
+                        {
+                            DrawFurniture(new Vector2Int(roomX, roomY), propName, sprite, center, 1);
+                            SpriteRenderer colliderHost = Draw("Furniture footprint", square, center,
+                                Vector2.one * cellSize, Color.clear, 0);
+                            colliderHost.enabled = false;
+                            AddSolid(colliderHost, wallLayer, Vector2.one * cellSize);
+                        }
+                        else
+                        {
+                            Sprite fallback = (x + y) % 3 == 0 ? decor.Rack : crate;
+                            SpriteRenderer obstacle = Draw("Room furnishing", fallback, center,
+                                Vector2.one * cellSize, Color.white, 0);
+                            AddSolid(obstacle, wallLayer, Vector2.one * cellSize);
+                        }
                         x++;
                         continue;
                     }
@@ -118,7 +156,7 @@ namespace HaulBots.Gameplay
 
                     Vector2 midpoint = new Vector2((start + x - 1) * 0.5f, y) * cellSize;
                     Vector2 size = new Vector2(x - start, 1f) * cellSize;
-                    SpriteRenderer masonry = Tiled("Brickwork", decor.Brick, midpoint, size, cellSize, Color.white, 0);
+                    SpriteRenderer masonry = Tiled("Brickwork", wallTile, midpoint, size, Color.white, 0);
                     AddSolid(masonry, wallLayer, size);
                     Draw("Wall lip", square, midpoint + Vector2.up * (cellSize * 0.46f),
                         new Vector2(size.x, 0.075f), new Color(0.45f, 0.45f, 0.56f), 1);
@@ -140,6 +178,84 @@ namespace HaulBots.Gameplay
 
             for (int i = 0; i < masks.Length; i++)
                 masks[i] = Draw("Room darkness", square, Vector2.zero, Vector2.one, Darkness, 200);
+        }
+
+        private void DecorateRoom(Vector2Int key, Vector2 center, Sprite fallback)
+        {
+            string[] props = PropsForRoom(key.x, key.y);
+            bool truck = key == Vector2Int.zero;
+            int rugSide = RugSide(key.x, key.y);
+            Vector2 wallPosition = center + new Vector2(3.15f, 7.12f);
+            string wallName = truck ? "ElectricalPanel" : props[4];
+            SpriteRenderer wallDetail;
+            if (propSprites.TryGetValue(wallName, out Sprite wallSprite))
+                wallDetail = Draw(wallName, wallSprite, wallPosition, wallSprite.bounds.size, Color.white, 2);
+            else
+                wallDetail = Draw("Wall fixture", fallback, wallPosition, new Vector2(1.2f, .86f), Color.white, 2);
+            RegisterRoomDetail(key, wallDetail);
+
+            if (truck)
+            {
+                PlaceAccent(key, "ShippingBoxes", center + new Vector2(-5.2f, 4.6f));
+                PlaceAccent(key, "Toolbox", center + new Vector2(-5.6f, 3.1f));
+                return;
+            }
+
+            // Place secondary props beside the large furniture on the upper wall.
+            PlaceAccent(key, props[2], center + new Vector2(-5.95f, 4.6f));
+            PlaceAccent(key, props[3], center + new Vector2(5.95f, 4.6f));
+            PlaceAccent(key, props[5], center + new Vector2(5.75f * rugSide, -5.55f));
+        }
+
+        private int RugSide(int x, int y)
+        {
+            int side = ((x + y) & 1) == 0 ? 1 : -1;
+            Vector2Int center = FacilityLayout.RoomCenter(x, y);
+            return run.Layout.HasPit(center + new Vector2Int(3 * side, -2)) ? -side : side;
+        }
+
+        private int RoomIndex(int x, int y)
+        {
+            int index = y * run.Layout.RoomColumns + x;
+            return index == 0 ? 0 : 1 + (index - 1) % (RoomNames.Length - 1);
+        }
+
+        private string[] PropsForRoom(int x, int y) => RoomFurniture[RoomThemes[RoomIndex(x, y)]];
+
+        private void DrawFloorEdge(Vector2 center, float size)
+        {
+            var shade = new Color(.028f, .036f, .052f, .55f);
+            float edge = size * .5f - .72f;
+            float width = size - 1.4f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Draw("Wall base shadow", square, center + Vector2.up * (side * edge),
+                    new Vector2(width, .32f), shade, -3);
+                Draw("Wall base shadow", square, center + Vector2.right * (side * edge),
+                    new Vector2(.32f, width), shade, -3);
+            }
+        }
+
+        private void PlaceAccent(Vector2Int key, string name, Vector2 position)
+        {
+            if (propSprites.TryGetValue(name, out Sprite sprite))
+                DrawFurniture(key, name, sprite, position, -1);
+        }
+
+        private void DrawFurniture(Vector2Int key, string name, Sprite sprite, Vector2 position, int order)
+        {
+            Vector2 size = sprite.bounds.size;
+            Vector2 foot = position + Vector2.down * (size.y * .30f);
+            var shadow = Draw("Furniture contact shadow", square, foot + new Vector2(.09f, -.07f),
+                new Vector2(size.x * .85f, size.y * .32f), new Color(.025f, .021f, .029f, .4f), -2);
+            RegisterRoomDetail(key, shadow);
+            RegisterRoomDetail(key, Draw(name, sprite, position, size, Color.white, order));
+        }
+
+        private void RegisterRoomDetail(Vector2Int key, SpriteRenderer detail)
+        {
+            detail.enabled = key == room;
+            roomDetails[key].Add(detail);
         }
 
         internal FloorSurface SurfaceAt(Vector2 position)
@@ -168,7 +284,14 @@ namespace HaulBots.Gameplay
             if (nextRoom == room && view == previousView && Mathf.Approximately(aspect, previousAspect))
                 return;
 
-            room = nextRoom;
+            if (nextRoom != room)
+            {
+                foreach (SpriteRenderer detail in roomDetails[room])
+                    detail.enabled = false;
+                room = nextRoom;
+                foreach (SpriteRenderer detail in roomDetails[room])
+                    detail.enabled = true;
+            }
             previousAspect = aspect;
             previousView = view;
             Vector2 center = FacilityLayout.World(FacilityLayout.RoomCenter(room.x, room.y));
@@ -195,12 +318,27 @@ namespace HaulBots.Gameplay
         private void DrawThreshold(Vector2Int cell)
         {
             bool vertical = cell.x % FacilityLayout.RoomStride == 0;
-            Vector2 seam = vertical ? new Vector2(0.18f, FacilityLayout.CellSize) :
-                new Vector2(FacilityLayout.CellSize, 0.18f);
+            int across = vertical ? cell.y : cell.x;
+            if (across % FacilityLayout.RoomStride != FacilityLayout.RoomStride / 2)
+                return;
+
             Vector2 position = FacilityLayout.World(cell);
-            Draw("Doorway plate", square, position, Vector2.one * FacilityLayout.CellSize,
-                new Color(0.15f, 0.19f, 0.24f), -3);
-            Draw("Doorway marker", square, position, seam, Gold, -2);
+            Vector2 opening = vertical ? Vector2.up : Vector2.right;
+            const float width = FacilityLayout.CellSize * 3f;
+            Vector2 strip = vertical ? new Vector2(1.5f, width) : new Vector2(width, 1.5f);
+            Draw("Recessed doorway", square, position, strip, DoorShadow, -2);
+            Draw("Door threshold", square, position, vertical ? new Vector2(.52f, width) : new Vector2(width, .52f),
+                new Color32(56, 62, 77, 255), -2);
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector2 jamb = position + opening * (side * (width * .5f + .12f));
+                Draw("Stone door jamb", square, jamb,
+                    vertical ? new Vector2(1.5f, .30f) : new Vector2(.30f, 1.5f), DoorTrim, 1);
+                Draw("Door trim edge", square, jamb - opening * (side * .10f),
+                    vertical ? new Vector2(1.5f, .08f) : new Vector2(.08f, 1.5f),
+                    new Color32(144, 150, 167, 255), 2);
+            }
         }
 
         private void BuildCollectionBay(Vector2 center, Vector2 size)
@@ -249,13 +387,11 @@ namespace HaulBots.Gameplay
         private SpriteRenderer Draw(string name, Sprite sprite, Vector2 position, Vector2 size,
             Color color, int order) => run.Draw(run.transform, name, sprite, position, size, color, order);
 
-        private SpriteRenderer Tiled(string name, Sprite sprite, Vector2 position, Vector2 size, float tileSize,
-            Color color, int order)
+        private SpriteRenderer Tiled(string name, Sprite sprite, Vector2 position, Vector2 size, Color color, int order)
         {
-            SpriteRenderer renderer = Draw(name, sprite, position, Vector2.one * tileSize, color, order);
+            SpriteRenderer renderer = Draw(name, sprite, position, sprite.bounds.size, color, order);
             renderer.drawMode = SpriteDrawMode.Tiled;
-            renderer.size = new Vector2(size.x / renderer.transform.localScale.x,
-                size.y / renderer.transform.localScale.y);
+            renderer.size = size;
             return renderer;
         }
 
