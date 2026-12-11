@@ -117,15 +117,21 @@ public sealed class PlayerController : MonoBehaviour
             return Vector2.zero;
 
         Vector2 direction = Vector2.zero;
-        if (keyboard[upKey].isPressed)
+        if (IsPressed(keyboard, upKey))
             direction.y += 1f;
-        if (keyboard[downKey].isPressed)
+        if (IsPressed(keyboard, downKey))
             direction.y -= 1f;
-        if (keyboard[leftKey].isPressed)
+        if (IsPressed(keyboard, leftKey))
             direction.x -= 1f;
-        if (keyboard[rightKey].isPressed)
+        if (IsPressed(keyboard, rightKey))
             direction.x += 1f;
 
         return Vector2.ClampMagnitude(direction, 1f);
+    }
+
+    // Key.None is not a real key: indexing the keyboard with it throws.
+    private static bool IsPressed(Keyboard keyboard, Key key)
+    {
+        return key != Key.None && keyboard[key].isPressed;
     }
 }

@@ -12,13 +12,14 @@ public sealed class PlayerGrab : MonoBehaviour
     [SerializeField] private LayerMask grabbableLayers = ~0;
     [SerializeField] private LineRenderer tetherRenderer;
     [SerializeField] private bool useLocalKeyboardControls;
+    [Tooltip("Grab/drop key. Used only with local keyboard controls; otherwise Player/Interact from the input asset is used.")]
     [SerializeField] private Key interactKey = Key.E;
+    [Tooltip("Rotation keys. Used in both control modes.")]
     [SerializeField] private Key rotateCounterClockwiseKey = Key.Q;
     [SerializeField] private Key rotateClockwiseKey = Key.R;
 
     private Rigidbody2D body;
     private InputAction interactAction;
-    private InputAction localInteractAction;
     private GrabbableItem heldItem;
     private float keyboardRotationInput;
     private float externalRotationInput;
@@ -44,12 +45,6 @@ public sealed class PlayerGrab : MonoBehaviour
 
         if (useLocalKeyboardControls)
         {
-            string keyPath = interactKey.ToString().ToLowerInvariant();
-            localInteractAction = new InputAction(
-                $"{name} Grab/Drop",
-                InputActionType.Button,
-                $"<Keyboard>/{keyPath}");
-            localInteractAction.performed += OnLocalInteractPerformed;
             ConfigureTether();
             return;
         }
@@ -84,32 +79,31 @@ public sealed class PlayerGrab : MonoBehaviour
 
     private void OnEnable()
     {
-        localInteractAction?.Enable();
         interactAction?.Enable();
     }
 
     private void OnDisable()
     {
-        localInteractAction?.Disable();
         interactAction?.Disable();
         keyboardRotationInput = 0f;
         externalRotationInput = 0f;
         ReleaseHeldItem();
     }
 
-    private void OnDestroy()
-    {
-        if (localInteractAction == null)
-            return;
-
-        localInteractAction.performed -= OnLocalInteractPerformed;
-        localInteractAction.Dispose();
-    }
-
     private void Update()
     {
-        if (!useLocalKeyboardControls && interactAction != null && interactAction.WasPressedThisFrame())
+        if (useLocalKeyboardControls)
+        {
+            if (WasKeyPressedThisFrame(interactKey))
+            {
+                Debug.Log($"[{name}] interaction input received; key={interactKey}", this);
+                ToggleGrab();
+            }
+        }
+        else if (interactAction != null && interactAction.WasPressedThisFrame())
+        {
             ToggleGrab();
+        }
 
         UpdateKeyboardRotationInput();
 
@@ -145,26 +139,27 @@ public sealed class PlayerGrab : MonoBehaviour
 
     private void UpdateKeyboardRotationInput()
     {
-        Keyboard keyboard = Keyboard.current;
         float direction = 0f;
 
-        if (keyboard != null)
-        {
-            Key counterClockwiseKey = useLocalKeyboardControls
-                ? rotateCounterClockwiseKey
-                : Key.Q;
-            Key clockwiseKey = useLocalKeyboardControls
-                ? rotateClockwiseKey
-                : Key.R;
+        if (IsKeyPressed(rotateCounterClockwiseKey))
+            direction -= 1f;
 
-            if (keyboard[counterClockwiseKey].isPressed)
-                direction -= 1f;
-
-            if (keyboard[clockwiseKey].isPressed)
-                direction += 1f;
-        }
+        if (IsKeyPressed(rotateClockwiseKey))
+            direction += 1f;
 
         keyboardRotationInput = direction;
+    }
+
+    private static bool IsKeyPressed(Key key)
+    {
+        Keyboard keyboard = Keyboard.current;
+        return keyboard != null && key != Key.None && keyboard[key].isPressed;
+    }
+
+    private static bool WasKeyPressedThisFrame(Key key)
+    {
+        Keyboard keyboard = Keyboard.current;
+        return keyboard != null && key != Key.None && keyboard[key].wasPressedThisFrame;
     }
 
     public void SetRotationInput(float direction)
@@ -333,12 +328,6 @@ public sealed class PlayerGrab : MonoBehaviour
         Debug.Log($"[{name}] release {(released ? "accepted" : "rejected")}; item={heldItem.name}, holdersAfter={heldItem.HolderCount}", this);
         ClearHeldState();
         return released;
-    }
-
-    private void OnLocalInteractPerformed(InputAction.CallbackContext context)
-    {
-        Debug.Log($"[{name}] interaction input received; key={interactKey}", this);
-        ToggleGrab();
     }
 
     private Vector2 GetHoldPoint()
