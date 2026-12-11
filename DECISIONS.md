@@ -90,6 +90,23 @@ I used Codex to help implement and test my enemy designs and the procedural faci
 - **How I noticed** — I reported the Unity console error from `FacilityRun.Start()`.
 - **What I changed** — With Codex, added a fallback to Unity's Default layer and tracked generated walls and pits by their colliders. Walls still block sight, while pits block enemy movement. Codex reproduced the missing-layer setup and verified startup and both collision checks in Unity Play Mode. [Scoped AI and level changes](https://github.com/alakastrulya/haul-bots/commit/8365101)
 
+### 6. Grow the facility across an endless run
+
+- **Asked** — Make the first floors easy, then add rooms and enemies as the crew goes deeper. Keep floor and money records and let the crew retry the current floor.
+- **What went wrong** — Extraction increased the floor number and changed the seed, but every floor still generated the same size and enemy count. A wipe also left the last floor in the save with no way to distinguish a retry from opening the game later.
+- **How I noticed** — When the team changed the design to an endless run, reviewing `FacilityRun` and `FacilityEconomy` showed that extraction advanced the floor number without growing the layout or enemy roster.
+- **What I changed** — With Codex, moved floor sizing, enemy counts, unlock order, hull scaling, and combat tuning into [FacilityDifficulty.asset](Assets/Gameplay/FacilityDifficulty.asset). The checkpoint saves the current floor and layout seed. Retry reloads that layout from the truck. Leaving after a wipe resets the active run on the next launch and keeps the deepest floor and highest total money extracted in one run.
+
+| Floor | Rooms | Enemies | Enemy hull | Level overview |
+| --- | ---: | ---: | ---: | --- |
+| 1 | 4 | 1 | 60 | Truck and three rooms, with one Skull |
+| 2 | 4 | 2 | 64 | Introduces Stealer |
+| 3 | 6 | 3 | 68 | Introduces Old Man and pits |
+| 7 | 12 | 7 | 84 | All five enemy types can spawn |
+| 19 | 42 | 19 | 132 | Largest layout with continued enemy scaling |
+
+**Checked** — Codex used an isolated Unity profile to verify the opening Skull, room connectivity and difficulty from floor 1 through 40, same-seed resume and retry, and the reset after a crew wipe. The deepest floor and extracted-money records survived the reset.
+
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
 Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
 

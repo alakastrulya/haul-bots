@@ -1570,7 +1570,7 @@ MonoBehaviour:
       frameCount: 4
       framesPerSecond: 7
       loop: 0
-  skullChaseSpeed: 2.4
+  difficulty: {fileID: 11400000, guid: cbfe39fe93f8482aa99356e826a4ef40, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

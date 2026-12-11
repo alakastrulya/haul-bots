@@ -13,6 +13,7 @@ namespace HaulBots.Gameplay
         public int Health { get; private set; }
         public int MaxHealth => maxHealth;
         public bool IsAlive => Health > 0;
+        internal event System.Action Downed;
         public PlayerController Controller { get; private set; }
         public PlayerGrab Grab { get; private set; }
         public Vector2 Position => body.position;
@@ -48,6 +49,7 @@ namespace HaulBots.Gameplay
             Controller.ClearSpeedBoost();
             body.linearVelocity = Vector2.zero;
             gameObject.SetActive(false);
+            Downed?.Invoke();
         }
 
         internal void ReviveAt(Vector2 position)

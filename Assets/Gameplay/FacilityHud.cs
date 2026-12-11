@@ -21,12 +21,16 @@ namespace HaulBots.Gameplay
             Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down
         };
 
-        private readonly bool[,] visited = new bool[FacilityLayout.RoomColumns, FacilityLayout.RoomRows];
+        private readonly bool[,] visited;
         private readonly FacilityLayout layout;
         private GUIStyle label;
         private Vector2Int current;
 
-        internal FacilityHud(FacilityLayout layout) => this.layout = layout;
+        internal FacilityHud(FacilityLayout layout)
+        {
+            this.layout = layout;
+            visited = new bool[layout.RoomColumns, layout.RoomRows];
+        }
 
         internal void Visit(Vector2Int room)
         {
@@ -131,8 +135,8 @@ namespace HaulBots.Gameplay
             Text(new Rect(14, 29, 166, 19), roomName, 13, Paper, true);
             Fill(new Rect(13, 53, 168, 92), new Color32(11, 14, 24, 255));
 
-            for (int x = 0; x < FacilityLayout.RoomColumns; x++)
-            for (int y = 0; y < FacilityLayout.RoomRows; y++)
+            for (int x = 0; x < layout.RoomColumns; x++)
+            for (int y = 0; y < layout.RoomRows; y++)
             {
                 var room = new Vector2Int(x, y);
                 if (!IsVisited(room))
@@ -154,18 +158,20 @@ namespace HaulBots.Gameplay
                 }
             }
 
-            for (int x = 0; x < FacilityLayout.RoomColumns; x++)
-            for (int y = 0; y < FacilityLayout.RoomRows; y++)
+            for (int x = 0; x < layout.RoomColumns; x++)
+            for (int y = 0; y < layout.RoomRows; y++)
             {
                 var room = new Vector2Int(x, y);
                 if (!IsVisited(room))
                     continue;
 
                 Vector2 point = MapPoint(room);
+                float markerWidth = Mathf.Min(10f, 134f / (layout.RoomColumns - 1) * 0.36f);
+                float markerHeight = Mathf.Min(8f, 64f / (layout.RoomRows - 1) * 0.4f);
                 bool isCurrent = room == current;
                 Color edge = isCurrent ? Gold : room == Vector2Int.zero ? Green : Border;
-                Fill(new Rect(point.x - 10f, point.y - 8f, 20f, 16f), edge);
-                Fill(new Rect(point.x - 8f, point.y - 6f, 16f, 12f), isCurrent ? Violet : Explored);
+                Fill(new Rect(point.x - markerWidth, point.y - markerHeight, markerWidth * 2f, markerHeight * 2f), edge);
+                Fill(new Rect(point.x - markerWidth + 1f, point.y - markerHeight + 1f, markerWidth * 2f - 2f, markerHeight * 2f - 2f), isCurrent ? Violet : Explored);
                 if (room == Vector2Int.zero)
                     Fill(new Rect(point.x - 3f, point.y - 2f, 6f, 4f), Green);
                 else if (isCurrent)
@@ -239,7 +245,9 @@ namespace HaulBots.Gameplay
             return pressed;
         }
 
-        private static Vector2 MapPoint(Vector2Int room) => new Vector2(34f + 42f * room.x, 127f - 28f * room.y);
+        private Vector2 MapPoint(Vector2Int room) => new Vector2(
+            30f + 134f * room.x / (layout.RoomColumns - 1),
+            131f - 64f * room.y / (layout.RoomRows - 1));
 
         private void Card(string title, Color accent)
         {

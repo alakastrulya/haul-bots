@@ -29,7 +29,8 @@ namespace HaulBots.Gameplay
 
         public Rect CollectionArea { get; }
         public Rect TruckArea { get; }
-        public string RoomName => RoomNames[room.y * FacilityLayout.RoomColumns + room.x];
+        public string RoomName => room == Vector2Int.zero ? RoomNames[0] :
+            RoomNames[1 + (room.y * run.Layout.RoomColumns + room.x - 1) % (RoomNames.Length - 1)];
 
         public FacilityRooms(FacilityRun run, Sprite square, FacilityDecor decor, Sprite crate, Sprite panel,
             int wallLayer, int pitLayer)
@@ -38,8 +39,8 @@ namespace HaulBots.Gameplay
             this.square = square;
             float cellSize = FacilityLayout.CellSize;
             float roomSize = FacilityLayout.RoomSize;
-            for (int y = 0; y < FacilityLayout.RoomRows; y++)
-            for (int x = 0; x < FacilityLayout.RoomColumns; x++)
+            for (int y = 0; y < run.Layout.RoomRows; y++)
+            for (int x = 0; x < run.Layout.RoomColumns; x++)
             {
                 Vector2 center = FacilityLayout.World(FacilityLayout.RoomCenter(x, y));
                 Tiled("Checkerboard floor", decor.Floor, center, Vector2.one * roomSize, cellSize * 2f,
@@ -57,10 +58,10 @@ namespace HaulBots.Gameplay
                 }
             }
 
-            for (int y = 0; y < FacilityLayout.Height; y++)
+            for (int y = 0; y < run.Layout.Height; y++)
             {
                 int x = 0;
-                while (x < FacilityLayout.Width)
+                while (x < run.Layout.Width)
                 {
                     var cell = new Vector2Int(x, y);
                     if (run.Layout.HasPit(cell))
@@ -98,7 +99,7 @@ namespace HaulBots.Gameplay
                     }
 
                     int start = x++;
-                    while (x < FacilityLayout.Width)
+                    while (x < run.Layout.Width)
                     {
                         var next = new Vector2Int(x, y);
                         if (run.Layout.IsOpen(next) || run.Layout.HasCrate(next) || run.Layout.HasPit(next))
