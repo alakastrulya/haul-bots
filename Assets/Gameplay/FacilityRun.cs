@@ -135,7 +135,6 @@ namespace HaulBots.Gameplay
             square = Sprite.Create(white, new Rect(0, 0, white.width, white.height), Vector2.one / 2, white.width);
             CreateCircle();
             decor = new FacilityDecor();
-            hud = new FacilityHud(Layout, Sound);
             rooms = new FacilityRooms(this, square, decor, cargoCrate, wallPanel, wallLayer, pitLayer);
 
             Vector2 spawn = FacilityLayout.World(FacilityLayout.RoomCenter(0, 0));
@@ -157,9 +156,11 @@ namespace HaulBots.Gameplay
             foreach (GrabbableItem item in looseLoot)
                 available += item.SalePrice;
             economy.SetQuota(available, difficulty.QuotaShare(floor));
+            hud = new FacilityHud(this, activeSeed);
             hud.Visit(Vector2Int.zero);
             if (roomCamera != null)
                 rooms.ShowRoom(roomCamera, Vector2Int.zero, FacilityHud.ViewArea());
+            hud.Refresh(rooms.RoomName, localPlayer);
             Physics2D.SyncTransforms();
         }
 
@@ -365,6 +366,7 @@ namespace HaulBots.Gameplay
 
             if (roomCamera != null)
                 rooms.ShowRoom(roomCamera, room, FacilityHud.ViewArea());
+            hud.Refresh(rooms.RoomName, localPlayer);
 
             if (!viewedPlayer.IsAlive)
                 return;
@@ -435,12 +437,6 @@ namespace HaulBots.Gameplay
             item.transform.position = rim;
             ReportNoise(rim, 4f);
             return true;
-        }
-
-        private void OnGUI()
-        {
-            if (localPlayer != null)
-                hud.Draw(this, rooms.RoomName, localPlayer, activeSeed);
         }
 
         private void Update()
@@ -615,6 +611,7 @@ namespace HaulBots.Gameplay
 
         private void OnDestroy()
         {
+            hud?.Dispose();
             if (ownsDifficulty)
                 Destroy(difficulty);
             foreach (Sprite sprite in enemySprites)

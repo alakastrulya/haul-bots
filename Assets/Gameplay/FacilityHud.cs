@@ -1,5 +1,7 @@
 using HaulBots.Networking;
+using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace HaulBots.Gameplay
 {
@@ -17,327 +19,408 @@ namespace HaulBots.Gameplay
         private static readonly Color Red = new Color32(244, 131, 136, 255);
         private static readonly Color Violet = new Color32(98, 71, 152, 255);
         private static readonly Color Explored = new Color32(44, 51, 79, 255);
-
         private static readonly Vector2Int[] Directions =
         {
             Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down
         };
 
-        private readonly bool[,] visited;
+        private readonly FacilityRun run;
         private readonly FacilityLayout layout;
-        private readonly FacilitySound sound;
-        private GUIStyle label;
-        private GUIStyle buttonStyle;
-        private Vector2Int current;
+        private readonly GameObject root;
+        private readonly Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        private readonly RectTransform cargo;
+        private readonly RectTransform map;
+        private readonly RectTransform shop;
+        private readonly RectTransform outcome;
+        private readonly GameObject modal;
+        private readonly RectTransform quotaMeter;
+        private readonly RectTransform hullMeter;
+        private readonly Text quota;
+        private readonly Text status;
+        private readonly Text carrying;
+        private readonly Text hullTitle;
+        private readonly Text hull;
+        private readonly Text partnerStatus;
+        private readonly Text roomName;
+        private readonly Text partnerControls;
+        private readonly Text shopBalance;
+        private readonly Text outcomeTitle;
+        private readonly Text outcomeSubtitle;
+        private readonly Text outcomeDetails;
+        private readonly Image outcomeAccent;
+        private readonly (Button button, Text label) join;
+        private readonly (Button button, Text label) extract;
+        private readonly (Button button, Text label) boost;
+        private readonly (Button button, Text label) fire;
+        private readonly (Button button, Text label) outcomeAction;
+        private readonly (Button button, Text label, int price, Func<bool> owned)[] purchases;
+        private readonly (RectTransform doors, Image edge, Image center, Image dot)[,] markers;
+        private Vector2Int current = new Vector2Int(-1, -1);
         private bool shopOpen;
+        private Rect lastSafeArea;
+        private Vector2Int lastScreenSize;
 
-        internal FacilityHud(FacilityLayout layout, FacilitySound sound)
+        private readonly FacilitySound sound;
+
+        internal FacilityHud(FacilityRun run, int seed)
         {
-            this.layout = layout;
-            this.sound = sound;
-            visited = new bool[layout.RoomColumns, layout.RoomRows];
+            sound = run.Sound;
+            this.run = run;
+            layout = run.Layout;
+            root = new GameObject("Facility HUD Canvas", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, run.gameObject.scene);
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 30;
+            var canvasRect = (RectTransform)root.transform;
+
+            cargo = Card(canvasRect, LobbyText.Get("SHIFT QUOTA"), Gold);
+            quota = Label(cargo, new Rect(13, 29, 169, 28), "", 20, Gold, true);
+            quotaMeter = Meter(cargo, new Rect(14, 62, 166, 6), Gold);
+            status = Label(cargo, new Rect(14, 73, 169, 17), "", 11, Paper);
+            carrying = Label(cargo, new Rect(14, 92, 169, 17), "", 11, Gold);
+            Box(cargo, new Rect(14, 113, 166, 1), Border);
+            hullTitle = Label(cargo, new Rect(14, 120, 94, 17), "", 11, Muted, true);
+            hull = Label(cargo, new Rect(106, 118, 73, 20), "", 13, Green, true, TextAnchor.MiddleRight);
+            hullMeter = Meter(cargo, new Rect(14, 141, 166, 5), Green);
+            partnerStatus = Label(cargo, new Rect(14, 149, 165, 16), "", 10, Muted);
+            join = MakeButton(cargo, new Rect(14, 169, 74, 24), LobbyText.Get("Add player"), run.JoinCrew);
+            extract = MakeButton(cargo, new Rect(94, 169, 86, 24), LobbyText.Get("Extract [F]"), run.Extract);
+            boost = MakeButton(cargo, new Rect(14, 198, 76, 21), "Boost", () => run.UseSpeedBoost(run.ViewedPlayer));
+            fire = MakeButton(cargo, new Rect(94, 198, 86, 21), "Fire", () => run.FireBlaster(run.ViewedPlayer));
+
+            map = Card(canvasRect, LobbyText.Format("FACILITY MAP / FLOOR {0}", run.Floor), Green);
+            roomName = Label(map, new Rect(14, 29, 166, 19), "", 13, Paper, true);
+            Box(map, new Rect(13, 53, 168, 92), new Color32(11, 14, 24, 255));
+            markers = new (RectTransform, Image, Image, Image)[layout.RoomColumns, layout.RoomRows];
+            BuildMap();
+            Box(map, new Rect(14, 156, 5, 5), Gold);
+            Label(map, new Rect(23, 149, 34, 18), LobbyText.Get("You"), 10, Muted);
+            Box(map, new Rect(59, 156, 5, 5), Green);
+            Label(map, new Rect(68, 149, 55, 18), LobbyText.Get("Truck"), 10, Muted);
+            Label(map, new Rect(117, 149, 63, 18), $"#{seed}", 10, Muted, false, TextAnchor.MiddleRight);
+            partnerControls = Label(map, new Rect(14, 174, 166, 31), LobbyText.Get("P2  IJKL move  U grab  O / P rotate"), 10, Muted);
+
+            var scrim = Box(canvasRect, default, new Color32(6, 8, 14, 217));
+            scrim.gameObject.name = "Outcome overlay";
+            scrim.rectTransform.anchorMin = Vector2.zero;
+            scrim.rectTransform.anchorMax = Vector2.one;
+            scrim.rectTransform.offsetMin = Vector2.zero;
+            scrim.rectTransform.offsetMax = Vector2.zero;
+            scrim.raycastTarget = true;
+            modal = scrim.gameObject;
+
+            FacilityEconomy economy = run.Economy;
+            shop = Panel(canvasRect, "Supply shop", 344, 259);
+            Label(shop, new Rect(14, 8, 315, 28), LobbyText.Format("Floor {0} clear / Supply shop", run.Floor), 18, Gold, true);
+            shopBalance = Label(shop, new Rect(14, 39, 315, 20), "", 13, Green);
+            purchases = new[]
+            {
+                ShopRow(68, LobbyText.Get("Speed boost   +35% for 10s"), FacilityEconomy.BoostPrice, () => economy.BoostPacked, () => economy.BuyBoost()),
+                ShopRow(102, LobbyText.Get("Crew blaster   6 shared shots"), FacilityEconomy.BlasterPrice, () => economy.BlasterPacked, () => economy.BuyBlaster()),
+                ShopRow(136, LobbyText.Get("Reinforced hull   +25 max hull"), FacilityEconomy.HullPrice, () => economy.HasHull, () => economy.BuyHull()),
+                ShopRow(170, LobbyText.Get("Motor upgrade   +15% speed"), FacilityEconomy.MotorPrice, () => economy.HasMotor, () => economy.BuyMotor())
+            };
+            MakeButton(shop, new Rect(14, 218, 207, 27), LobbyText.Get("Start next floor"), run.RestartOrContinue);
+            MakeButton(shop, new Rect(230, 218, 100, 27), LobbyText.Get("В меню"), run.ReturnToMenu);
+
+            outcome = Panel(canvasRect, "Floor result", 320, 166);
+            outcomeAccent = Box(outcome, new Rect(1, 1, 318, 3), Green);
+            outcomeTitle = Label(outcome, new Rect(16, 15, 288, 34), "", 25, Green, true);
+            outcomeSubtitle = Label(outcome, new Rect(16, 53, 288, 24), "", 15, Paper, true);
+            outcomeDetails = Label(outcome, new Rect(16, 81, 288, 20), "", 12, Muted);
+            outcomeAction = MakeButton(outcome, new Rect(16, 117, 176, 33), "", () =>
+            {
+                if (economy.Extracted)
+                    shopOpen = true;
+                else
+                    run.RestartOrContinue();
+            });
+            MakeButton(outcome, new Rect(202, 117, 102, 33), LobbyText.Get("В меню"), run.ReturnToMenu);
+
+            modal.SetActive(false);
+            shop.gameObject.SetActive(false);
+            outcome.gameObject.SetActive(false);
+        }
+
+        internal void Dispose() => UnityEngine.Object.Destroy(root);
+
+        internal void Refresh(string room, CrewHealth player)
+        {
+            var screenSize = new Vector2Int(Screen.width, Screen.height);
+            Rect safe = Screen.safeArea;
+            if (screenSize != lastScreenSize || safe != lastSafeArea)
+            {
+                lastScreenSize = screenSize;
+                lastSafeArea = safe;
+                GetPlacement(out Vector2 cargoPosition, out Vector2 mapPosition, out float scale);
+                Place(cargo, cargoPosition, scale);
+                Place(map, mapPosition, scale);
+                CenterPanel(shop, safe);
+                CenterPanel(outcome, safe);
+            }
+
+            FacilityEconomy economy = run.Economy;
+            bool won = economy.Extracted;
+            bool ended = won || run.Lost;
+            cargo.gameObject.SetActive(!ended);
+            map.gameObject.SetActive(!ended);
+            modal.SetActive(ended);
+            shop.gameObject.SetActive(won && shopOpen);
+            outcome.gameObject.SetActive(ended && !shopOpen);
+            if (won && shopOpen)
+            {
+                shopBalance.text = LobbyText.Format("Payout ${0:N0}    Wallet ${1:N0}", economy.Banked, economy.Credits);
+                foreach (var purchase in purchases)
+                {
+                    bool owned = purchase.owned();
+                    purchase.label.text = owned ? LobbyText.Get("Purchased") : $"${purchase.price:N0}";
+                    purchase.button.interactable = !owned && economy.Credits >= purchase.price;
+                }
+            }
+            else if (ended)
+            {
+                outcomeAccent.color = outcomeTitle.color = won ? Green : Red;
+                outcomeTitle.text = won ? LobbyText.Get("Победа") : LobbyText.Get("Поражение");
+                outcomeSubtitle.text = won ? LobbyText.Format("Floor {0} cleared", run.Floor) : LobbyText.Format("Crew lost on floor {0}", run.Floor);
+                outcomeDetails.text = won ? LobbyText.Format("Loot ${0:N0} / Quota ${1:N0}", economy.Banked, economy.Quota) :
+                    LobbyText.Format("Best floor {0} / Record ${1:N0}", economy.BestFloor, economy.BestMoney);
+                outcomeAction.label.text = won ? LobbyText.Get("В магазин") : LobbyText.Get("Повторить этаж");
+            }
+            else
+                RefreshGameplay(room, player);
+        }
+
+        private void RefreshGameplay(string room, CrewHealth player)
+        {
+            FacilityEconomy economy = run.Economy;
+            quota.text = $"${economy.Banked:N0} / ${economy.Quota:N0}";
+            quotaMeter.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                166f * Mathf.Clamp01(economy.Banked / (float)Mathf.Max(1, economy.Quota)));
+            status.text = economy.QuotaMet ? (run.CanExtract ? LobbyText.Get("Ready to extract") :
+                LobbyText.Get("Bring surviving crew to truck")) : LobbyText.Get("Drop valuables on the truck pad");
+            GrabbableItem held = player.Grab.HeldItem;
+            carrying.color = held != null ? Gold : Green;
+            carrying.text = held == null ? LobbyText.Format("Wallet ${0:N0}", economy.Credits) :
+                held.IsCargoCart ? LobbyText.Get("Cart  ·  Drop loot on the tray") : LobbyText.Format("Carrying ${0:N0}", held.SalePrice);
+            hullTitle.text = player.IsAlive ? LobbyText.Get("P1 HULL") : LobbyText.Get("P1 DOWN");
+            hull.text = $"{player.Health} / {player.MaxHealth}";
+            hullMeter.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                166f * Mathf.Clamp01(player.Health / (float)Mathf.Max(1, player.MaxHealth)));
+            bool hasPartner = run.Crew.Count > 1;
+            partnerStatus.text = hasPartner ? (run.Crew[1].IsAlive ?
+                LobbyText.Format("P2 hull {0} · Tab view", run.Crew[1].Health) :
+                economy.QuotaMet ? LobbyText.Get("P2 down   ·   Return to truck") : LobbyText.Get("P2 down   ·   Reach quota")) :
+                Application.isMobilePlatform ? "" : LobbyText.Get("E  Grab / Drop   Q / R  Rotate");
+            roomName.text = room;
+            partnerControls.gameObject.SetActive(hasPartner);
+
+            bool inTruck = run.InTruck;
+            join.button.gameObject.SetActive(inTruck && run.CanJoin);
+            extract.button.gameObject.SetActive(inTruck);
+            extract.button.interactable = inTruck && run.CanExtract;
+
+            CrewHealth viewed = run.ViewedPlayer;
+            bool partnerViewed = viewed != player;
+            bool hasGear = economy.BoostPacked || economy.BlasterPacked;
+            boost.button.gameObject.SetActive(hasGear);
+            fire.button.gameObject.SetActive(hasGear);
+            boost.button.interactable = economy.BoostAvailable && viewed.IsAlive;
+            fire.button.interactable = economy.Ammo > 0 && viewed.IsAlive;
+            float boostRemaining = viewed.Controller.SpeedBoostRemaining;
+            boost.label.text = boostRemaining > 0f ? LobbyText.Format("Boost {0}s", Mathf.CeilToInt(boostRemaining)) :
+                LobbyText.Format("Boost [{0}]", partnerViewed ? "N" : "B");
+            fire.label.text = LobbyText.Format("Fire [{0}] {1}", partnerViewed ? "H" : "G", economy.Ammo);
         }
 
         internal void Visit(Vector2Int room)
         {
+            if (room == current)
+                return;
+            Vector2Int previous = current;
             current = room;
-            visited[room.x, room.y] = true;
+            if (previous.x >= 0)
+                RevealMarker(previous);
+            RevealMarker(room);
         }
 
-        internal bool IsVisited(Vector2Int room) => visited[room.x, room.y];
-
-        internal static Rect ViewArea() => GetPlacement(out _, out _, out _);
-
-        private static Rect GetPlacement(out Vector2 cargo, out Vector2 map, out float scale)
+        private void RevealMarker(Vector2Int room)
         {
-            Rect safe = Screen.safeArea;
-            float screenWidth = Mathf.Max(1, Screen.width);
-            float screenHeight = Mathf.Max(1, Screen.height);
-            float top = screenHeight - safe.yMax;
-            bool sideCards = safe.width >= 560f && safe.width / Mathf.Max(1f, safe.height) >= 1.35f;
-            scale = sideCards
-                ? Mathf.Clamp(safe.width / 1060f, 0.72f, 1.28f)
-                : Mathf.Clamp((safe.width - 27f) / (2f * CardWidth), 0.38f, 1.05f);
-            float margin = 9f;
-            float width = CardWidth * scale;
-            cargo = new Vector2(safe.xMin + margin, top + margin);
-            map = new Vector2(safe.xMax - width - margin, top + margin);
-            Rect view = sideCards
-                ? Rect.MinMaxRect(cargo.x + width + margin, top, map.x - margin, top + safe.height)
-                : Rect.MinMaxRect(safe.xMin, top + CardHeight * scale + 2f * margin, safe.xMax, top + safe.height);
-            return new Rect(view.x / screenWidth, view.y / screenHeight,
-                Mathf.Max(0.25f, view.width / screenWidth), Mathf.Max(0.25f, view.height / screenHeight));
+            var marker = markers[room.x, room.y];
+            bool truck = room == Vector2Int.zero;
+            bool here = room == current;
+            marker.doors.gameObject.SetActive(true);
+            marker.edge.gameObject.SetActive(true);
+            marker.edge.color = here ? Gold : truck ? Green : Border;
+            marker.center.color = here ? Violet : Explored;
+            marker.dot.gameObject.SetActive(truck || here);
+            marker.dot.color = truck ? Green : Gold;
         }
 
-        internal void Draw(FacilityRun run, string roomName, CrewHealth player, int seed)
+        private void BuildMap()
         {
-            if (label == null)
-            {
-                Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                label = new GUIStyle(GUI.skin.label) { font = font, padding = new RectOffset(0, 0, 0, 0) };
-                buttonStyle = new GUIStyle(GUI.skin.button) { font = font };
-            }
-            Matrix4x4 saved = GUI.matrix;
-            Color savedColor = GUI.color;
-            if (run.Economy.Extracted)
-            {
-                if (shopOpen)
-                    DrawShop(run);
-                else
-                    DrawVictory(run);
-            }
-            else if (run.Lost)
-                DrawDefeat(run);
-            else
-            {
-                GetPlacement(out Vector2 cargo, out Vector2 map, out float scale);
-                GUI.matrix = saved * Matrix4x4.TRS(cargo, Quaternion.identity, Vector3.one * scale);
-                DrawCargo(run, player);
-                GUI.matrix = saved * Matrix4x4.TRS(map, Quaternion.identity, Vector3.one * scale);
-                DrawMap(roomName, seed, run.Floor, run.Crew.Count > 1);
-            }
-            GUI.matrix = saved;
-            GUI.color = savedColor;
-        }
-
-        private void DrawCargo(FacilityRun run, CrewHealth player)
-        {
-            FacilityEconomy economy = run.Economy;
-            Card(LobbyText.Get("SHIFT QUOTA"), Gold);
-            Text(new Rect(13, 29, 169, 28), $"${economy.Banked:N0} / ${economy.Quota:N0}", 20, Gold, true);
-            Meter(new Rect(14, 62, 166, 6), economy.Banked / (float)Mathf.Max(1, economy.Quota), Gold);
-            string cargoStatus = economy.QuotaMet ? (run.CanExtract ? LobbyText.Get("Ready to extract") :
-                LobbyText.Get("Bring surviving crew to truck")) : LobbyText.Get("Drop valuables on the truck pad");
-            Text(new Rect(14, 73, 169, 17), cargoStatus, 11, Paper);
-            if (player.Grab.HeldItem is GrabbableItem held)
-                Text(new Rect(14, 92, 169, 17), held.IsCargoCart ? LobbyText.Get("Cart  ·  Drop loot on the tray") :
-                    LobbyText.Format("Carrying ${0:N0}", held.SalePrice), 11, Gold);
-            else
-                Text(new Rect(14, 92, 169, 17), LobbyText.Format("Wallet ${0:N0}", economy.Credits), 11, Green);
-            Fill(new Rect(14, 113, 166, 1), Border);
-            Text(new Rect(14, 120, 94, 17), player.IsAlive ? LobbyText.Get("P1 HULL") : LobbyText.Get("P1 DOWN"), 11, Muted, true);
-            Text(new Rect(106, 118, 73, 20), $"{player.Health} / {player.MaxHealth}", 13, Green, true, TextAnchor.MiddleRight);
-            Meter(new Rect(14, 141, 166, 5), player.Health / (float)Mathf.Max(1, player.MaxHealth), Green);
-            if (run.Crew.Count > 1)
-                Text(new Rect(14, 149, 165, 16), run.Crew[1].IsAlive ?
-                    LobbyText.Format("P2 hull {0} · Tab view", run.Crew[1].Health) :
-                    economy.QuotaMet ? LobbyText.Get("P2 down   ·   Return to truck") : LobbyText.Get("P2 down   ·   Reach quota"), 10, Muted);
-            else if (!Application.isMobilePlatform)
-                Text(new Rect(14, 149, 165, 16), LobbyText.Get("E  Grab / Drop   Q / R  Rotate"), 10, Muted);
-
-            if (run.InTruck && !economy.Extracted && !run.Lost)
-            {
-                if (run.CanJoin && Button(new Rect(14, 169, 74, 24), LobbyText.Get("Add player")))
-                    run.JoinCrew();
-                if (Button(new Rect(94, 169, 86, 24), LobbyText.Get("Extract [F]"), run.CanExtract))
-                    run.Extract();
-            }
-
-            CrewHealth viewed = run.ViewedPlayer;
-            if (!economy.Extracted && !run.Lost && (economy.BoostPacked || economy.BlasterPacked))
-            {
-                bool partner = viewed != player;
-                float boost = viewed.Controller.SpeedBoostRemaining;
-                string boostLabel = boost > 0f ? LobbyText.Format("Boost {0}s", Mathf.CeilToInt(boost)) : LobbyText.Format("Boost [{0}]", partner ? "N" : "B");
-                if (Button(new Rect(14, 198, 76, 21), boostLabel, economy.BoostAvailable && viewed.IsAlive))
-                    run.UseSpeedBoost(viewed);
-                string fireLabel = LobbyText.Format("Fire [{0}] {1}", partner ? "H" : "G", economy.Ammo);
-                if (Button(new Rect(94, 198, 86, 21), fireLabel, economy.Ammo > 0 && viewed.IsAlive))
-                    run.FireBlaster(viewed);
-            }
-        }
-
-        private void DrawMap(string roomName, int seed, int floor, bool localPartner)
-        {
-            Card(LobbyText.Format("FACILITY MAP / FLOOR {0}", floor), Green);
-            Text(new Rect(14, 29, 166, 19), roomName, 13, Paper, true);
-            Fill(new Rect(13, 53, 168, 92), new Color32(11, 14, 24, 255));
-
+            RectTransform connections = Element(map, "Doorways", default);
+            RectTransform rooms = Element(map, "Visited rooms", default);
+            float halfWidth = Mathf.Min(10f, 134f / (layout.RoomColumns - 1) * 0.36f);
+            float halfHeight = Mathf.Min(8f, 64f / (layout.RoomRows - 1) * 0.4f);
             for (int x = 0; x < layout.RoomColumns; x++)
             for (int y = 0; y < layout.RoomRows; y++)
             {
                 var room = new Vector2Int(x, y);
-                if (!IsVisited(room))
-                    continue;
-
                 Vector2 point = MapPoint(room);
+                RectTransform doors = Element(connections, $"Doors {x},{y}", default);
                 foreach (Vector2Int direction in Directions)
                 {
                     if (!layout.HasDoor(room, direction))
                         continue;
-
-                    Vector2Int neighbor = room + direction;
-                    Vector2 end = MapPoint(neighbor);
-                    if (!IsVisited(neighbor))
-                        end = Vector2.Lerp(point, end, 0.5f);
+                    Vector2 end = Vector2.Lerp(point, MapPoint(room + direction), 0.5f);
                     Vector2 minimum = Vector2.Min(point, end);
                     Vector2 span = Vector2.Max(point, end) - minimum;
-                    Fill(new Rect(minimum.x - 1f, minimum.y - 1f, span.x + 2f, span.y + 2f), Border);
+                    Box(doors, new Rect(minimum.x - 1f, minimum.y - 1f, span.x + 2f, span.y + 2f), Border);
                 }
+                Image edge = Box(rooms, new Rect(point.x - halfWidth, point.y - halfHeight, halfWidth * 2f, halfHeight * 2f), Border);
+                edge.gameObject.name = $"Room {x},{y}";
+                Image center = Box(edge.rectTransform, new Rect(1, 1, halfWidth * 2f - 2f, halfHeight * 2f - 2f), Explored);
+                float dotWidth = room == Vector2Int.zero ? 6f : 4f;
+                Image dot = Box(edge.rectTransform, new Rect(halfWidth - dotWidth / 2f, halfHeight - 2f, dotWidth, 4f), Gold);
+                markers[x, y] = (doors, edge, center, dot);
+                doors.gameObject.SetActive(false);
+                edge.gameObject.SetActive(false);
             }
-
-            for (int x = 0; x < layout.RoomColumns; x++)
-            for (int y = 0; y < layout.RoomRows; y++)
-            {
-                var room = new Vector2Int(x, y);
-                if (!IsVisited(room))
-                    continue;
-
-                Vector2 point = MapPoint(room);
-                float markerWidth = Mathf.Min(10f, 134f / (layout.RoomColumns - 1) * 0.36f);
-                float markerHeight = Mathf.Min(8f, 64f / (layout.RoomRows - 1) * 0.4f);
-                bool isCurrent = room == current;
-                Color edge = isCurrent ? Gold : room == Vector2Int.zero ? Green : Border;
-                Fill(new Rect(point.x - markerWidth, point.y - markerHeight, markerWidth * 2f, markerHeight * 2f), edge);
-                Fill(new Rect(point.x - markerWidth + 1f, point.y - markerHeight + 1f, markerWidth * 2f - 2f, markerHeight * 2f - 2f), isCurrent ? Violet : Explored);
-                if (room == Vector2Int.zero)
-                    Fill(new Rect(point.x - 3f, point.y - 2f, 6f, 4f), Green);
-                else if (isCurrent)
-                    Fill(new Rect(point.x - 2f, point.y - 2f, 4f, 4f), Gold);
-            }
-
-            Fill(new Rect(14, 156, 5, 5), Gold);
-            Text(new Rect(23, 149, 34, 18), LobbyText.Get("You"), 10, Muted);
-            Fill(new Rect(59, 156, 5, 5), Green);
-            Text(new Rect(68, 149, 55, 18), LobbyText.Get("Truck"), 10, Muted);
-            Text(new Rect(117, 149, 63, 18), $"#{seed}", 10, Muted, false, TextAnchor.MiddleRight);
-            if (localPartner)
-                Text(new Rect(14, 174, 166, 31), LobbyText.Get("P2  IJKL move  U grab  O / P rotate"), 10, Muted);
-        }
-
-        private void DrawShop(FacilityRun run)
-        {
-            Rect panel = Overlay(344, 259);
-            FacilityEconomy economy = run.Economy;
-            Text(new Rect(panel.x + 14, panel.y + 8, 315, 28), LobbyText.Format("Floor {0} clear / Supply shop", run.Floor), 18, Gold, true);
-            Text(new Rect(panel.x + 14, panel.y + 39, 315, 20),
-                LobbyText.Format("Payout ${0:N0}    Wallet ${1:N0}", economy.Banked, economy.Credits), 13, Green);
-            if (ShopRow(panel, 68, LobbyText.Get("Speed boost   +35% for 10s"), FacilityEconomy.BoostPrice, economy.BoostPacked, economy.Credits))
-                if (economy.BuyBoost())
-                    sound.PlayPurchase();
-            if (ShopRow(panel, 102, LobbyText.Get("Crew blaster   6 shared shots"), FacilityEconomy.BlasterPrice, economy.BlasterPacked, economy.Credits))
-                if (economy.BuyBlaster())
-                    sound.PlayPurchase();
-            if (ShopRow(panel, 136, LobbyText.Get("Reinforced hull   +25 max hull"), FacilityEconomy.HullPrice, economy.HasHull, economy.Credits))
-                if (economy.BuyHull())
-                    sound.PlayPurchase();
-            if (ShopRow(panel, 170, LobbyText.Get("Motor upgrade   +15% speed"), FacilityEconomy.MotorPrice, economy.HasMotor, economy.Credits))
-                if (economy.BuyMotor())
-                    sound.PlayPurchase();
-            if (Button(new Rect(panel.x + 14, panel.y + 218, 207, 27), LobbyText.Get("Start next floor")))
-                run.RestartOrContinue();
-            if (Button(new Rect(panel.x + 230, panel.y + 218, 100, 27), LobbyText.Get("В меню")))
-                run.ReturnToMenu();
-        }
-
-        private bool ShopRow(Rect panel, int y, string title, int price, bool owned, int credits)
-        {
-            Text(new Rect(panel.x + 14, panel.y + y, 216, 27), title, 12, Paper);
-            return Button(new Rect(panel.x + 240, panel.y + y, 90, 27),
-                owned ? LobbyText.Get("Purchased") : $"${price:N0}", !owned && credits >= price);
-        }
-
-        private void DrawVictory(FacilityRun run)
-        {
-            Rect panel = Outcome(LobbyText.Get("Победа"), LobbyText.Format("Floor {0} cleared", run.Floor),
-                LobbyText.Format("Loot ${0:N0} / Quota ${1:N0}", run.Economy.Banked, run.Economy.Quota), Green);
-            if (Button(new Rect(16, panel.height - 49, 176, 33), LobbyText.Get("В магазин")))
-                shopOpen = true;
-            if (Button(new Rect(202, panel.height - 49, 102, 33), LobbyText.Get("В меню")))
-                run.ReturnToMenu();
-        }
-
-        private void DrawDefeat(FacilityRun run)
-        {
-            Rect panel = Outcome(LobbyText.Get("Поражение"), LobbyText.Format("Crew lost on floor {0}", run.Floor),
-                LobbyText.Format("Best floor {0} / Record ${1:N0}", run.Economy.BestFloor, run.Economy.BestMoney), Red);
-            if (Button(new Rect(16, panel.height - 49, 176, 33), LobbyText.Get("Повторить этаж")))
-                run.RestartOrContinue();
-            if (Button(new Rect(202, panel.height - 49, 102, 33), LobbyText.Get("В меню")))
-                run.ReturnToMenu();
-        }
-
-        private Rect Outcome(string title, string subtitle, string details, Color accent)
-        {
-            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color32(6, 8, 14, 217));
-            Rect panel = Overlay(320, 166);
-            Fill(new Rect(1, 1, panel.width - 2, 3), accent);
-            Text(new Rect(16, 15, 288, 34), title, 25, accent, true);
-            Text(new Rect(16, 53, 288, 24), subtitle, 15, Paper, true);
-            Text(new Rect(16, 81, 288, 20), details, 12, Muted);
-            return panel;
-        }
-
-        private static Rect Overlay(int width, int height)
-        {
-            Rect safe = Screen.safeArea;
-            float scale = Mathf.Clamp(Mathf.Min((safe.width - 12f) / width, (safe.height - 12f) / height), 0.1f, 1f);
-            Vector2 center = new Vector2(safe.center.x, Screen.height - safe.center.y);
-            Vector2 origin = center - new Vector2(width, height) * (scale / 2f);
-            GUI.matrix *= Matrix4x4.TRS(origin, Quaternion.identity, Vector3.one * scale);
-            Rect panel = new Rect(0, 0, width, height);
-            Fill(panel, Border);
-            Fill(new Rect(panel.x + 1, panel.y + 1, width - 2, height - 2), Ink);
-            return panel;
-        }
-
-        private bool Button(Rect position, string title, bool enabled = true)
-        {
-            GUI.color = Color.white;
-            bool previous = GUI.enabled;
-            GUI.enabled = previous && enabled;
-            buttonStyle.fontSize = Mathf.Max(10, GUI.skin.button.fontSize);
-            FitText(buttonStyle, title, position.width - buttonStyle.padding.horizontal);
-            bool pressed = GUI.Button(position, title, buttonStyle);
-            GUI.enabled = previous;
-            if (pressed)
-                sound.PlayUiClick();
-            return pressed;
         }
 
         private Vector2 MapPoint(Vector2Int room) => new Vector2(
             30f + 134f * room.x / (layout.RoomColumns - 1),
             131f - 64f * room.y / (layout.RoomRows - 1));
 
-        private void Card(string title, Color accent)
+        internal static Rect ViewArea() => GetPlacement(out _, out _, out _);
+
+        private static Rect GetPlacement(out Vector2 cargo, out Vector2 map, out float scale)
         {
-            Fill(new Rect(2, 3, CardWidth, CardHeight), new Color32(7, 9, 15, 255));
-            Fill(new Rect(0, 0, CardWidth, CardHeight), Border);
-            Fill(new Rect(1, 1, CardWidth - 2, CardHeight - 2), Ink);
-            Fill(new Rect(1, 1, CardWidth - 2, 2), accent);
-            Text(new Rect(13, 9, 167, 17), title, 11, Muted, true);
+            Rect safe = Screen.safeArea;
+            float width = Mathf.Max(1, Screen.width);
+            float height = Mathf.Max(1, Screen.height);
+            float top = height - safe.yMax;
+            bool sideCards = safe.width >= 560f && safe.width / Mathf.Max(1f, safe.height) >= 1.35f;
+            scale = sideCards
+                ? Mathf.Clamp(safe.width / 1060f, 0.72f, 1.28f)
+                : Mathf.Clamp((safe.width - 27f) / (2f * CardWidth), 0.38f, 1.05f);
+            const float margin = 9f;
+            float cardWidth = CardWidth * scale;
+            cargo = new Vector2(safe.xMin + margin, top + margin);
+            map = new Vector2(safe.xMax - cardWidth - margin, top + margin);
+            Rect view = sideCards
+                ? Rect.MinMaxRect(cargo.x + cardWidth + margin, top, map.x - margin, top + safe.height)
+                : Rect.MinMaxRect(safe.xMin, top + CardHeight * scale + 2f * margin, safe.xMax, top + safe.height);
+            return new Rect(view.x / width, view.y / height,
+                Mathf.Max(0.25f, view.width / width), Mathf.Max(0.25f, view.height / height));
         }
 
-        private static void Meter(Rect position, float fraction, Color color)
+        private static void CenterPanel(RectTransform panel, Rect safe)
         {
-            Fill(position, Border);
-            position.width *= Mathf.Clamp01(fraction);
-            Fill(position, color);
+            Vector2 size = panel.sizeDelta;
+            float scale = Mathf.Clamp(Mathf.Min((safe.width - 12f) / size.x, (safe.height - 12f) / size.y), 0.1f, 1f);
+            Vector2 center = new Vector2(safe.center.x, Screen.height - safe.center.y);
+            Place(panel, center - size * (scale / 2f), scale);
         }
 
-        private void Text(Rect position, string text, int size, Color color,
+        private static void Place(RectTransform element, Vector2 topLeft, float scale)
+        {
+            element.anchoredPosition = new Vector2(topLeft.x, -topLeft.y);
+            element.localScale = Vector3.one * scale;
+        }
+
+        private RectTransform Card(RectTransform parent, string heading, Color accent)
+        {
+            RectTransform panel = Panel(parent, heading, CardWidth, CardHeight);
+            Box(panel, new Rect(1, 1, CardWidth - 2, 2), accent);
+            Label(panel, new Rect(13, 9, 167, 17), heading, 11, Muted, true);
+            return panel;
+        }
+
+        private static RectTransform Panel(RectTransform parent, string name, float width, float height)
+        {
+            Image frame = Box(parent, new Rect(0, 0, width, height), Border);
+            frame.gameObject.name = name;
+            Box(frame.rectTransform, new Rect(1, 1, width - 2, height - 2), Ink);
+            return frame.rectTransform;
+        }
+
+        private (Button button, Text label, int price, Func<bool> owned) ShopRow(int y, string title,
+            int price, Func<bool> owned, Func<bool> buy)
+        {
+            Label(shop, new Rect(14, y, 216, 27), title, 12, Paper);
+            var control = MakeButton(shop, new Rect(240, y, 90, 27), $"${price:N0}", () =>
+            {
+                if (buy()) sound.PlayPurchase();
+            });
+            control.button.gameObject.name = title;
+            return (control.button, control.label, price, owned);
+        }
+
+        private (Button button, Text label) MakeButton(RectTransform parent, Rect rect, string title, Action click)
+        {
+            Image background = Box(parent, rect, Color.white);
+            background.gameObject.name = string.IsNullOrEmpty(title) ? "Outcome action" : title;
+            background.raycastTarget = true;
+            var button = background.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            ColorBlock colors = button.colors;
+            colors.normalColor = new Color32(49, 55, 76, 255);
+            colors.highlightedColor = new Color32(83, 91, 120, 255);
+            colors.selectedColor = colors.highlightedColor;
+            colors.pressedColor = new Color32(74, 59, 113, 255);
+            colors.disabledColor = new Color32(29, 34, 49, 255);
+            button.colors = colors;
+            button.onClick.AddListener(() =>
+            {
+                sound.PlayUiClick();
+                click();
+            });
+            Text caption = Label(background.rectTransform, new Rect(2, 0, rect.width - 4, rect.height),
+                title, rect.height >= 27f ? 14 : 11, Paper, true, TextAnchor.MiddleCenter);
+            return (button, caption);
+        }
+
+        private Text Label(RectTransform parent, Rect rect, string value, int size, Color color,
             bool bold = false, TextAnchor alignment = TextAnchor.MiddleLeft)
         {
-            GUI.color = Color.white;
+            var label = Element(parent, "Label", rect).gameObject.AddComponent<Text>();
+            label.font = font;
             label.fontSize = size;
-            label.normal.textColor = color;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = Mathf.Min(9, size);
+            label.resizeTextMaxSize = size;
             label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             label.alignment = alignment;
-            FitText(label, text, position.width);
-            GUI.Label(position, text, label);
+            label.color = color;
+            label.text = value;
+            label.raycastTarget = false;
+            return label;
         }
 
-        private static void FitText(GUIStyle style, string text, float width)
+        private static RectTransform Meter(RectTransform parent, Rect rect, Color color)
         {
-            var content = new GUIContent(text);
-            while (style.fontSize > 8 && style.CalcSize(content).x > width)
-                style.fontSize--;
+            Image track = Box(parent, rect, Border);
+            return Box(track.rectTransform, new Rect(0, 0, rect.width, rect.height), color).rectTransform;
         }
 
-        private static void Fill(Rect position, Color color)
+        private static Image Box(RectTransform parent, Rect rect, Color color)
         {
-            GUI.color = color;
-            GUI.DrawTexture(position, Texture2D.whiteTexture);
+            var image = Element(parent, "Panel", rect).gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static RectTransform Element(RectTransform parent, string name, Rect rect)
+        {
+            var element = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            element.SetParent(parent, false);
+            element.anchorMin = element.anchorMax = element.pivot = new Vector2(0f, 1f);
+            element.anchoredPosition = new Vector2(rect.x, -rect.y);
+            element.sizeDelta = rect.size;
+            return element;
         }
     }
 }
