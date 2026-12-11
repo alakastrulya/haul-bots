@@ -51,6 +51,16 @@ public sealed class GrabbableItem : MonoBehaviour
     [SerializeField] private bool tintSpriteByWeight = true;
     [Tooltip("Write grab and release messages for this item to the Console.")]
     [SerializeField] private bool logGrabEvents;
+
+    [Header("Cooperative carry")]
+    [Tooltip("How much closer to full walking speed a Light item gets when two players carry it (0 = no help, 1 = full speed).")]
+    [SerializeField, Range(0f, 1f)] private float lightCooperativeSpeedBonus = 0.1f;
+    [Tooltip("How much closer to full walking speed a Medium item gets when two players carry it.")]
+    [SerializeField, Range(0f, 1f)] private float mediumCooperativeSpeedBonus = 0.3f;
+    [Tooltip("How much closer to full walking speed a Heavy item gets when two players carry it.")]
+    [SerializeField, Range(0f, 1f)] private float heavyCooperativeSpeedBonus = 0.55f;
+    [Tooltip("Used only when a weight profile has no cooperative force: two players then pull with the solo force times this value.")]
+    [SerializeField, Min(1f)] private float cooperativeForceFallbackMultiplier = 1.4f;
     [SerializeField] private WeightProfile light = new WeightProfile
     {
         mass = 1.5f,
@@ -302,9 +312,9 @@ public sealed class GrabbableItem : MonoBehaviour
         {
             float categoryBenefit = weightCategory switch
             {
-                WeightCategory.Light => 0.1f,
-                WeightCategory.Medium => 0.3f,
-                _ => 0.55f
+                WeightCategory.Light => lightCooperativeSpeedBonus,
+                WeightCategory.Medium => mediumCooperativeSpeedBonus,
+                _ => heavyCooperativeSpeedBonus
             };
             float improvedSpeed = Mathf.Lerp(profile.carrySpeedMultiplier, 1f, categoryBenefit);
             return Mathf.Max(profile.cooperativeCarrySpeedMultiplier, improvedSpeed);
@@ -443,7 +453,7 @@ public sealed class GrabbableItem : MonoBehaviour
         {
             maximumForce = profile.maximumCooperativeCarryForce > 0f
                 ? profile.maximumCooperativeCarryForce
-                : profile.maximumCarryForce * 1.4f;
+                : profile.maximumCarryForce * cooperativeForceFallbackMultiplier;
         }
 
         Body.AddForce(Vector2.ClampMagnitude(force, maximumForce), ForceMode2D.Force);
