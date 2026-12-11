@@ -52,7 +52,43 @@ Tools: Codex (lobby code, lobby illustration), Claude (merge, shift start, build
 TODO
 
 ## Seitkazy Nurym — monster AI and level generator
-TODO
+
+I used Codex to help implement and test my enemy designs and the procedural facility. My notes below record the problems I reported, the fixes we made, and how those fixes were checked.
+
+### 1. Tune Skull's chase and tie animation to AI states
+
+- **Asked** — Implement Old Man, Skull, Charger, Banger, and Stealer from my enemy designs.
+- **What went wrong** — Skull's initial chase speed was 3.6 units per second and felt too fast. The first playable version also used one still frame per enemy.
+- **How I noticed** — I reported that Skull was too fast and pointed out that the supplied sprite sheets already had animation frames.
+- **What I changed** — With Codex, lowered Skull's chase speed to 2.4 units per second and connected sprite playback to enemy states. Codex checked all five enemies in Unity Play Mode and measured Skull's new chase speed. [Enemy implementation](https://github.com/alakastrulya/haul-bots/commit/ef3a52c) · [Scoped AI and level changes](https://github.com/alakastrulya/haul-bots/commit/8365101)
+
+### 2. Fix Banger and Stealer's animation transitions
+
+- **Asked** — Fix the animations during Banger's countdown and Stealer's pickup.
+- **What went wrong** — Banger switched to a stationary warning animation while still running. Stealer started fleeing during its pickup animation, and the real item overlapped the item drawn in the sprite sheet.
+- **How I noticed** — I flagged both enemies' animations. Codex traced the symptoms to their state transitions and how the carried item was rendered.
+- **What I changed** — With Codex, kept Banger's running frames during a moving countdown and added a faster warning flash as the fuse runs out. Stealer now stops for pickup, then flees. Its real loot sprite becomes visible again when the item drops. Codex checked both transitions in Unity Play Mode. [Scoped AI and level changes](https://github.com/alakastrulya/haul-bots/commit/8365101)
+
+### 3. Give Old Man more sources of sound
+
+- **Asked** — Let the blind Old Man react to falling loot and another monster winding up.
+- **What went wrong** — The initial detection logic only considered nearby players and player footsteps.
+- **How I noticed** — I pointed out that a dropped object or another enemy should also be able to draw his fire.
+- **What I changed** — With Codex, added positional sound cues for drops, impacts, Charger windups, and Banger's fuse and blast. Old Man aims at the sound's position. His projectile can hit another monster, and walls muffle sound and block the shot. Codex verified that he reacted to dropped loot and hit Charger during its windup. [Scoped AI and level changes](https://github.com/alakastrulya/haul-bots/commit/8365101)
+
+### 4. Make the generated rooms easier to escape from
+
+- **Asked** — Make larger rooms with more escape space and reveal one room at a time.
+- **What went wrong** — The first generator made rooms 9 units across and allowed dead ends, which left fewer ways to escape a chase.
+- **How I noticed** — I asked for bigger rooms and more room to get away from monsters.
+- **What I changed** — With Codex, increased the room size to 15 units, added an outer loop and at least two exits per room, and made the camera reveal the room the player enters. Furnishings provide cover, and the pathfinder routes enemies around pits. Codex checked room connectivity and exits across 64 seeds and checked the room reveal in Unity Play Mode. [Scoped AI and level changes](https://github.com/alakastrulya/haul-bots/commit/8365101)
+
+### 5. Fix startup when Unity can't find the collision layers
+
+- **Asked** — Fix the console error requiring the `FacilityWalls` and `FacilityPits` layers.
+- **What went wrong** — The AI-assisted implementation stopped loading the scene if Unity couldn't find either custom layer.
+- **How I noticed** — I reported the Unity console error from `FacilityRun.Start()`.
+- **What I changed** — With Codex, added a fallback to Unity's Default layer and tracked generated walls and pits by their colliders. Walls still block sight, while pits block enemy movement. Codex reproduced the missing-layer setup and verified startup and both collision checks in Unity Play Mode. [Scoped AI and level changes](https://github.com/alakastrulya/haul-bots/commit/8365101)
 
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
 Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
