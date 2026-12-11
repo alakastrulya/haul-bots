@@ -3,8 +3,6 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerController), typeof(PlayerGrab))]
 public sealed class PlayerVisuals : MonoBehaviour
 {
-    private static readonly Color GrabBeamColor = new Color(1f, 0.91f, 0.68f, 0.8f);
-
     public enum VisualState
     {
         Idle,
@@ -34,6 +32,12 @@ public sealed class PlayerVisuals : MonoBehaviour
     [SerializeField] private Vector2 leftHandIdle = new Vector2(-0.42f, -0.1f);
     [SerializeField] private Vector2 rightHandIdle = new Vector2(0.42f, -0.1f);
     [SerializeField, Range(0.1f, 0.9f)] private float armGripSpacing = 0.55f;
+    [Tooltip("Colour of the grab beam between the player and the held item.")]
+    [SerializeField] private Color grabBeamColor = new Color(1f, 0.91f, 0.68f, 0.8f);
+    [Tooltip("Width of the robot arm lines.")]
+    [SerializeField, Min(0.01f)] private float armWidth = 0.24f;
+    [Tooltip("Width of the lighter line drawn on top of each arm.")]
+    [SerializeField, Min(0.01f)] private float armHighlightWidth = 0.14f;
 
     private PlayerController controller;
     private PlayerGrab grab;
@@ -68,15 +72,15 @@ public sealed class PlayerVisuals : MonoBehaviour
         {
             grabTether.positionCount = 2;
             grabTether.useWorldSpace = true;
-            grabTether.startColor = GrabBeamColor;
-            grabTether.endColor = GrabBeamColor;
+            grabTether.startColor = grabBeamColor;
+            grabTether.endColor = grabBeamColor;
             grabTether.enabled = false;
         }
 
-        ConfigureArm(leftArm, 0.24f);
-        ConfigureArm(leftArmHighlight, 0.14f);
-        ConfigureArm(rightArm, 0.24f);
-        ConfigureArm(rightArmHighlight, 0.14f);
+        ConfigureArm(leftArm, armWidth);
+        ConfigureArm(leftArmHighlight, armHighlightWidth);
+        ConfigureArm(rightArm, armWidth);
+        ConfigureArm(rightArmHighlight, armHighlightWidth);
     }
 
     private void LateUpdate()

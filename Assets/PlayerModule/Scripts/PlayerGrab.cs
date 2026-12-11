@@ -6,6 +6,8 @@ public sealed class PlayerGrab : MonoBehaviour
 {
     [SerializeField] private InputActionAsset inputActions;
     [SerializeField, Min(0.1f)] private float grabRange = 1.2f;
+    [Tooltip("Part of the grab range in which a player joins an item someone is already carrying before picking a free one. 0.75 = three quarters of the range.")]
+    [SerializeField, Range(0f, 1f)] private float joinRangeFraction = 0.75f;
     [SerializeField, Min(0.1f)] private float maximumCarryDistance = 3f;
     [SerializeField, Min(0f)] private float rotationSpeed = 120f;
     [SerializeField] private Vector2 holdOffset = new Vector2(0f, 0.55f);
@@ -211,7 +213,7 @@ public sealed class PlayerGrab : MonoBehaviour
         GrabbableItem nearestRejectedItem = null;
         float nearestRejectedDistance = float.PositiveInfinity;
         string nearestRejectionReason = null;
-        float immediateJoinRange = grabRange * 0.75f;
+        float immediateJoinRange = grabRange * joinRangeFraction;
 
         foreach (Collider2D nearbyCollider in nearbyColliders)
         {
