@@ -10,6 +10,7 @@ public sealed class PlayerGrab : MonoBehaviour
     [SerializeField, Min(0f)] private float rotationSpeed = 120f;
     [SerializeField] private Vector2 holdOffset = new Vector2(0f, 0.55f);
     [SerializeField] private LayerMask grabbableLayers = ~0;
+    [Tooltip("Fallback grab beam. Ignored when PlayerVisuals is present, because PlayerVisuals draws the beam.")]
     [SerializeField] private LineRenderer tetherRenderer;
     [SerializeField] private bool useLocalKeyboardControls;
     [Tooltip("Grab/drop key. Used only with local keyboard controls; otherwise Player/Interact from the input asset is used.")]
@@ -21,6 +22,7 @@ public sealed class PlayerGrab : MonoBehaviour
     private Rigidbody2D body;
     private InputAction interactAction;
     private GrabbableItem heldItem;
+    private LineRenderer ownedTether;
     private float keyboardRotationInput;
     private float externalRotationInput;
 
@@ -42,6 +44,7 @@ public sealed class PlayerGrab : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        ownedTether = GetComponent<PlayerVisuals>() == null ? tetherRenderer : null;
 
         if (useLocalKeyboardControls)
         {
@@ -69,11 +72,11 @@ public sealed class PlayerGrab : MonoBehaviour
 
     private void ConfigureTether()
     {
-        if (tetherRenderer != null)
+        if (ownedTether != null)
         {
-            tetherRenderer.positionCount = 2;
-            tetherRenderer.useWorldSpace = true;
-            tetherRenderer.enabled = false;
+            ownedTether.positionCount = 2;
+            ownedTether.useWorldSpace = true;
+            ownedTether.enabled = false;
         }
     }
 
@@ -337,20 +340,20 @@ public sealed class PlayerGrab : MonoBehaviour
 
     private void UpdateTetherVisual()
     {
-        if (tetherRenderer == null || heldItem == null)
+        if (ownedTether == null || heldItem == null)
             return;
 
-        tetherRenderer.SetPosition(0, GetHoldPoint());
-        tetherRenderer.SetPosition(1, heldItem.transform.position);
-        tetherRenderer.enabled = true;
+        ownedTether.SetPosition(0, GetHoldPoint());
+        ownedTether.SetPosition(1, heldItem.transform.position);
+        ownedTether.enabled = true;
     }
 
     private void ClearHeldState()
     {
         heldItem = null;
 
-        if (tetherRenderer != null)
-            tetherRenderer.enabled = false;
+        if (ownedTether != null)
+            ownedTether.enabled = false;
     }
 
     private void OnDrawGizmosSelected()
