@@ -49,7 +49,7 @@ Tools: Codex (lobby code, lobby illustration), Claude (merge, shift start, build
 ---
 
 ## Amanova Gulnura — player controller, grab/physics, touch controls
-Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration), ChatGPT (debugging, code explanation, Git workflow and manual corrections).
+Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration), ChatGPT (debugging, code explanation, Git workflow and manual corrections), Claude Code (review of teammates' changes to my scripts and the fixes in #13).
 
 ### 1. Player movement and controls — [5a52838](https://github.com/alakastrulya/haul-bots/commit/5a52838)
 - **Asked:** implement 2D player movement with keyboard and mobile touch controls.
@@ -111,6 +111,27 @@ Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration)
 - **How I noticed:** I reviewed the changed files in GitHub Desktop before committing.
 - **What I changed:** excluded unrelated files from my commits, preserved shared assets and submitted my work through Pull Request #2 instead of directly merging into main.
 
+### 11. Review of teammates' changes to my scripts — [#13](https://github.com/alakastrulya/haul-bots/pull/13)
+- **Asked:** review my PlayerModule scripts after Nurym's enemy/shop work (49c41a8) and Aisha's HUD/shop restore (b6d091d), and fix only what is needed.
+- **What went wrong:** the AI review at first claimed there was no levitation effect for held items; the effect exists as a shadow in ItemSelectionIndicator.cs (entry 9).
+- **How I noticed:** I compared the review with my own code and checked it in Play Mode.
+- **What I changed:** corrected the review, kept all teammates' API (Dropped, SalePrice, IsCargoCart, MotorMultiplier, ConfigureLocalKeyboard) and limited the fixes to entries 12–14.
+
+### 12. Mobile input stuck after pause — [a35e944](https://github.com/alakastrulya/haul-bots/commit/a35e944)
+- **What went wrong:** if the app lost focus while a finger was on the joystick or a rotation button, the robot kept moving or rotating.
+- **How I noticed:** OnPointerUp is never called when the app is paused.
+- **What I changed:** input is cleared on pointer up, disable, pause and focus loss.
+
+### 13. Configurable keys — [9cc40f2](https://github.com/alakastrulya/haul-bots/commit/9cc40f2)
+- **What went wrong:** rotation was hard-coded to Q/R, and the grab key was turned into an input binding by name, which failed for Enter (player 2). Key.None threw an error.
+- **How I noticed:** I tested player 2 in PlayerTest and read the input code.
+- **What I changed:** PlayerGrab reads the keys set in the Inspector every frame; Key.None is ignored.
+
+### 14. Double grab beam and Console spam — [c0e117e](https://github.com/alakastrulya/haul-bots/commit/c0e117e), [ffe15be](https://github.com/alakastrulya/haul-bots/commit/ffe15be)
+- **What went wrong:** PlayerGrab and PlayerVisuals both drew the beam; every grab and release printed to the Console.
+- **How I noticed:** two overlapping lines in Play Mode and a flooded Console.
+- **What I changed:** only PlayerVisuals draws the beam; logs are behind a "Log Grab Events" checkbox (off by default).
+
 ### Testing and limitations
 
 - Local testing was performed with two players in PlayerTest.
@@ -119,8 +140,9 @@ Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration)
 - Mobile touch controls were implemented.
 - Full network gameplay synchronisation and physical phone testing were not verified as part of my individual module.
 - Development changes were grouped into two implementation commits rather than separate commits for every small feature.
+- Fixes in #13: the project compiles in Unity 6000.6.4f1 with no errors; PlayerTest and FacilityTest were tested in Play Mode. Phone test: TODO.
 
-**Pull Request:** [Player Module — Controls, Physics and Cooperative Carrying #2](https://github.com/alakastrulya/haul-bots/pull/2)
+**Pull Requests:** [Player Module — Controls, Physics and Cooperative Carrying #2](https://github.com/alakastrulya/haul-bots/pull/2), [Player module fixes #13](https://github.com/alakastrulya/haul-bots/pull/13)
 
 ## Seitkazy Nurym — monster AI and level generator
 TODO
