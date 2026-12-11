@@ -43,6 +43,7 @@ namespace HaulBots.Networking
             Lobby.Changed += Changed;
             Lobby.MatchStarted += OnMatchStarted;
             playerName = PlayerPrefs.GetString("HaulBots.PlayerName", "");
+            if (playerName == "Bot-01" || playerName == "Бот-01") playerName = ""; // old default name
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -124,7 +125,7 @@ namespace HaulBots.Networking
             {
                 Destroy(gameObject);
             }
-            SceneManager.LoadScene(ShiftScene);
+            ShiftLoadingScreen.Show(ShiftScene, T("Загружаем смену…"));
         }
         void LeaveShift(Scene scene, LoadSceneMode mode)
         {
@@ -145,7 +146,7 @@ namespace HaulBots.Networking
         {
             playerName = playerName.Trim();
             if (playerName.Length == 0)
-                playerName = "Bot-01";
+                playerName = T("Бот");
             PlayerPrefs.SetString("HaulBots.PlayerName", playerName);
         }
         void Draw()
@@ -235,26 +236,53 @@ namespace HaulBots.Networking
             var start = Button(p, "StartMatch", Lobby.Started ? T("Собрались!") : T("Начать смену"), 504, 508, 318, 68, Gold, () => Lobby.StartMatch());
             start.interactable = Lobby.CanStart;
         }
+        // The lobby scene is built from the same sprites the shift uses: room art from
+        // Resources/Art/FacilityProps and the animated crew from Resources/Crew/Round.
+        static System.Collections.Generic.Dictionary<string, Sprite> roomArt;
         void Hangar(RectTransform p, float x = 24, float y = 76)
         {
-            var art = Box(p, "Crew illustration", x, y, 432, 255, Ink);
-            var picture = Rect(art, "Reference-inspired pixel crew", 0, 0, 432, 255).gameObject.AddComponent<RawImage>();
-            picture.texture = Resources.Load<Texture2D>("Art/LobbyCrew");
-            picture.raycastTarget = false;
-            if (picture.texture != null)
-            {
-                var fit = picture.gameObject.AddComponent<AspectRatioFitter>();
-                fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-                fit.aspectRatio = (float)picture.texture.width / picture.texture.height;
-            }
+            var art = Box(p, "Crew bay scene", x, y, 432, 255, Ink);
+            art.gameObject.AddComponent<RectMask2D>();
+            for (int row = 0; row < 2; row++)
+                for (int col = 0; col < 12; col++)
+                    RoomSprite(art, "FacilityBrick", col * 36, row * 36, 36, 36);
+            Box(art, "Wall lip", 0, 70, 432, 4, Hex("737390"));
+            for (int row = 0; row < 3; row++)
+                for (int col = 0; col < 7; col++)
+                    RoomSprite(art, "FacilityFloor", col * 64, 74 + row * 64, 64, 64);
+            RoomSprite(art, "FacilityRug", 141, 132, 150, 117);
+            RoomSprite(art, "IndustrialShelf", 10, 4, 88, 96);
+            RoomSprite(art, "Locker", 104, 4, 48, 96);
+            RoomSprite(art, "Generator", 340, 30, 77, 71);
+            Robot(art, 40, 118, 112, 0, CrewSpriteAnimator.Action.Walk);
+            Robot(art, 136, 92, 112, 1);
+            Robot(art, 214, 120, 112, 2, CrewSpriteAnimator.Action.Carry);
+            Robot(art, 290, 96, 112, 3);
+            RoomSprite(art, "Toolbox", 262, 200, 44, 30);
+            RoomSprite(art, "ShippingBoxes", 356, 180, 66, 58);
+            Label(art, "BAY 01", 12, 224, 180, 26, 17, Muted, true);
         }
-        void Robot(Transform parent, float x, float y, float size, int slot)
+        void RoomSprite(Transform parent, string name, float x, float y, float w, float h)
+        {
+            if (roomArt == null)
+            {
+                roomArt = new System.Collections.Generic.Dictionary<string, Sprite>();
+                foreach (var sprite in Resources.LoadAll<Sprite>("Art/FacilityProps")) roomArt[sprite.name] = sprite;
+            }
+            if (!roomArt.TryGetValue(name, out var found)) return;
+            var image = Rect(parent, name, x, y, w, h).gameObject.AddComponent<Image>();
+            image.sprite = found;
+            image.raycastTarget = false;
+        }
+        void Robot(Transform parent, float x, float y, float size, int slot, CrewSpriteAnimator.Action action = CrewSpriteAnimator.Action.Idle)
         {
             var bot = Rect(parent, "Haul bot", x, y, size, size).gameObject;
             var portrait = bot.AddComponent<Image>();
             portrait.preserveAspect = true;
             portrait.raycastTarget = false;
-            bot.AddComponent<CrewSpriteAnimator>().SetSlot(slot);
+            var animator = bot.AddComponent<CrewSpriteAnimator>();
+            animator.SetSlot(slot);
+            animator.Play(action);
         }
         RectTransform Rect(Transform parent, string name, float x, float y, float w, float h)
         {
