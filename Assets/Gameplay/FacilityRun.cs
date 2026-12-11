@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace HaulBots.Gameplay
 {
@@ -45,10 +47,16 @@ namespace HaulBots.Gameplay
         private readonly HashSet<Collider2D> pitColliders = new HashSet<Collider2D>();
         private readonly List<GrabbableItem> looseLoot = new List<GrabbableItem>();
         private readonly List<FacilityEnemy> enemiesInRun = new List<FacilityEnemy>();
+        private FacilityCart cart;
         private int lastNoiseId;
         private CrewHealth localPlayer;
         private Camera roomCamera;
         private FacilityRooms rooms;
+        private FacilityEconomy economy;
+        private CrewHealth viewedPlayer;
+        private int floor;
+        private static bool returnWithPartner;
+        private FacilityHud hud;
         private FacilityDecor decor;
         private SpriteRenderer workLight;
         private Sprite square;
@@ -63,6 +71,17 @@ namespace HaulBots.Gameplay
 
         public FacilityLayout Layout { get; private set; }
         public IReadOnlyList<CrewHealth> Crew => crew;
+        internal FacilityEconomy Economy => economy;
+        internal int Floor => floor;
+        internal CrewHealth ViewedPlayer => viewedPlayer;
+        internal bool CanJoin => crew.Count == 1;
+        internal bool InTruck => viewedPlayer != null && viewedPlayer.IsAlive && rooms.TruckArea.Contains(viewedPlayer.Position);
+        internal bool Lost => localPlayer != null && FirstSurvivor() == null;
+        internal bool CanExtract => InTruck && economy.QuotaMet && AllSurvivorsInTruck();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetLocalCrew() => returnWithPartner = false;
+
         private void Start()
         {
             namedWallLayer = LayerMask.NameToLayer("FacilityWalls");
@@ -72,28 +91,60 @@ namespace HaulBots.Gameplay
             wallFilter.SetLayerMask(1 << wallLayer);
             travelFilter.SetLayerMask((1 << wallLayer) | (1 << pitLayer));
             travelFilter.useTriggers = true;
-            activeSeed = randomizeSeed ? System.Environment.TickCount : seed;
+            economy = new FacilityEconomy();
+            floor = economy.Level;
+            activeSeed = randomizeSeed ? System.Environment.TickCount : unchecked(seed + (floor - 1) * 7919);
             Layout = new FacilityLayout(activeSeed);
             Texture2D white = Texture2D.whiteTexture;
             square = Sprite.Create(white, new Rect(0, 0, white.width, white.height), Vector2.one / 2, white.width);
             CreateCircle();
             decor = new FacilityDecor();
+            hud = new FacilityHud(Layout);
             rooms = new FacilityRooms(this, square, decor, cargoCrate, wallPanel, wallLayer, pitLayer);
 
             Vector2 spawn = FacilityLayout.World(FacilityLayout.RoomCenter(0, 0));
-            GameObject player = Instantiate(playerPrefab, spawn, Quaternion.identity, transform);
-            localPlayer = player.AddComponent<CrewHealth>();
-            crew.Add(localPlayer);
+            localPlayer = SpawnCrew(spawn, false);
+            viewedPlayer = localPlayer;
+            if (returnWithPartner)
+                SpawnCrew(spawn + Vector2.left * 1.4f, true);
             MobileControls controls = Instantiate(controlsPrefab).GetComponentInChildren<MobileControls>();
             controls.Bind(localPlayer.Controller, localPlayer.Grab);
             roomCamera = Camera.main;
             workLight = Draw(transform, "Crew work light", decor.Beam, spawn,
                 new Vector2(6.4f, 4.1f), Color.white, -1);
 
+            CreateCart(spawn + new Vector2(4.5f, -1.3f));
             Populate();
+            int available = 0;
+            foreach (GrabbableItem item in looseLoot)
+                available += item.SalePrice;
+            economy.SetQuota(available);
+            hud.Visit(Vector2Int.zero);
             if (roomCamera != null)
-                rooms.ShowRoom(roomCamera, Vector2Int.zero);
+                rooms.ShowRoom(roomCamera, Vector2Int.zero, FacilityHud.ViewArea());
             Physics2D.SyncTransforms();
+        }
+
+        private CrewHealth SpawnCrew(Vector2 position, bool partner)
+        {
+            var staging = new GameObject("Crew setup");
+            staging.SetActive(false);
+            GameObject player = Instantiate(playerPrefab, position, Quaternion.identity, staging.transform);
+            player.name = partner ? "Crew 2" : "Crew 1";
+            if (partner)
+            {
+                player.GetComponent<PlayerController>().ConfigureLocalKeyboard(Key.I, Key.K, Key.J, Key.L);
+                player.GetComponent<PlayerGrab>().ConfigureLocalKeyboard(Key.U, Key.O, Key.P);
+            }
+            CrewHealth member = player.AddComponent<CrewHealth>();
+            player.transform.SetParent(transform, true);
+            Destroy(staging);
+            crew.Add(member);
+            if (economy.HasHull)
+                member.ApplyReinforcedHull();
+            if (economy.HasMotor)
+                member.Controller.MotorMultiplier = 1.15f;
+            return member;
         }
 
         private void Populate()
@@ -155,6 +206,65 @@ namespace HaulBots.Gameplay
         {
             looseLoot.Add(item);
             item.gameObject.AddComponent<FacilityLootNoise>().Initialize(this, item);
+            Physics2D.IgnoreCollision(cart.Item.GetComponent<BoxCollider2D>(), item.GetComponent<BoxCollider2D>());
+        }
+
+        private GrabbableItem CreateCargo(string name, Vector2 position, int price, Vector2 collisionSize,
+            Vector2 collisionOffset, bool isCart = false)
+        {
+            var cargo = new GameObject(name);
+            cargo.SetActive(false);
+            cargo.transform.SetParent(transform, false);
+            cargo.transform.position = position;
+            cargo.AddComponent<Rigidbody2D>().gravityScale = 0f;
+            var item = cargo.AddComponent<GrabbableItem>();
+            BoxCollider2D collider = cargo.GetComponent<BoxCollider2D>();
+            collider.size = collisionSize;
+            collider.offset = collisionOffset;
+            BoxCollider2D handle = null;
+            if (isCart)
+            {
+                handle = cargo.AddComponent<BoxCollider2D>();
+                handle.size = new Vector2(1.16f, 0.3f);
+                handle.offset = new Vector2(0f, -1.21f);
+                handle.isTrigger = true;
+            }
+            item.ConfigureFacilityCargo(price, handle);
+            cargo.SetActive(true);
+            return item;
+        }
+
+        private void CreateCart(Vector2 position)
+        {
+            GrabbableItem item = CreateCargo("Cargo cart", position, 0, new Vector2(1.95f, 2.04f),
+                Vector2.zero, true);
+            cart = new FacilityCart(item);
+            Color frame = new Color32(163, 124, 64, 255);
+            Color tray = new Color32(45, 58, 71, 255);
+            Draw(item.transform, "Cart frame", square, Vector2.zero, new Vector2(2.34f, 2.18f), frame, 0);
+            Draw(item.transform, "Cart tray", square, Vector2.zero, new Vector2(2.14f, 1.98f), tray, 1);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Draw(item.transform, "Cart wheel", square, new Vector2(side * 1.23f, 0.55f),
+                    new Vector2(0.22f, 0.45f), tray, 0);
+                Draw(item.transform, "Cart wheel", square, new Vector2(side * 1.23f, -0.55f),
+                    new Vector2(0.22f, 0.45f), tray, 0);
+            }
+            Draw(item.transform, "Cart handle", square, new Vector2(0f, -1.21f),
+                new Vector2(1.1f, 0.16f), frame, 0);
+        }
+
+        internal void SpawnSoul(Vector2 position)
+        {
+            if (economy == null || economy.Extracted)
+                return;
+
+            var soul = CreateCargo("Monster soul", position, 750, Vector2.one * 0.48f, Vector2.zero);
+            Draw(soul.transform, "Soul halo", circle, Vector2.zero, Vector2.one * 0.85f,
+                new Color32(101, 153, 255, 107), 2);
+            Draw(soul.transform, "Soul crystal", square, Vector2.zero, Vector2.one * 0.36f,
+                new Color32(161, 231, 255, 255), 3).transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            RegisterLoot(soul);
         }
 
         private Texture2D PrepareEnemySheet(EnemyArt art)
@@ -184,11 +294,19 @@ namespace HaulBots.Gameplay
             if (localPlayer == null)
                 return;
 
-            if (roomCamera != null)
-                rooms.ShowRoom(roomCamera, FacilityLayout.RoomAt(localPlayer.Position));
+            if (!viewedPlayer.IsAlive)
+                viewedPlayer = FirstSurvivor() ?? viewedPlayer;
 
-            Vector2 lightDirection = localPlayer.Facing;
-            Vector2 lightOrigin = (Vector2)localPlayer.transform.position + lightDirection * 0.35f;
+            workLight.enabled = viewedPlayer.IsAlive;
+            Vector2Int room = FacilityLayout.RoomAt(viewedPlayer.Position);
+            hud.Visit(room);
+            if (roomCamera != null)
+                rooms.ShowRoom(roomCamera, room, FacilityHud.ViewArea());
+
+            if (!viewedPlayer.IsAlive)
+                return;
+            Vector2 lightDirection = viewedPlayer.Facing;
+            Vector2 lightOrigin = (Vector2)viewedPlayer.transform.position + lightDirection * 0.35f;
             const float beamLength = 6.4f;
             RaycastHit2D obstacle = FindObstacle(lightOrigin, lightDirection, beamLength, 0f, false);
             float length = obstacle.collider == null ? beamLength : Mathf.Max(0.01f, obstacle.distance);
@@ -201,24 +319,161 @@ namespace HaulBots.Gameplay
 
         private void FixedUpdate()
         {
-            if (localPlayer == null)
+            if (economy == null || economy.Extracted || Lost)
                 return;
 
-            if (Layout.TryGetPitExit(localPlayer.Position, out Vector2 playerRim))
-                localPlayer.FallIntoPit(playerRim);
+            foreach (CrewHealth member in crew)
+                if (member.IsAlive && Layout.TryGetPitExit(member.Position, out Vector2 rim))
+                    member.FallIntoPit(rim);
+            if (RecoverCargoFromPit(cart.Item))
+                cart.ResetMotion();
+            cart.CarryLooseLoot(this, looseLoot);
 
-            foreach (GrabbableItem item in looseLoot)
+            bool wasMet = economy.QuotaMet;
+            for (int i = looseLoot.Count - 1; i >= 0; i--)
             {
-                if (item == null || !item.isActiveAndEnabled || item.IsHeld || !item.Body.simulated ||
-                    !Layout.TryGetPitExit(item.Body.position, out Vector2 rim))
+                GrabbableItem item = looseLoot[i];
+                if (item == null || !item.isActiveAndEnabled || item.IsHeld || !item.Body.simulated)
                     continue;
 
-                item.Body.linearVelocity = Vector2.zero;
-                item.Body.position = rim;
-                item.transform.position = rim;
-                ReportNoise(rim, 4f);
+                RecoverCargoFromPit(item);
+                if (!rooms.CollectionArea.Contains(item.Body.position))
+                    continue;
+
+                looseLoot.RemoveAt(i);
+                item.gameObject.SetActive(false);
+                economy.Deposit(item.SalePrice);
+            }
+
+            if (!wasMet && economy.QuotaMet)
+            {
+                rooms.MarkCargoSecured();
+                RecoverCrew();
             }
         }
+
+        private bool RecoverCargoFromPit(GrabbableItem item)
+        {
+            if (!Layout.TryGetPitExit(item.Body.position, out Vector2 rim))
+                return false;
+
+            foreach (CrewHealth member in crew)
+                if (member.Grab.HeldItem == item)
+                    member.Grab.ReleaseHeldItem();
+            item.Body.linearVelocity = Vector2.zero;
+            item.Body.position = rim;
+            item.transform.position = rim;
+            ReportNoise(rim, 4f);
+            return true;
+        }
+
+        private void OnGUI()
+        {
+            if (localPlayer != null)
+                hud.Draw(this, rooms.RoomName, localPlayer, activeSeed);
+        }
+
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (localPlayer == null || keyboard == null || economy.Extracted || Lost)
+                return;
+
+            if (keyboard.tabKey.wasPressedThisFrame && crew.Count > 1)
+            {
+                CrewHealth other = viewedPlayer == crew[0] ? crew[1] : crew[0];
+                if (other.IsAlive)
+                    viewedPlayer = other;
+            }
+            if (keyboard.fKey.wasPressedThisFrame && CanExtract)
+            {
+                Extract();
+                return;
+            }
+
+            if (keyboard.gKey.wasPressedThisFrame)
+                FireBlaster(crew[0]);
+            if (keyboard.bKey.wasPressedThisFrame)
+                UseSpeedBoost(crew[0]);
+            if (crew.Count < 2)
+                return;
+            if (keyboard.hKey.wasPressedThisFrame)
+                FireBlaster(crew[1]);
+            if (keyboard.nKey.wasPressedThisFrame)
+                UseSpeedBoost(crew[1]);
+        }
+
+        internal void FireBlaster(CrewHealth player)
+        {
+            if (!player.IsAlive || Time.time < player.NextBlasterShot || !economy.UseRound())
+                return;
+
+            player.NextBlasterShot = Time.time + 0.35f;
+            ReportNoise(player.Position, 7f);
+            StartCoroutine(TravelShot(null, player.Position, player.Facing, true));
+        }
+
+        internal void UseSpeedBoost(CrewHealth player)
+        {
+            if (player.IsAlive && economy.UseBoost())
+                player.Controller.ActivateSpeedBoost();
+        }
+
+        internal void JoinCrew()
+        {
+            if (!InTruck || !CanJoin || economy.Extracted)
+                return;
+
+            SpawnCrew(TruckSpawn(1), true);
+            returnWithPartner = true;
+        }
+
+        internal void Extract()
+        {
+            if (!CanExtract || !economy.Extract())
+                return;
+
+            RecoverCrew();
+            foreach (CrewHealth member in crew)
+            {
+                member.Controller.enabled = false;
+                member.Grab.enabled = false;
+                member.enabled = false;
+            }
+        }
+
+        internal void RestartOrContinue()
+        {
+            if (Lost || economy.Extracted)
+                SceneManager.LoadScene(gameObject.scene.name);
+        }
+
+        private CrewHealth FirstSurvivor()
+        {
+            foreach (CrewHealth member in crew)
+                if (member != null && member.IsAlive)
+                    return member;
+            return null;
+        }
+
+        private bool AllSurvivorsInTruck()
+        {
+            foreach (CrewHealth member in crew)
+                if (member.IsAlive && !rooms.TruckArea.Contains(member.Position))
+                    return false;
+            return true;
+        }
+
+        private void RecoverCrew()
+        {
+            if (FirstSurvivor() == null)
+                return;
+            for (int i = 0; i < crew.Count; i++)
+                crew[i].ReviveAt(TruckSpawn(i));
+        }
+
+        private static Vector2 TruckSpawn(int index) =>
+            FacilityLayout.World(FacilityLayout.RoomCenter(0, 0)) + Vector2.left * (index * 1.4f);
 
         public SpriteRenderer Draw(Transform parent, string name, Sprite sprite, Vector2 position,
             Vector2 size, Color color, int order)
@@ -342,18 +597,18 @@ namespace HaulBots.Gameplay
         }
 
         internal void Fire(FacilityEnemy shooter, Vector2 origin, Vector2 direction) =>
-            StartCoroutine(TravelShot(shooter, origin, direction));
+            StartCoroutine(TravelShot(shooter, origin, direction, false));
 
-        private IEnumerator TravelShot(FacilityEnemy shooter, Vector2 position, Vector2 direction)
+        private IEnumerator TravelShot(FacilityEnemy shooter, Vector2 position, Vector2 direction, bool crewShot)
         {
             SpriteRenderer shot = Draw(transform, "Shot", circle, position, Vector2.one * 0.18f,
-                new Color(1f, 0.78f, 0.35f), 8);
+                crewShot ? new Color(0.5f, 0.93f, 1f) : new Color(1f, 0.78f, 0.35f), 8);
             var filter = new ContactFilter2D { useTriggers = true };
             for (float elapsed = 0; elapsed < 0.65f; elapsed += Time.fixedDeltaTime)
             {
                 float distance = 13f * Time.fixedDeltaTime;
                 Physics2D.CircleCast(position, 0.09f, direction, filter, shotHits, distance);
-                if (TryHitShotTarget(shooter))
+                if (TryHitShotTarget(shooter, crewShot))
                     break;
 
                 position += direction * distance;
@@ -364,7 +619,7 @@ namespace HaulBots.Gameplay
             Destroy(shot.gameObject);
         }
 
-        private bool TryHitShotTarget(FacilityEnemy shooter)
+        private bool TryHitShotTarget(FacilityEnemy shooter, bool crewShot)
         {
             // CircleCast returns contacts from nearest to farthest.
             foreach (RaycastHit2D hit in shotHits)
@@ -380,7 +635,7 @@ namespace HaulBots.Gameplay
                 }
 
                 CrewHealth player = collider.GetComponentInParent<CrewHealth>();
-                if (player != null)
+                if (player != null && !crewShot)
                 {
                     player.Damage(30);
                     return true;
@@ -403,7 +658,7 @@ namespace HaulBots.Gameplay
             StartCoroutine(AnimateExplosion(position, animation));
             foreach (CrewHealth player in crew)
             {
-                if (player != null && player.isActiveAndEnabled && Vector2.Distance(position, player.Position) <= radius &&
+                if (player != null && player.IsAlive && Vector2.Distance(position, player.Position) <= radius &&
                     IsClear(position, player.Position))
                     player.Damage(100);
             }
