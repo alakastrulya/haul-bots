@@ -55,7 +55,37 @@ TODO
 TODO
 
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
-TODO
+
+Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
+
+### 1. Keep the minimap consistent with room visibility
+
+- **Asked** — Add HUD cards for the cargo goal, hull, controls, and a facility map.
+- **What went wrong** — The first HUD was a small status box with cargo count and hull. It had no map for finding the route back to the truck.
+- **How we noticed** — The HUD was missing the navigation card shown in the reference, while adjacent rooms were already hidden by the camera.
+- **What we changed** — Added separate quota and map cards. The map records visited rooms, highlights the current room and truck, and shows doorway stubs toward unexplored rooms. The quota card shows banked value, the target, and the value of carried loot. [Scoped feature commit](https://github.com/alakastrulya/haul-bots/commit/120d865)
+
+### 2. Move the shop between floors
+
+- **Asked** — Add priced loot, a level quota, extraction payouts, and a shop.
+- **What went wrong** — The first version let players shop from the truck during the active floor.
+- **How we noticed** — The user pointed out that the shop should open after the level ends.
+- **What we changed** — Successful extraction credits the banked loot to the crew wallet and opens the shop. Purchases apply on the next floor. Reinforced hull and motor upgrades persist, while the speed boost and six-shot blaster kit are floor-specific. The economy also rejects repeat purchases and prevents a second payout for the same extraction.
+- **Checked** — Codex exercised the purchase gate, payout, next-floor loadout, boost consumption, and blaster damage in Unity Play Mode in a temporary project. [Scoped feature commit](https://github.com/alakastrulya/haul-bots/commit/120d865)
+
+### 3. Lower the first-floor quota
+
+- **Asked** — Make the early quota easier.
+- **What went wrong** — The original formula started at 60% of the loot value generated for the floor.
+- **How we noticed** — The user asked to lower the quota.
+- **What we changed** — The current formula starts at 20% of available loot value and rises to 85% by floor 7. It rounds the target up to the next $50 and caps it at the total available loot value. [Scoped feature commit](https://github.com/alakastrulya/haul-bots/commit/120d865)
+
+### 4. Separate this work from Enemy AI and LevelLoader
+
+- **Asked** — Put the HUD, economy, and shop on their own branch.
+- **What went wrong** — The first merge combined these systems with the enemy and level work, which made the individual contributions hard to review.
+- **How we noticed** — Reviewing the exam brief and the branch diff showed that two assigned areas were in the same merge.
+- **What we changed** — Reverted the combined merge with a regular commit, restored the enemy and level changes separately, then restored the HUD, economy, and shop on their own branch. [Revert](https://github.com/alakastrulya/haul-bots/commit/5a250f1) · [Enemy and level changes](https://github.com/alakastrulya/haul-bots/commit/8365101) · [Scoped feature commit](https://github.com/alakastrulya/haul-bots/commit/120d865)
 
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
 TODO
