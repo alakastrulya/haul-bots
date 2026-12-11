@@ -49,6 +49,8 @@ public sealed class GrabbableItem : MonoBehaviour
     [SerializeField] private WeightCategory weightCategory = WeightCategory.Medium;
     [SerializeField, Min(1)] private int salePrice = 100;
     [SerializeField] private bool tintSpriteByWeight = true;
+    [Tooltip("Write grab and release messages for this item to the Console.")]
+    [SerializeField] private bool logGrabEvents;
     [SerializeField] private WeightProfile light = new WeightProfile
     {
         mass = 1.5f,
@@ -241,7 +243,8 @@ public sealed class GrabbableItem : MonoBehaviour
         string rejectionReason = GetGrabRejectionReason(holder);
         if (itemBody == null || rejectionReason != null)
         {
-            Debug.Log($"[{holder?.name ?? "Unknown player"}] grab rejected; item={name}, reason={rejectionReason ?? "item Rigidbody2D is missing"}, holders={HolderCount}", this);
+            if (logGrabEvents)
+                Debug.Log($"[{holder?.name ?? "Unknown player"}] grab rejected; item={name}, reason={rejectionReason ?? "item Rigidbody2D is missing"}, holders={HolderCount}", this);
             return false;
         }
 
@@ -284,7 +287,8 @@ public sealed class GrabbableItem : MonoBehaviour
             itemBody.linearDamping = heavy.cooperativeLinearDamping > 0f
                 ? heavy.cooperativeLinearDamping
                 : heavy.linearDamping;
-        Debug.Log($"[{holder.name}] grab accepted; item={name}, holders={currentHolderCount}", this);
+        if (logGrabEvents)
+            Debug.Log($"[{holder.name}] grab accepted; item={name}, holders={currentHolderCount}", this);
         return true;
     }
 
@@ -342,7 +346,8 @@ public sealed class GrabbableItem : MonoBehaviour
                 Body.linearDamping = GetWeightProfile().linearDamping;
         }
 
-        Debug.Log($"[{holder.name}] released item={name}; holders={remainingHolders}", this);
+        if (logGrabEvents)
+            Debug.Log($"[{holder.name}] released item={name}; holders={remainingHolders}", this);
         return true;
     }
 

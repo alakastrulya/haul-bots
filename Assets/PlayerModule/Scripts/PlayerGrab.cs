@@ -18,6 +18,8 @@ public sealed class PlayerGrab : MonoBehaviour
     [Tooltip("Rotation keys. Used in both control modes.")]
     [SerializeField] private Key rotateCounterClockwiseKey = Key.Q;
     [SerializeField] private Key rotateClockwiseKey = Key.R;
+    [Tooltip("Write grab, release and input messages to the Console. Errors and warnings are always logged.")]
+    [SerializeField] private bool logGrabEvents;
 
     private Rigidbody2D body;
     private InputAction interactAction;
@@ -99,7 +101,8 @@ public sealed class PlayerGrab : MonoBehaviour
         {
             if (WasKeyPressedThisFrame(interactKey))
             {
-                Debug.Log($"[{name}] interaction input received; key={interactKey}", this);
+                if (logGrabEvents)
+                    Debug.Log($"[{name}] interaction input received; key={interactKey}", this);
                 ToggleGrab();
             }
         }
@@ -180,7 +183,8 @@ public sealed class PlayerGrab : MonoBehaviour
 
     public bool TryGrabNearest()
     {
-        Debug.Log($"[{name}] requesting grab; item=nearest valid, heldItem={heldItem?.name ?? "none"}", this);
+        if (logGrabEvents)
+            Debug.Log($"[{name}] requesting grab; item=nearest valid, heldItem={heldItem?.name ?? "none"}", this);
 
         if (body == null)
         {
@@ -190,7 +194,8 @@ public sealed class PlayerGrab : MonoBehaviour
 
         if (IsHolding)
         {
-            Debug.Log($"[{name}] grab rejected; item={heldItem.name}, reason=player already holds an item, holders={heldItem.HolderCount}", this);
+            if (logGrabEvents)
+                Debug.Log($"[{name}] grab rejected; item={heldItem.name}, reason=player already holds an item, holders={heldItem.HolderCount}", this);
             return false;
         }
 
@@ -263,23 +268,27 @@ public sealed class PlayerGrab : MonoBehaviour
         {
             if (nearestRejectedItem != null)
             {
-                Debug.Log($"[{name}] grab rejected; item={nearestRejectedItem.name}, reason={nearestRejectionReason}, holders={nearestRejectedItem.HolderCount}", this);
+                if (logGrabEvents)
+                    Debug.Log($"[{name}] grab rejected; item={nearestRejectedItem.name}, reason={nearestRejectionReason}, holders={nearestRejectedItem.HolderCount}", this);
                 return false;
             }
 
-            Debug.Log($"[{name}] grab rejected; item=none, reason=no grabbable item within {grabRange:0.##} units, holders=0", this);
+            if (logGrabEvents)
+                Debug.Log($"[{name}] grab rejected; item=none, reason=no grabbable item within {grabRange:0.##} units, holders=0", this);
             return false;
         }
 
         if (!nearestItem.TryGrab(body))
         {
             string reason = nearestItem.GetGrabRejectionReason(body) ?? "item rejected request";
-            Debug.Log($"[{name}] grab rejected; item={nearestItem.name}, reason={reason}, holders={nearestItem.HolderCount}", this);
+            if (logGrabEvents)
+                Debug.Log($"[{name}] grab rejected; item={nearestItem.name}, reason={reason}, holders={nearestItem.HolderCount}", this);
             return false;
         }
 
         heldItem = nearestItem;
-        Debug.Log($"[{name}] grab accepted; item={heldItem.name}, holders={heldItem.HolderCount}", this);
+        if (logGrabEvents)
+            Debug.Log($"[{name}] grab accepted; item={heldItem.name}, holders={heldItem.HolderCount}", this);
         UpdateTetherVisual();
         return true;
     }
@@ -326,9 +335,11 @@ public sealed class PlayerGrab : MonoBehaviour
             return false;
         }
 
-        Debug.Log($"[{name}] releasing item={heldItem.name}; holdersBefore={heldItem.HolderCount}", this);
+        if (logGrabEvents)
+            Debug.Log($"[{name}] releasing item={heldItem.name}; holdersBefore={heldItem.HolderCount}", this);
         bool released = heldItem.Release(body);
-        Debug.Log($"[{name}] release {(released ? "accepted" : "rejected")}; item={heldItem.name}, holdersAfter={heldItem.HolderCount}", this);
+        if (logGrabEvents)
+            Debug.Log($"[{name}] release {(released ? "accepted" : "rejected")}; item={heldItem.name}, holdersAfter={heldItem.HolderCount}", this);
         ClearHeldState();
         return released;
     }
