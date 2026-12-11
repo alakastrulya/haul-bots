@@ -114,7 +114,7 @@ namespace HaulBots.Gameplay
                 countdown.text = Mathf.CeilToInt(fuse).ToString();
                 if (fuse <= 0f)
                 {
-                    run.Explode(this, Position, animation.Get(EnemyPose.Explosion));
+                    run.Explode(Position, animation.Get(EnemyPose.Explosion));
                     gameObject.SetActive(false);
                     Destroy(gameObject);
                     return;
@@ -236,7 +236,7 @@ namespace HaulBots.Gameplay
         private static bool CanSteal(CrewHealth player)
         {
             GrabbableItem item = player.Grab.HeldItem;
-            return item != null && !item.IsCargoCart && item.HolderCount == 1;
+            return item != null && item.HolderCount == 1;
         }
 
         private void AttackOrChase()
@@ -298,7 +298,7 @@ namespace HaulBots.Gameplay
         {
             Vector2 start = Position;
             Vector2 end = start + chargeDirection * (12f * Time.fixedDeltaTime);
-            if (timer <= 0f || !run.CanTravel(start, end, 0.34f))
+            if (timer <= 0f || !run.IsClear(start, end, 0.34f))
             {
                 Recover(1f);
                 return;
@@ -307,7 +307,7 @@ namespace HaulBots.Gameplay
             transform.position = end;
             foreach (CrewHealth player in run.Crew)
             {
-                if (player != null && player.IsAlive && FacilityRun.DistanceToSegment(player.Position, start, end) < 0.78f &&
+                if (player != null && FacilityRun.DistanceToSegment(player.Position, start, end) < 0.78f &&
                     run.IsClear(end, player.Position))
                 {
                     player.Damage(65);
@@ -343,14 +343,10 @@ namespace HaulBots.Gameplay
 
         internal void TakeShot(int damage)
         {
-            if (!isActiveAndEnabled || hull <= 0)
-                return;
-
             hull -= damage;
             if (hull > 0)
                 return;
 
-            run.SpawnSoul(Position);
             gameObject.SetActive(false);
             Destroy(gameObject);
         }
@@ -396,7 +392,7 @@ namespace HaulBots.Gameplay
 
         private void Navigate(Vector2 destination, float speed)
         {
-            if (run.CanTravel(Position, destination, 0.34f))
+            if (run.IsClear(Position, destination, 0.34f))
             {
                 path.Clear();
                 waypoint = 0;
@@ -436,7 +432,7 @@ namespace HaulBots.Gameplay
         private void MoveToward(Vector2 point, float speed)
         {
             Vector2 next = Vector2.MoveTowards(Position, point, speed * Time.fixedDeltaTime);
-            if (next != Position && run.CanTravel(Position, next, 0.34f))
+            if (next != Position && run.IsClear(Position, next, 0.34f))
             {
                 Face(next - Position);
                 transform.position = next;

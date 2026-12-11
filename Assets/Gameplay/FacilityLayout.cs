@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,11 +8,10 @@ namespace HaulBots.Gameplay
     {
         public const int RoomColumns = 4;
         public const int RoomRows = 3;
-        public const int RoomStride = 10;
+        public const int RoomStride = 6;
         public const int Width = RoomColumns * RoomStride + 1;
         public const int Height = RoomRows * RoomStride + 1;
         public const float CellSize = 1.5f;
-        public const float RoomSize = RoomStride * CellSize;
 
         private static readonly Vector2Int[] Directions =
         {
@@ -19,8 +19,6 @@ namespace HaulBots.Gameplay
         };
 
         private readonly bool[,] doors = new bool[Width, Height];
-        private readonly bool[,] crates = new bool[Width, Height];
-        private readonly bool[,] pits = new bool[Width, Height];
         private readonly Vector2Int[,] parents = new Vector2Int[Width, Height];
         private readonly int[,] visited = new int[Width, Height];
         private readonly Queue<Vector2Int> search = new Queue<Vector2Int>();
@@ -70,41 +68,6 @@ namespace HaulBots.Gameplay
                     if (InsideRooms(neighbor) && random.NextDouble() < 0.24)
                         OpenDoor(room, neighbor);
                 }
-
-                // Keep a continuous escape route around the outside of the facility.
-                if ((y == 0 || y == RoomRows - 1) && x < RoomColumns - 1)
-                    OpenDoor(room, room + Vector2Int.right);
-                if ((x == 0 || x == RoomColumns - 1) && y < RoomRows - 1)
-                    OpenDoor(room, room + Vector2Int.up);
-
-                if (room == Vector2Int.zero)
-                    continue;
-                Vector2Int center = RoomCenter(x, y);
-                int side = random.Next(2) == 0 ? -1 : 1;
-                crates[center.x + 2 * side, center.y + 2] = true;
-                crates[center.x - 2 * side, center.y - 2] = true;
-                if ((x + 2 * y) % 3 != 0)
-                    pits[center.x + side * 3, center.y - 2] = true;
-            }
-
-            for (int x = 1; x < RoomColumns - 1; x++)
-            for (int y = 1; y < RoomRows - 1; y++)
-            {
-                var room = new Vector2Int(x, y);
-                int exits = 0;
-                Vector2Int closedNeighbor = room;
-                foreach (Vector2Int direction in Directions)
-                {
-                    Vector2Int neighbor = room + direction;
-                    Vector2Int door = DoorCenter(room, neighbor);
-                    if (doors[door.x, door.y])
-                        exits++;
-                    else
-                        closedNeighbor = neighbor;
-                }
-
-                if (exits < 2)
-                    OpenDoor(room, closedNeighbor);
             }
         }
 
@@ -113,58 +76,13 @@ namespace HaulBots.Gameplay
 
         public static Vector2 World(Vector2Int cell) => (Vector2)cell * CellSize;
         public static Vector2Int Cell(Vector2 position) => Vector2Int.RoundToInt(position / CellSize);
-        public static Vector2Int RoomAt(Vector2 position) => new Vector2Int(
-            Mathf.Clamp(Mathf.FloorToInt(position.x / RoomSize), 0, RoomColumns - 1),
-            Mathf.Clamp(Mathf.FloorToInt(position.y / RoomSize), 0, RoomRows - 1));
-
-        public bool HasCrate(Vector2Int cell) => crates[cell.x, cell.y];
-        public bool HasPit(Vector2Int cell) => cell.x >= 0 && cell.x < Width &&
-            cell.y >= 0 && cell.y < Height && pits[cell.x, cell.y];
-
-        public bool TryGetPitExit(Vector2 position, out Vector2 exit)
-        {
-            Vector2Int cell = Cell(position);
-            Vector2 offset = position - World(cell);
-            exit = position;
-            if (!HasPit(cell) || Mathf.Max(Mathf.Abs(offset.x), Mathf.Abs(offset.y)) > 0.56f)
-                return false;
-
-            float nearest = float.PositiveInfinity;
-            foreach (Vector2Int direction in Directions)
-            {
-                Vector2Int neighbor = cell + direction;
-                if (!IsOpen(neighbor))
-                    continue;
-
-                Vector2 point = World(neighbor);
-                float distance = (point - position).sqrMagnitude;
-                if (distance >= nearest)
-                    continue;
-
-                nearest = distance;
-                exit = point;
-            }
-
-            return nearest < float.PositiveInfinity;
-        }
-
-        public bool HasDoor(Vector2Int room, Vector2Int direction)
-        {
-            Vector2Int neighbor = room + direction;
-            if (!InsideRooms(room) || !InsideRooms(neighbor))
-                return false;
-
-            Vector2Int door = DoorCenter(room, neighbor);
-            return doors[door.x, door.y];
-        }
 
         public bool IsOpen(Vector2Int cell)
         {
             if (cell.x <= 0 || cell.x >= Width - 1 || cell.y <= 0 || cell.y >= Height - 1)
                 return false;
 
-            return !HasCrate(cell) && !HasPit(cell) && (doors[cell.x, cell.y] ||
-                (cell.x % RoomStride != 0 && cell.y % RoomStride != 0));
+            return doors[cell.x, cell.y] || (cell.x % RoomStride != 0 && cell.y % RoomStride != 0);
         }
 
         public void FindPath(Vector2Int from, Vector2Int to, List<Vector2Int> path)
@@ -207,7 +125,7 @@ namespace HaulBots.Gameplay
 
         private void OpenDoor(Vector2Int first, Vector2Int second)
         {
-            Vector2Int center = DoorCenter(first, second);
+            Vector2Int center = (RoomCenter(first.x, first.y) + RoomCenter(second.x, second.y)) / 2;
             Vector2Int across = first.x == second.x ? Vector2Int.right : Vector2Int.up;
             for (int i = -1; i <= 1; i++)
             {
@@ -215,8 +133,5 @@ namespace HaulBots.Gameplay
                 doors[cell.x, cell.y] = true;
             }
         }
-
-        private static Vector2Int DoorCenter(Vector2Int first, Vector2Int second) =>
-            (RoomCenter(first.x, first.y) + RoomCenter(second.x, second.y)) / 2;
     }
 }
