@@ -9,15 +9,27 @@ namespace HaulBots.Gameplay
             new Color(0.86f, 0.98f, 1f), new Color(1f, 0.9f, 0.78f),
             new Color(0.85f, 0.88f, 1f), new Color(0.81f, 1f, 0.90f)
         };
+        private static readonly string[] RoomNames =
+        {
+            "Extraction Truck", "Maintenance", "Stores", "Relay Room",
+            "Workshop", "Archive", "Pump Room", "Machine Shop",
+            "Dispatch", "Cold Storage", "Switchgear", "Receiving"
+        };
         private static readonly Color Gold = new Color(0.9f, 0.66f, 0.24f);
         private static readonly Color Darkness = new Color(0.022f, 0.027f, 0.045f);
 
         private readonly FacilityRun run;
         private readonly Sprite square;
         private readonly SpriteRenderer[] masks = new SpriteRenderer[4];
+        private SpriteRenderer bayOutline;
+        private TextMesh bayLabel;
         private Vector2Int room;
         private float previousAspect;
+        private Rect previousView;
 
+        public Rect CollectionArea { get; }
+        public Rect TruckArea { get; }
+        public string RoomName => RoomNames[room.y * FacilityLayout.RoomColumns + room.x];
 
         public FacilityRooms(FacilityRun run, Sprite square, FacilityDecor decor, Sprite crate, Sprite panel,
             int wallLayer, int pitLayer)
@@ -103,37 +115,47 @@ namespace HaulBots.Gameplay
                 }
             }
 
+            Vector2 bayCenter = FacilityLayout.World(FacilityLayout.RoomCenter(0, 0)) + Vector2.down * 4.5f;
+            Vector2 baySize = new Vector2(6f, 3f);
+            CollectionArea = new Rect(bayCenter - baySize / 2f, baySize);
             Vector2 truckCenter = FacilityLayout.World(FacilityLayout.RoomCenter(0, 0));
+            TruckArea = new Rect(truckCenter - Vector2.one * 6.75f, Vector2.one * 13.5f);
             Draw("Truck wall trim", square, truckCenter + Vector2.up * 5.8f,
                 new Vector2(11f, 0.28f), new Color(0.29f, 0.44f, 0.47f), -2);
             Draw("Truck deck", decor.Dock, truckCenter + Vector2.up * 3.6f,
                 new Vector2(7.2f, 2f), Color.white, -2);
             Draw("Parked extraction truck", decor.Truck, truckCenter + Vector2.up * 4f,
                 new Vector2(6.8f, 2.72f), Color.white, -1);
-            Draw("Dock ramp", decor.Dock, truckCenter - Vector2.up * 6.2f,
+            BuildCollectionBay(bayCenter, baySize);
+            Draw("Dock ramp", decor.Dock, bayCenter - Vector2.up * 1.7f,
                 new Vector2(5.1f, 0.85f), Color.white, 0);
 
             for (int i = 0; i < masks.Length; i++)
                 masks[i] = Draw("Room darkness", square, Vector2.zero, Vector2.one, Darkness, 200);
         }
 
-        public void ShowRoom(Camera camera, Vector2Int nextRoom)
+        public void ShowRoom(Camera camera, Vector2Int nextRoom, Rect view)
         {
             float aspect = Mathf.Max(0.1f, camera.aspect);
-            if (nextRoom == room && Mathf.Approximately(aspect, previousAspect))
+            if (nextRoom == room && view == previousView && Mathf.Approximately(aspect, previousAspect))
                 return;
 
             room = nextRoom;
             previousAspect = aspect;
+            previousView = view;
             Vector2 center = FacilityLayout.World(FacilityLayout.RoomCenter(room.x, room.y));
             float halfRoom = FacilityLayout.RoomSize / 2f + FacilityLayout.CellSize / 2f;
             camera.backgroundColor = Darkness;
             float padded = halfRoom + 0.45f;
-            camera.orthographicSize = Mathf.Max(padded, padded / aspect);
-            camera.transform.position = new Vector3(center.x, center.y, -10f);
+            camera.orthographicSize = Mathf.Max(padded / view.height, padded / (aspect * view.width));
+            Vector2 viewOffset = view.center - Vector2.one * 0.5f;
+            Vector2 cameraOffset = new Vector2(-viewOffset.x * aspect, viewOffset.y) * 2f * camera.orthographicSize;
+            Vector2 cameraCenter = center + cameraOffset;
+            camera.transform.position = new Vector3(cameraCenter.x, cameraCenter.y, -10f);
 
-            // Hide adjacent rooms while keeping their physics active.
-            float outer = Mathf.Max(camera.orthographicSize, camera.orthographicSize * aspect) + 2f;
+            // These four panels cover everything past the active room's walls without affecting physics.
+            float outer = Mathf.Max(camera.orthographicSize + Mathf.Abs(cameraOffset.y),
+                camera.orthographicSize * aspect + Mathf.Abs(cameraOffset.x)) + 2f;
             float strip = outer - halfRoom;
             float offset = halfRoom + strip / 2f;
             PlaceMask(masks[0], center + Vector2.left * offset, new Vector2(strip, 2f * outer));
@@ -151,6 +173,39 @@ namespace HaulBots.Gameplay
             Draw("Doorway plate", square, position, Vector2.one * FacilityLayout.CellSize,
                 new Color(0.15f, 0.19f, 0.24f), -3);
             Draw("Doorway marker", square, position, seam, Gold, -2);
+        }
+
+        private void BuildCollectionBay(Vector2 center, Vector2 size)
+        {
+            bayOutline = Draw("Collection outline", square, center, size, Gold, -2);
+            Draw("Collection platform", square, center, size - Vector2.one * 0.2f,
+                new Color(0.13f, 0.24f, 0.24f), -1);
+            for (int i = 0; i < 12; i++)
+            {
+                Vector2 offset = new Vector2(-size.x / 2f + 0.25f + i * 0.5f, -size.y / 2f + 0.22f);
+                SpriteRenderer stripe = Draw("Hazard stripe", square, center + offset,
+                    new Vector2(0.24f, 0.12f), Gold, 0);
+                stripe.transform.localRotation = Quaternion.Euler(0f, 0f, 35f);
+            }
+
+            var label = new GameObject("Collection bay label");
+            label.transform.SetParent(run.transform, false);
+            label.transform.localPosition = center;
+            bayLabel = label.AddComponent<TextMesh>();
+            bayLabel.text = "LOOT DROP-OFF";
+            bayLabel.anchor = TextAnchor.MiddleCenter;
+            bayLabel.fontSize = 48;
+            bayLabel.characterSize = 0.14f;
+            bayLabel.color = Gold;
+            label.GetComponent<MeshRenderer>().sortingOrder = 1;
+        }
+
+        public void MarkCargoSecured()
+        {
+            Color green = new Color(0.48f, 0.89f, 0.58f);
+            bayOutline.color = green;
+            bayLabel.color = green;
+            bayLabel.text = "QUOTA MET";
         }
 
         private SpriteRenderer Draw(string name, Sprite sprite, Vector2 position, Vector2 size,
