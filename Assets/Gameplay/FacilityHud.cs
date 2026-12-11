@@ -13,6 +13,7 @@ namespace HaulBots.Gameplay
         private static readonly Color Paper = new Color32(233, 231, 222, 255);
         private static readonly Color Gold = new Color32(240, 194, 101, 255);
         private static readonly Color Green = new Color32(119, 211, 162, 255);
+        private static readonly Color Red = new Color32(244, 131, 136, 255);
         private static readonly Color Violet = new Color32(98, 71, 152, 255);
         private static readonly Color Explored = new Color32(44, 51, 79, 255);
 
@@ -25,6 +26,7 @@ namespace HaulBots.Gameplay
         private readonly FacilityLayout layout;
         private GUIStyle label;
         private Vector2Int current;
+        private bool shopOpen;
 
         internal FacilityHud(FacilityLayout layout)
         {
@@ -65,19 +67,26 @@ namespace HaulBots.Gameplay
 
         internal void Draw(FacilityRun run, string roomName, CrewHealth player, int seed)
         {
-            GetPlacement(out Vector2 cargo, out Vector2 map, out float scale);
             label ??= new GUIStyle(GUI.skin.label) { padding = new RectOffset(0, 0, 0, 0) };
             Matrix4x4 saved = GUI.matrix;
             Color savedColor = GUI.color;
-            GUI.matrix = saved * Matrix4x4.TRS(cargo, Quaternion.identity, Vector3.one * scale);
-            DrawCargo(run, player);
-            GUI.matrix = saved * Matrix4x4.TRS(map, Quaternion.identity, Vector3.one * scale);
-            DrawMap(roomName, seed, run.Floor, run.Crew.Count > 1);
-            GUI.matrix = saved;
             if (run.Economy.Extracted)
-                DrawShop(run);
+            {
+                if (shopOpen)
+                    DrawShop(run);
+                else
+                    DrawVictory(run);
+            }
             else if (run.Lost)
                 DrawDefeat(run);
+            else
+            {
+                GetPlacement(out Vector2 cargo, out Vector2 map, out float scale);
+                GUI.matrix = saved * Matrix4x4.TRS(cargo, Quaternion.identity, Vector3.one * scale);
+                DrawCargo(run, player);
+                GUI.matrix = saved * Matrix4x4.TRS(map, Quaternion.identity, Vector3.one * scale);
+                DrawMap(roomName, seed, run.Floor, run.Crew.Count > 1);
+            }
             GUI.matrix = saved;
             GUI.color = savedColor;
         }
@@ -202,8 +211,10 @@ namespace HaulBots.Gameplay
                 economy.BuyHull();
             if (ShopRow(panel, 170, "Motor upgrade   +15% speed", FacilityEconomy.MotorPrice, economy.HasMotor, economy.Credits))
                 economy.BuyMotor();
-            if (Button(new Rect(panel.x + 14, panel.y + 218, 316, 27), "Start next floor"))
+            if (Button(new Rect(panel.x + 14, panel.y + 218, 207, 27), "Start next floor"))
                 run.RestartOrContinue();
+            if (Button(new Rect(panel.x + 230, panel.y + 218, 100, 27), "В меню"))
+                run.ReturnToMenu();
         }
 
         private bool ShopRow(Rect panel, int y, string title, int price, bool owned, int credits)
@@ -213,13 +224,35 @@ namespace HaulBots.Gameplay
                 owned ? "Purchased" : $"${price:N0}", !owned && credits >= price);
         }
 
+        private void DrawVictory(FacilityRun run)
+        {
+            Rect panel = Outcome("Победа", $"Этаж {run.Floor} пройден",
+                $"Добыча  ${run.Economy.Banked:N0}  /  Квота  ${run.Economy.Quota:N0}", Green);
+            if (Button(new Rect(16, panel.height - 49, 176, 33), "В магазин"))
+                shopOpen = true;
+            if (Button(new Rect(202, panel.height - 49, 102, 33), "В меню"))
+                run.ReturnToMenu();
+        }
+
         private void DrawDefeat(FacilityRun run)
         {
-            Rect panel = Overlay(294, 128);
-            Text(new Rect(panel.x + 14, panel.y + 8, 260, 27), "Crew down", 19, Gold, true);
-            Text(new Rect(panel.x + 14, panel.y + 44, 260, 20), "The crew must survive to earn a payout", 12, Paper);
-            if (Button(new Rect(panel.x + 14, panel.y + 82, 266, 27), "Retry floor"))
+            Rect panel = Outcome("Поражение", $"Экипаж погиб на этаже {run.Floor}",
+                $"Лучший этаж  {run.Economy.BestFloor}  /  Рекорд  ${run.Economy.BestMoney:N0}", Red);
+            if (Button(new Rect(16, panel.height - 49, 176, 33), "Повторить этаж"))
                 run.RestartOrContinue();
+            if (Button(new Rect(202, panel.height - 49, 102, 33), "В меню"))
+                run.ReturnToMenu();
+        }
+
+        private Rect Outcome(string title, string subtitle, string details, Color accent)
+        {
+            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color32(6, 8, 14, 217));
+            Rect panel = Overlay(320, 166);
+            Fill(new Rect(1, 1, panel.width - 2, 3), accent);
+            Text(new Rect(16, 15, 288, 34), title, 25, accent, true);
+            Text(new Rect(16, 53, 288, 24), subtitle, 15, Paper, true);
+            Text(new Rect(16, 81, 288, 20), details, 12, Muted);
+            return panel;
         }
 
         private static Rect Overlay(int width, int height)
