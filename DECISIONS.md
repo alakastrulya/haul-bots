@@ -254,5 +254,12 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 - **What changed** — The «Победа» screen shows the completed floor, collected loot, and quota. From there, the crew can open the shop or return to the menu. The «Поражение» screen appears when the entire crew goes down, shows the best floor and money record, and offers a same-floor retry or a return to the menu. Mobile gameplay controls are hidden on both screens. [HUD](Assets/Gameplay/FacilityHud.cs) · [Scene transitions](Assets/Gameplay/FacilityRun.cs)
 - **Checked** — An isolated Unity Play Mode check exercised both return-to-menu actions, verified that successful extraction saved progress to the next floor, and confirmed that defeat retry reopened the same floor. Visual layout was not checked on a device.
 
+### 6. Move the HUD and shop to Unity Canvas
+
+- **Asked** — Build the HUD and shop with Unity uGUI (Canvas).
+- **Before** — The facility drew the quota card, minimap, shop, and outcome screens through `OnGUI`.
+- **What changed** — The facility builds a screen-space Canvas when the scene loads, then updates its text, meters, and minimap as the run progresses. uGUI buttons use the scene's existing Input System event module for extraction, purchases, retry, and menu navigation. The layout uses the screen's safe area. [Facility HUD](Assets/Gameplay/FacilityHud.cs)
+- **Checked** — A Unity Play Mode test checked the minimap's initial room visibility and sent pointer clicks through the Canvas raycaster. It verified the extraction quota gate, victory screen, a shop purchase, next-floor continuation, defeat retry, and return to `SampleScene`.
+
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
 TODO
