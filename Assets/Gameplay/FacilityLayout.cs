@@ -5,11 +5,11 @@ namespace HaulBots.Gameplay
 {
     public sealed class FacilityLayout
     {
-        public const int RoomColumns = 4;
-        public const int RoomRows = 3;
+        public int RoomColumns { get; }
+        public int RoomRows { get; }
         public const int RoomStride = 10;
-        public const int Width = RoomColumns * RoomStride + 1;
-        public const int Height = RoomRows * RoomStride + 1;
+        public int Width => RoomColumns * RoomStride + 1;
+        public int Height => RoomRows * RoomStride + 1;
         public const float CellSize = 1.5f;
         public const float RoomSize = RoomStride * CellSize;
 
@@ -18,16 +18,23 @@ namespace HaulBots.Gameplay
             Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down
         };
 
-        private readonly bool[,] doors = new bool[Width, Height];
-        private readonly bool[,] crates = new bool[Width, Height];
-        private readonly bool[,] pits = new bool[Width, Height];
-        private readonly Vector2Int[,] parents = new Vector2Int[Width, Height];
-        private readonly int[,] visited = new int[Width, Height];
+        private readonly bool[,] doors;
+        private readonly bool[,] crates;
+        private readonly bool[,] pits;
+        private readonly Vector2Int[,] parents;
+        private readonly int[,] visited;
         private readonly Queue<Vector2Int> search = new Queue<Vector2Int>();
         private int searchId;
 
-        public FacilityLayout(int seed)
+        public FacilityLayout(int seed, int columns, int rows, bool includePits, float extraDoorChance)
         {
+            RoomColumns = Mathf.Max(2, columns);
+            RoomRows = Mathf.Max(2, rows);
+            doors = new bool[Width, Height];
+            crates = new bool[Width, Height];
+            pits = new bool[Width, Height];
+            parents = new Vector2Int[Width, Height];
+            visited = new int[Width, Height];
             var random = new System.Random(seed);
             var rooms = new bool[RoomColumns, RoomRows];
             var frontier = new Stack<Vector2Int>();
@@ -67,7 +74,7 @@ namespace HaulBots.Gameplay
                 for (int i = 0; i < 2; i++)
                 {
                     Vector2Int neighbor = room + Directions[i];
-                    if (InsideRooms(neighbor) && random.NextDouble() < 0.24)
+                    if (InsideRooms(neighbor) && random.NextDouble() < extraDoorChance)
                         OpenDoor(room, neighbor);
                 }
 
@@ -83,7 +90,7 @@ namespace HaulBots.Gameplay
                 int side = random.Next(2) == 0 ? -1 : 1;
                 crates[center.x + 2 * side, center.y + 2] = true;
                 crates[center.x - 2 * side, center.y - 2] = true;
-                if ((x + 2 * y) % 3 != 0)
+                if (includePits && (x + 2 * y) % 3 != 0)
                     pits[center.x + side * 3, center.y - 2] = true;
             }
 
@@ -113,7 +120,7 @@ namespace HaulBots.Gameplay
 
         public static Vector2 World(Vector2Int cell) => (Vector2)cell * CellSize;
         public static Vector2Int Cell(Vector2 position) => Vector2Int.RoundToInt(position / CellSize);
-        public static Vector2Int RoomAt(Vector2 position) => new Vector2Int(
+        public Vector2Int RoomAt(Vector2 position) => new Vector2Int(
             Mathf.Clamp(Mathf.FloorToInt(position.x / RoomSize), 0, RoomColumns - 1),
             Mathf.Clamp(Mathf.FloorToInt(position.y / RoomSize), 0, RoomRows - 1));
 
@@ -202,7 +209,7 @@ namespace HaulBots.Gameplay
             }
         }
 
-        private static bool InsideRooms(Vector2Int room) =>
+        private bool InsideRooms(Vector2Int room) =>
             room.x >= 0 && room.x < RoomColumns && room.y >= 0 && room.y < RoomRows;
 
         private void OpenDoor(Vector2Int first, Vector2Int second)

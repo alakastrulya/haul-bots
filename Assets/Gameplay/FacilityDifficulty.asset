@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 139b713934ef40b0be4eb6f233b0cb89, type: 3}
+  m_Name: Facility Difficulty
+  m_EditorClassIdentifier: Assembly-CSharp::HaulBots.Gameplay.FacilityDifficulty
+  openingRooms: {x: 2, y: 2}
+  maximumRooms: {x: 7, y: 6}
+  floorsPerExpansion: 2
+  openingEnemies: 1
+  maximumEnemies: 24
+  firstPitFloor: 3
+  extraDoorChance: 0.24
+  openingQuotaShare: 0.2
+  maximumQuotaShare: 0.85
+  floorsToMaximumQuota: 6
+  openingEnemyHull: 60
+  extraHullPerFloor: 4
+  patrolSpeed: 1.35
+  skullChaseSpeed: 2.4
+  chargerChaseSpeed: 3.6
+  bangerChaseSpeed: 4.3
+  stealerChaseSpeed: 4.7
+  chaseSpeedGainPerFloor: 0.035
+  maximumChaseMultiplier: 1.45
+  sightRange: 7
+  chargeWindupSeconds: 0.7
+  bangerFuseSeconds: 3
+  pursuitMemorySeconds: 3
+  oldManSenseRange: 1.15
+  oldManFootstepRange: 6
+  oldManMuffledFootstepRange: 2.3
+  oldManAimSeconds: 0.35
+  oldManRecoverySeconds: 1.1
+  oldManDamage: 30
+  skullAttackRange: 0.9
+  skullAttackCooldown: 1
+  skullDamage: 100
+  chargeTriggerRange: 5.5
+  chargeSeconds: 0.7
+  chargeSpeed: 12
+  chargeHitRadius: 0.78
+  chargeRecoverySeconds: 1
+  chargeDamage: 65
+  chargeNoiseRadius: 7
+  bangerBlastRadius: 2.5
+  bangerBlastDamage: 100
+  bangerFuseNoiseRadius: 6
+  bangerBlastNoiseRadius: 9
+  stealRange: 1
+  stealerEscapeSeconds: 8
+  stealerEscapeSpeed: 4.5
+  stealerRecoverySeconds: 2
+  introductionOrder: 0100000004000000000000000200000003000000

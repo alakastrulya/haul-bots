@@ -35,7 +35,8 @@ namespace HaulBots.Gameplay
         [SerializeField] private Sprite cargoCrate;
         [SerializeField] private Sprite wallPanel;
         [SerializeField] private EnemyArt[] enemies;
-        [SerializeField, Min(0.1f)] private float skullChaseSpeed = 2.4f;
+        [SerializeField] private FacilityDifficulty difficulty;
+        private bool ownsDifficulty;
 
         private readonly List<CrewHealth> crew = new List<CrewHealth>();
         private readonly List<Sprite> enemySprites = new List<Sprite>();
@@ -55,7 +56,7 @@ namespace HaulBots.Gameplay
         private FacilityEconomy economy;
         private CrewHealth viewedPlayer;
         private int floor;
-        private static bool returnWithPartner;
+        private static bool retryingFloor;
         private FacilityHud hud;
         private FacilityDecor decor;
         private SpriteRenderer workLight;
@@ -73,6 +74,8 @@ namespace HaulBots.Gameplay
         public IReadOnlyList<CrewHealth> Crew => crew;
         internal FacilityEconomy Economy => economy;
         internal int Floor => floor;
+        public int BestFloorReached => economy?.BestFloor ?? 0;
+        public long BestRunMoney => economy?.BestMoney ?? 0;
         internal CrewHealth ViewedPlayer => viewedPlayer;
         internal bool CanJoin => crew.Count == 1;
         internal bool InTruck => viewedPlayer != null && viewedPlayer.IsAlive && rooms.TruckArea.Contains(viewedPlayer.Position);
@@ -80,7 +83,7 @@ namespace HaulBots.Gameplay
         internal bool CanExtract => InTruck && economy.QuotaMet && AllSurvivorsInTruck();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetLocalCrew() => returnWithPartner = false;
+        private static void ResetRetry() => retryingFloor = false;
 
         private void Start()
         {
@@ -91,10 +94,18 @@ namespace HaulBots.Gameplay
             wallFilter.SetLayerMask(1 << wallLayer);
             travelFilter.SetLayerMask((1 << wallLayer) | (1 << pitLayer));
             travelFilter.useTriggers = true;
-            economy = new FacilityEconomy();
+            if (difficulty == null)
+            {
+                difficulty = ScriptableObject.CreateInstance<FacilityDifficulty>();
+                ownsDifficulty = true;
+            }
+
+            economy = new FacilityEconomy(retryingFloor);
+            retryingFloor = false;
             floor = economy.Level;
-            activeSeed = randomizeSeed ? System.Environment.TickCount : unchecked(seed + (floor - 1) * 7919);
-            Layout = new FacilityLayout(activeSeed);
+            int candidateSeed = randomizeSeed ? System.Environment.TickCount : unchecked(seed + (floor - 1) * 7919);
+            activeSeed = economy.CheckpointFloor(candidateSeed);
+            Layout = difficulty.LoadLayout(floor, activeSeed);
             Texture2D white = Texture2D.whiteTexture;
             square = Sprite.Create(white, new Rect(0, 0, white.width, white.height), Vector2.one / 2, white.width);
             CreateCircle();
@@ -105,7 +116,7 @@ namespace HaulBots.Gameplay
             Vector2 spawn = FacilityLayout.World(FacilityLayout.RoomCenter(0, 0));
             localPlayer = SpawnCrew(spawn, false);
             viewedPlayer = localPlayer;
-            if (returnWithPartner)
+            if (economy.HasLocalPartner)
                 SpawnCrew(spawn + Vector2.left * 1.4f, true);
             MobileControls controls = Instantiate(controlsPrefab).GetComponentInChildren<MobileControls>();
             controls.Bind(localPlayer.Controller, localPlayer.Grab);
@@ -118,7 +129,7 @@ namespace HaulBots.Gameplay
             int available = 0;
             foreach (GrabbableItem item in looseLoot)
                 available += item.SalePrice;
-            economy.SetQuota(available);
+            economy.SetQuota(available, difficulty.QuotaShare(floor));
             hud.Visit(Vector2Int.zero);
             if (roomCamera != null)
                 rooms.ShowRoom(roomCamera, Vector2Int.zero, FacilityHud.ViewArea());
@@ -140,6 +151,7 @@ namespace HaulBots.Gameplay
             player.transform.SetParent(transform, true);
             Destroy(staging);
             crew.Add(member);
+            member.Downed += RecordDefeat;
             if (economy.HasHull)
                 member.ApplyReinforcedHull();
             if (economy.HasMotor)
@@ -151,8 +163,8 @@ namespace HaulBots.Gameplay
         {
             var random = new System.Random(activeSeed);
             var rooms = new List<Vector2Int>();
-            for (int x = 0; x < FacilityLayout.RoomColumns; x++)
-            for (int y = 0; y < FacilityLayout.RoomRows; y++)
+            for (int x = 0; x < Layout.RoomColumns; x++)
+            for (int y = 0; y < Layout.RoomRows; y++)
             {
                 if (x != 0 || y != 0)
                     rooms.Add(FacilityLayout.RoomCenter(x, y));
@@ -164,18 +176,29 @@ namespace HaulBots.Gameplay
                 (rooms[i], rooms[other]) = (rooms[other], rooms[i]);
             }
 
-            for (int i = 0; i < enemies.Length && i < rooms.Count; i++)
+            int enemyCount = difficulty.EnemyCount(floor, rooms.Count);
+            int unlockedTypes = Mathf.Min(floor, difficulty.EnemyTypeCount);
+            var animations = new Dictionary<EnemyKind, FacilityEnemyAnimation>();
+            for (int i = 0; i < enemyCount && unlockedTypes > 0; i++)
             {
                 Vector2 center = FacilityLayout.World(rooms[i]);
-                EnemyArt art = enemies[i];
+                EnemyKind kind = difficulty.EnemyType(i % unlockedTypes);
+                int artIndex = System.Array.FindIndex(enemies, art => art.kind == kind);
+                if (artIndex < 0)
+                    continue;
+                EnemyArt art = enemies[artIndex];
                 var enemy = new GameObject(art.kind.ToString());
                 enemy.transform.SetParent(transform, false);
                 enemy.transform.position = center + Vector2.left * 1.5f;
-                Texture2D sheet = PrepareEnemySheet(art);
-                var animation = new FacilityEnemyAnimation(sheet, art.pixelsPerUnit, art.frameInset,
-                    art.strips, enemySprites);
+                if (!animations.TryGetValue(kind, out FacilityEnemyAnimation animation))
+                {
+                    Texture2D sheet = PrepareEnemySheet(art);
+                    animation = new FacilityEnemyAnimation(sheet, art.pixelsPerUnit, art.frameInset,
+                        art.strips, enemySprites);
+                    animations.Add(kind, animation);
+                }
                 FacilityEnemy spawned = enemy.AddComponent<FacilityEnemy>();
-                spawned.Initialize(this, art.kind, animation, center + Vector2.right * 1.5f, skullChaseSpeed);
+                spawned.Initialize(this, art.kind, animation, center + Vector2.right * 1.5f, difficulty, floor);
                 enemiesInRun.Add(spawned);
             }
 
@@ -298,7 +321,7 @@ namespace HaulBots.Gameplay
                 viewedPlayer = FirstSurvivor() ?? viewedPlayer;
 
             workLight.enabled = viewedPlayer.IsAlive;
-            Vector2Int room = FacilityLayout.RoomAt(viewedPlayer.Position);
+            Vector2Int room = Layout.RoomAt(viewedPlayer.Position);
             hud.Visit(room);
             if (roomCamera != null)
                 rooms.ShowRoom(roomCamera, room, FacilityHud.ViewArea());
@@ -425,7 +448,7 @@ namespace HaulBots.Gameplay
                 return;
 
             SpawnCrew(TruckSpawn(1), true);
-            returnWithPartner = true;
+            economy.AddLocalPartner();
         }
 
         internal void Extract()
@@ -445,7 +468,16 @@ namespace HaulBots.Gameplay
         internal void RestartOrContinue()
         {
             if (Lost || economy.Extracted)
+            {
+                retryingFloor = Lost;
                 SceneManager.LoadScene(gameObject.scene.name);
+            }
+        }
+
+        private void RecordDefeat()
+        {
+            if (Lost)
+                economy.MarkLost();
         }
 
         private CrewHealth FirstSurvivor()
@@ -510,6 +542,8 @@ namespace HaulBots.Gameplay
 
         private void OnDestroy()
         {
+            if (ownsDifficulty)
+                Destroy(difficulty);
             foreach (Sprite sprite in enemySprites)
                 Destroy(sprite);
             foreach (Texture2D texture in enemyTextures)
@@ -630,14 +664,14 @@ namespace HaulBots.Gameplay
 
                 if (collider.TryGetComponent(out FacilityEnemy enemy) && enemy != shooter)
                 {
-                    enemy.TakeShot(30);
+                    enemy.TakeShot(crewShot ? 30 : difficulty.oldManDamage);
                     return true;
                 }
 
                 CrewHealth player = collider.GetComponentInParent<CrewHealth>();
                 if (player != null && !crewShot)
                 {
-                    player.Damage(30);
+                    player.Damage(difficulty.oldManDamage);
                     return true;
                 }
 
@@ -650,8 +684,8 @@ namespace HaulBots.Gameplay
 
         internal void Explode(FacilityEnemy source, Vector2 position, FacilityEnemyAnimation.Clip animation)
         {
-            const float radius = 2.5f;
-            ReportNoise(position, 9f);
+            float radius = difficulty.bangerBlastRadius;
+            ReportNoise(position, difficulty.bangerBlastNoiseRadius);
             SpriteRenderer blast = Draw(transform, "Blast", circle, position, Vector2.one * (radius * 2f),
                 new Color(1f, 0.35f, 0.15f, 0.55f), 8);
             Destroy(blast.gameObject, 0.24f);
@@ -660,7 +694,7 @@ namespace HaulBots.Gameplay
             {
                 if (player != null && player.IsAlive && Vector2.Distance(position, player.Position) <= radius &&
                     IsClear(position, player.Position))
-                    player.Damage(100);
+                    player.Damage(difficulty.bangerBlastDamage);
             }
             foreach (FacilityEnemy enemy in enemiesInRun)
             {
@@ -669,7 +703,7 @@ namespace HaulBots.Gameplay
 
                 Vector2 target = enemy.transform.position;
                 if (Vector2.Distance(position, target) <= radius && IsClear(position, target))
-                    enemy.TakeShot(100);
+                    enemy.TakeShot(difficulty.bangerBlastDamage);
             }
         }
 

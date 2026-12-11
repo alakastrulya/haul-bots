@@ -21,11 +21,21 @@ namespace HaulBots.Gameplay
             public bool upgradedMotor;
             public bool speedBoost;
             public bool blasterKit;
+            public bool lost;
+            public bool hasFloorSeed;
+            public int floorSeed;
+            public bool localPartner;
+            public int bestFloor;
+            public long runMoney;
+            public long bestMoney;
         }
 
-        private readonly Save save = JsonUtility.FromJson<Save>(PlayerPrefs.GetString(SaveKey, "{}")) ?? new Save();
+        private readonly Save save;
 
         public int Level => Mathf.Max(1, save.level);
+        public int BestFloor => save.bestFloor;
+        public long BestMoney => save.bestMoney;
+        public bool HasLocalPartner => save.localPartner;
         public int Credits => save.credits;
         public bool HasHull => save.reinforcedHull;
         public bool HasMotor => save.upgradedMotor;
@@ -38,15 +48,46 @@ namespace HaulBots.Gameplay
         public bool QuotaMet => Quota > 0 && Banked >= Quota;
         public bool Extracted { get; private set; }
 
-        public FacilityEconomy()
+        public FacilityEconomy(bool retryFloor = false)
         {
+            Save previous = ReadSave();
+            save = previous.lost && !retryFloor
+                ? new Save { bestFloor = previous.bestFloor, bestMoney = previous.bestMoney }
+                : previous;
+            save.lost = false;
             BoostAvailable = BoostPacked;
             Ammo = BlasterPacked ? BlasterRounds : 0;
         }
 
-        public void SetQuota(int available)
+        public int CheckpointFloor(int generatedSeed)
         {
-            float share = Mathf.Lerp(0.2f, 0.85f, Mathf.Clamp01((Level - 1) / 6f));
+            if (!save.hasFloorSeed)
+            {
+                save.floorSeed = generatedSeed;
+                save.hasFloorSeed = true;
+            }
+
+            save.bestFloor = Mathf.Max(save.bestFloor, Level);
+            Persist();
+            return save.floorSeed;
+        }
+
+        public void MarkLost()
+        {
+            if (save.lost || Extracted)
+                return;
+            save.lost = true;
+            Persist();
+        }
+
+        public void AddLocalPartner()
+        {
+            save.localPartner = true;
+            Persist();
+        }
+
+        public void SetQuota(int available, float share)
+        {
             Quota = Mathf.Min(available, Mathf.CeilToInt(available * share / 50f) * 50);
         }
 
@@ -62,12 +103,28 @@ namespace HaulBots.Gameplay
                 return false;
 
             Extracted = true;
-            save.credits += Banked;
-            save.level = Level + 1;
+            save.credits = (int)Math.Min(int.MaxValue, (long)save.credits + Banked);
+            save.runMoney = Math.Min(long.MaxValue - Banked, save.runMoney) + Banked;
+            save.bestMoney = Math.Max(save.bestMoney, save.runMoney);
+            if (Level < int.MaxValue)
+                save.level = Level + 1;
+            save.hasFloorSeed = false;
             save.speedBoost = false;
             save.blasterKit = false;
             Persist();
             return true;
+        }
+
+        private static Save ReadSave()
+        {
+            try
+            {
+                return JsonUtility.FromJson<Save>(PlayerPrefs.GetString(SaveKey, "{}")) ?? new Save();
+            }
+            catch (ArgumentException)
+            {
+                return new Save();
+            }
         }
 
         public bool BuyHull()
