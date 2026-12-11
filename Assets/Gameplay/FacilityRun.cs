@@ -8,6 +8,9 @@ namespace HaulBots.Gameplay
 {
     public sealed class FacilityRun : MonoBehaviour
     {
+        private const string MenuScene = "SampleScene";
+        private GameObject mobileControls;
+        private bool loadingScene;
         private struct Noise
         {
             public int Id;
@@ -119,7 +122,8 @@ namespace HaulBots.Gameplay
             viewedPlayer = localPlayer;
             if (economy.HasLocalPartner)
                 SpawnCrew(spawn + Vector2.left * 1.4f, true);
-            MobileControls controls = Instantiate(controlsPrefab).GetComponentInChildren<MobileControls>();
+            mobileControls = Instantiate(controlsPrefab);
+            MobileControls controls = mobileControls.GetComponentInChildren<MobileControls>();
             controls.Bind(localPlayer.Controller, localPlayer.Grab);
             roomCamera = Camera.main;
             workLight = Draw(transform, "Crew work light", decor.Beam, spawn,
@@ -471,21 +475,30 @@ namespace HaulBots.Gameplay
                 member.Grab.enabled = false;
                 member.enabled = false;
             }
+            mobileControls.SetActive(false);
         }
 
-        internal void RestartOrContinue()
+        internal void RestartOrContinue() => LoadOutcomeScene(gameObject.scene.name, Lost);
+
+        internal void ReturnToMenu() => LoadOutcomeScene(MenuScene, false);
+
+        private void LoadOutcomeScene(string sceneName, bool retry)
         {
-            if (Lost || economy.Extracted)
-            {
-                retryingFloor = Lost;
-                SceneManager.LoadScene(gameObject.scene.name);
-            }
+            if (loadingScene || economy == null || (!Lost && !economy.Extracted))
+                return;
+
+            loadingScene = true;
+            retryingFloor = retry;
+            SceneManager.LoadScene(sceneName);
         }
 
         private void RecordDefeat()
         {
             if (Lost)
+            {
                 economy.MarkLost();
+                mobileControls.SetActive(false);
+            }
         }
 
         private CrewHealth FirstSurvivor()

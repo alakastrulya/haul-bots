@@ -247,5 +247,12 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 - **What we changed** — Reverted the combined merge with a regular commit, restored the enemy and level changes separately, then restored the HUD, economy, and shop on their own branch. [Revert](https://github.com/alakastrulya/haul-bots/commit/5a250f1) · [Enemy and level changes](https://github.com/alakastrulya/haul-bots/commit/8365101) · [Scoped feature commit](https://github.com/alakastrulya/haul-bots/commit/120d865)
 
 
+### 5. Show victory and defeat screens
+
+- **Asked** — Add victory and defeat screens with a «В меню» button that loads `SampleScene`.
+- **Before** — Successful extraction opened the shop immediately. A crew wipe showed a retry prompt. Neither flow had a button to return to the menu.
+- **What changed** — The «Победа» screen shows the completed floor, collected loot, and quota. From there, the crew can open the shop or return to the menu. The «Поражение» screen appears when the entire crew goes down, shows the best floor and money record, and offers a same-floor retry or a return to the menu. Mobile gameplay controls are hidden on both screens. [HUD](Assets/Gameplay/FacilityHud.cs) · [Scene transitions](Assets/Gameplay/FacilityRun.cs)
+- **Checked** — An isolated Unity Play Mode check exercised both return-to-menu actions, verified that successful extraction saved progress to the next floor, and confirmed that defeat retry reopened the same floor. Visual layout was not checked on a device.
+
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
 TODO
