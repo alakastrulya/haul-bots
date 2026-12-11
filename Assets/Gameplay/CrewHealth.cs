@@ -16,6 +16,7 @@ namespace HaulBots.Gameplay
         public PlayerController Controller { get; private set; }
         public PlayerGrab Grab { get; private set; }
         public Vector2 Position => body.position;
+        public Vector2 Facing { get; private set; } = Vector2.right;
 
         private void Awake()
         {
@@ -24,6 +25,22 @@ namespace HaulBots.Gameplay
             Grab = GetComponent<PlayerGrab>();
             spawn = body.position;
             Health = maxHealth;
+        }
+
+        private void Update()
+        {
+            Vector2 direction = Controller.MovementDirection;
+            if (direction.sqrMagnitude > 0.01f)
+                Facing = direction.normalized;
+        }
+
+        internal void FallIntoPit(Vector2 rim)
+        {
+            Grab.ReleaseHeldItem();
+            body.linearVelocity = Vector2.zero;
+            body.position = rim;
+            transform.position = rim;
+            Damage(25);
         }
 
         public void Damage(int amount)

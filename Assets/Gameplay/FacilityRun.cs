@@ -30,6 +30,8 @@ namespace HaulBots.Gameplay
         [SerializeField] private GameObject playerPrefab;
         [SerializeField] private GameObject controlsPrefab;
         [SerializeField] private GameObject[] lootPrefabs;
+        [SerializeField] private Sprite cargoCrate;
+        [SerializeField] private Sprite wallPanel;
         [SerializeField] private EnemyArt[] enemies;
         [SerializeField, Min(0.1f)] private float skullChaseSpeed = 2.4f;
 
@@ -38,36 +40,45 @@ namespace HaulBots.Gameplay
         private readonly List<Texture2D> enemyTextures = new List<Texture2D>();
         private readonly List<Noise> noises = new List<Noise>();
         private readonly List<RaycastHit2D> shotHits = new List<RaycastHit2D>();
+        private readonly List<RaycastHit2D> obstacleHits = new List<RaycastHit2D>();
+        private readonly HashSet<Collider2D> wallColliders = new HashSet<Collider2D>();
+        private readonly HashSet<Collider2D> pitColliders = new HashSet<Collider2D>();
+        private readonly List<GrabbableItem> looseLoot = new List<GrabbableItem>();
+        private readonly List<FacilityEnemy> enemiesInRun = new List<FacilityEnemy>();
         private int lastNoiseId;
         private CrewHealth localPlayer;
-        private Camera followCamera;
+        private Camera roomCamera;
+        private FacilityRooms rooms;
+        private FacilityDecor decor;
+        private SpriteRenderer workLight;
         private Sprite square;
         private Sprite circle;
         private Texture2D circleTexture;
-        private int walls;
+        private ContactFilter2D wallFilter;
+        private ContactFilter2D travelFilter;
+        private int namedWallLayer = -1;
+        private int namedPitLayer = -1;
         private int activeSeed;
         private readonly WaitForFixedUpdate physicsStep = new WaitForFixedUpdate();
 
         public FacilityLayout Layout { get; private set; }
         public IReadOnlyList<CrewHealth> Crew => crew;
-
         private void Start()
         {
-            int wallLayer = LayerMask.NameToLayer("FacilityWalls");
-            if (wallLayer < 0)
-            {
-                Debug.LogError("The FacilityWalls layer is required for facility collisions.", this);
-                enabled = false;
-                return;
-            }
-
-            walls = 1 << wallLayer;
+            namedWallLayer = LayerMask.NameToLayer("FacilityWalls");
+            namedPitLayer = LayerMask.NameToLayer("FacilityPits");
+            int wallLayer = Mathf.Max(0, namedWallLayer);
+            int pitLayer = Mathf.Max(0, namedPitLayer);
+            wallFilter.SetLayerMask(1 << wallLayer);
+            travelFilter.SetLayerMask((1 << wallLayer) | (1 << pitLayer));
+            travelFilter.useTriggers = true;
             activeSeed = randomizeSeed ? System.Environment.TickCount : seed;
             Layout = new FacilityLayout(activeSeed);
             Texture2D white = Texture2D.whiteTexture;
             square = Sprite.Create(white, new Rect(0, 0, white.width, white.height), Vector2.one / 2, white.width);
             CreateCircle();
-            BuildGeometry(wallLayer);
+            decor = new FacilityDecor();
+            rooms = new FacilityRooms(this, square, decor, cargoCrate, wallPanel, wallLayer, pitLayer);
 
             Vector2 spawn = FacilityLayout.World(FacilityLayout.RoomCenter(0, 0));
             GameObject player = Instantiate(playerPrefab, spawn, Quaternion.identity, transform);
@@ -75,45 +86,14 @@ namespace HaulBots.Gameplay
             crew.Add(localPlayer);
             MobileControls controls = Instantiate(controlsPrefab).GetComponentInChildren<MobileControls>();
             controls.Bind(localPlayer.Controller, localPlayer.Grab);
-            followCamera = Camera.main;
+            roomCamera = Camera.main;
+            workLight = Draw(transform, "Crew work light", decor.Beam, spawn,
+                new Vector2(6.4f, 4.1f), Color.white, -1);
 
             Populate();
+            if (roomCamera != null)
+                rooms.ShowRoom(roomCamera, Vector2Int.zero);
             Physics2D.SyncTransforms();
-        }
-
-        private void BuildGeometry(int wallLayer)
-        {
-            float cellSize = FacilityLayout.CellSize;
-            Vector2 size = new Vector2(FacilityLayout.Width, FacilityLayout.Height) * cellSize;
-            Vector2 center = (size - Vector2.one * cellSize) / 2f;
-            Draw(transform, "Floor", square, center, size, new Color(0.12f, 0.16f, 0.21f), -3);
-
-            for (int y = 0; y < FacilityLayout.Height; y++)
-            {
-                int x = 0;
-                while (x < FacilityLayout.Width)
-                {
-                    if (Layout.IsOpen(new Vector2Int(x, y)))
-                    {
-                        x++;
-                        continue;
-                    }
-
-                    int start = x++;
-                    while (x < FacilityLayout.Width && !Layout.IsOpen(new Vector2Int(x, y)))
-                        x++;
-
-                    Vector2 midpoint = new Vector2((start + x - 1) * 0.5f, y) * cellSize;
-                    Vector2 wallSize = new Vector2(x - start, 1f) * cellSize;
-                    SpriteRenderer wall = Draw(transform, "Wall", square, midpoint, wallSize,
-                        new Color(0.29f, 0.37f, 0.45f), 0);
-                    wall.gameObject.layer = wallLayer;
-                    wall.gameObject.AddComponent<BoxCollider2D>().size = square.bounds.size;
-                }
-            }
-
-            Draw(transform, "Crew spawn", circle, FacilityLayout.World(FacilityLayout.RoomCenter(0, 0)),
-                Vector2.one * 2.3f, new Color(0.13f, 0.34f, 0.4f), -2);
         }
 
         private void Populate()
@@ -143,14 +123,21 @@ namespace HaulBots.Gameplay
                 Texture2D sheet = PrepareEnemySheet(art);
                 var animation = new FacilityEnemyAnimation(sheet, art.pixelsPerUnit, art.frameInset,
                     art.strips, enemySprites);
-                enemy.AddComponent<FacilityEnemy>().Initialize(this, art.kind, animation,
-                    center + Vector2.right * 1.5f, skullChaseSpeed);
+                FacilityEnemy spawned = enemy.AddComponent<FacilityEnemy>();
+                spawned.Initialize(this, art.kind, animation, center + Vector2.right * 1.5f, skullChaseSpeed);
+                enemiesInRun.Add(spawned);
             }
 
+            var availableLoot = new List<GameObject>(lootPrefabs);
+            for (int i = availableLoot.Count - 1; i > 0; i--)
+            {
+                int other = random.Next(i + 1);
+                (availableLoot[i], availableLoot[other]) = (availableLoot[other], availableLoot[i]);
+            }
             for (int i = 0; i < rooms.Count; i++)
             {
-                Vector2 position = FacilityLayout.World(rooms[i]) + Vector2.up * 1.5f;
-                SpawnLoot(lootPrefabs[i % lootPrefabs.Length], position);
+                Vector2 position = FacilityLayout.World(rooms[i]) + Vector2.up * 3f;
+                SpawnLoot(availableLoot[i % availableLoot.Count], position);
             }
 
             // Put a spare item near the entrance for testing the Stealer.
@@ -161,7 +148,13 @@ namespace HaulBots.Gameplay
         private void SpawnLoot(GameObject prefab, Vector2 position)
         {
             GameObject loot = Instantiate(prefab, position, Quaternion.identity, transform);
-            loot.AddComponent<FacilityLootNoise>().Initialize(this, loot.GetComponent<GrabbableItem>());
+            RegisterLoot(loot.GetComponent<GrabbableItem>());
+        }
+
+        private void RegisterLoot(GrabbableItem item)
+        {
+            looseLoot.Add(item);
+            item.gameObject.AddComponent<FacilityLootNoise>().Initialize(this, item);
         }
 
         private Texture2D PrepareEnemySheet(EnemyArt art)
@@ -188,19 +181,43 @@ namespace HaulBots.Gameplay
 
         private void LateUpdate()
         {
-            if (followCamera != null && localPlayer != null)
-                followCamera.transform.position = new Vector3(localPlayer.transform.position.x,
-                    localPlayer.transform.position.y, -10f);
+            if (localPlayer == null)
+                return;
+
+            if (roomCamera != null)
+                rooms.ShowRoom(roomCamera, FacilityLayout.RoomAt(localPlayer.Position));
+
+            Vector2 lightDirection = localPlayer.Facing;
+            Vector2 lightOrigin = (Vector2)localPlayer.transform.position + lightDirection * 0.35f;
+            const float beamLength = 6.4f;
+            RaycastHit2D obstacle = FindObstacle(lightOrigin, lightDirection, beamLength, 0f, false);
+            float length = obstacle.collider == null ? beamLength : Mathf.Max(0.01f, obstacle.distance);
+            workLight.transform.SetPositionAndRotation(lightOrigin,
+                Quaternion.Euler(0f, 0f, Mathf.Atan2(lightDirection.y, lightDirection.x) * Mathf.Rad2Deg));
+            Vector3 scale = workLight.transform.localScale;
+            scale.x = length / decor.Beam.bounds.size.x;
+            workLight.transform.localScale = scale;
         }
 
-        private void OnGUI()
+        private void FixedUpdate()
         {
             if (localPlayer == null)
                 return;
 
-            GUI.Box(new Rect(12, 12, 185, 48), GUIContent.none);
-            GUI.Label(new Rect(22, 16, 170, 20), $"Hull {localPlayer.Health} / {localPlayer.MaxHealth}");
-            GUI.Label(new Rect(22, 35, 170, 20), $"Seed {activeSeed}");
+            if (Layout.TryGetPitExit(localPlayer.Position, out Vector2 playerRim))
+                localPlayer.FallIntoPit(playerRim);
+
+            foreach (GrabbableItem item in looseLoot)
+            {
+                if (item == null || !item.isActiveAndEnabled || item.IsHeld || !item.Body.simulated ||
+                    !Layout.TryGetPitExit(item.Body.position, out Vector2 rim))
+                    continue;
+
+                item.Body.linearVelocity = Vector2.zero;
+                item.Body.position = rim;
+                item.transform.position = rim;
+                ReportNoise(rim, 4f);
+            }
         }
 
         public SpriteRenderer Draw(Transform parent, string name, Sprite sprite, Vector2 position,
@@ -242,21 +259,52 @@ namespace HaulBots.Gameplay
                 Destroy(sprite);
             foreach (Texture2D texture in enemyTextures)
                 Destroy(texture);
+            decor?.Dispose();
             Destroy(square);
             Destroy(circle);
             Destroy(circleTexture);
         }
 
         public bool IsClear(Vector2 from, Vector2 to, float radius = 0f)
+            => IsClear(from, to, radius, false);
+
+        internal bool CanTravel(Vector2 from, Vector2 to, float radius)
+            => IsClear(from, to, radius, true);
+
+        internal void RegisterObstacle(Collider2D collider, bool pit)
+        {
+            (pit ? pitColliders : wallColliders).Add(collider);
+        }
+
+        private bool IsWall(Collider2D collider) =>
+            collider.gameObject.layer == namedWallLayer || wallColliders.Contains(collider);
+
+        private bool IsPit(Collider2D collider) =>
+            collider.gameObject.layer == namedPitLayer || pitColliders.Contains(collider);
+
+        private bool IsClear(Vector2 from, Vector2 to, float radius, bool includePits)
         {
             Vector2 offset = to - from;
             float distance = offset.magnitude;
             if (distance <= 0.0001f)
                 return true;
 
-            return radius > 0f
-                ? Physics2D.CircleCast(from, radius, offset / distance, distance, walls).collider == null
-                : Physics2D.Raycast(from, offset / distance, distance, walls).collider == null;
+            return FindObstacle(from, offset / distance, distance, radius, includePits).collider == null;
+        }
+
+        private RaycastHit2D FindObstacle(Vector2 origin, Vector2 direction, float distance, float radius, bool includePits)
+        {
+            ContactFilter2D filter = includePits ? travelFilter : wallFilter;
+            if (radius > 0f)
+                Physics2D.CircleCast(origin, radius, direction, filter, obstacleHits, distance);
+            else
+                Physics2D.Raycast(origin, direction, filter, obstacleHits, distance);
+
+            foreach (RaycastHit2D hit in obstacleHits)
+                if (IsWall(hit.collider) || (includePits && IsPit(hit.collider)))
+                    return hit;
+
+            return default;
         }
 
         internal void ReportNoise(Vector2 position, float radius)
@@ -322,7 +370,7 @@ namespace HaulBots.Gameplay
             foreach (RaycastHit2D hit in shotHits)
             {
                 Collider2D collider = hit.collider;
-                if ((walls & (1 << collider.gameObject.layer)) != 0)
+                if (IsWall(collider))
                     return true;
 
                 if (collider.TryGetComponent(out FacilityEnemy enemy) && enemy != shooter)
@@ -345,7 +393,7 @@ namespace HaulBots.Gameplay
             return false;
         }
 
-        internal void Explode(Vector2 position, FacilityEnemyAnimation.Clip animation)
+        internal void Explode(FacilityEnemy source, Vector2 position, FacilityEnemyAnimation.Clip animation)
         {
             const float radius = 2.5f;
             ReportNoise(position, 9f);
@@ -355,9 +403,18 @@ namespace HaulBots.Gameplay
             StartCoroutine(AnimateExplosion(position, animation));
             foreach (CrewHealth player in crew)
             {
-                if (player != null && Vector2.Distance(position, player.Position) <= radius &&
+                if (player != null && player.isActiveAndEnabled && Vector2.Distance(position, player.Position) <= radius &&
                     IsClear(position, player.Position))
                     player.Damage(100);
+            }
+            foreach (FacilityEnemy enemy in enemiesInRun)
+            {
+                if (enemy == null || enemy == source || !enemy.isActiveAndEnabled)
+                    continue;
+
+                Vector2 target = enemy.transform.position;
+                if (Vector2.Distance(position, target) <= radius && IsClear(position, target))
+                    enemy.TakeShot(100);
             }
         }
 

@@ -1260,6 +1260,8 @@ MonoBehaviour:
   randomizeSeed: 0
   playerPrefab: {fileID: 3709391964770793749, guid: 325535ef87d3e4042be8664fd0b8062e, type: 3}
   controlsPrefab: {fileID: 5733566702625957743, guid: 0206cb79c80da44c98cccf19ed88ea11, type: 3}
+  cargoCrate: {fileID: 21300000, guid: fa976dc685a454f2a8699cd340270548, type: 3}
+  wallPanel: {fileID: 21300000, guid: 69a6184d1aa6840f6959ade67cc55850, type: 3}
   lootPrefabs:
   - {fileID: 5286960512475300693, guid: 2af9dcec572bf4af19f8a021c822f6f9, type: 3}
   - {fileID: 8883872258018483408, guid: e6601c1d8645644d78f6b8ea4eb106ef, type: 3}
