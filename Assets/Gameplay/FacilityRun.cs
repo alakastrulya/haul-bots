@@ -72,6 +72,7 @@ namespace HaulBots.Gameplay
         private int namedWallLayer = -1;
         private int namedPitLayer = -1;
         private int activeSeed;
+        private bool playedDefeat;
         private readonly WaitForFixedUpdate physicsStep = new WaitForFixedUpdate();
 
         public FacilityLayout Layout { get; private set; }
@@ -89,8 +90,28 @@ namespace HaulBots.Gameplay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetRetry() => retryingFloor = false;
 
+        internal FacilitySound Sound { get; private set; }
+        internal Vector2? ListenerPosition => viewedPlayer != null ? viewedPlayer.Position : null;
+
+        internal FloorSurface SurfaceAt(Vector2 position) => rooms.SurfaceAt(position);
+
+        internal float EnemySoundGain(Vector2 position)
+        {
+            if (ListenerPosition is not Vector2 listener)
+                return 0f;
+            float gain = Mathf.Clamp01(1f - Vector2.Distance(listener, position) / 11f);
+            return gain > 0f && !IsClear(listener, position) ? gain * .35f : gain;
+        }
+
+        public void PlayLootBroken(Vector2 position) => Sound?.PlayLootBreak(position);
+
+        public void PlayLootDeposited(bool completedQuota) => Sound?.PlayDeposit(completedQuota);
+
+        public void PlayShiftEnded(bool succeeded) => Sound?.PlayShiftEnd(succeeded);
+
         private void Start()
         {
+            Sound = gameObject.AddComponent<FacilitySound>();
             namedWallLayer = LayerMask.NameToLayer("FacilityWalls");
             namedPitLayer = LayerMask.NameToLayer("FacilityPits");
             int wallLayer = Mathf.Max(0, namedWallLayer);
@@ -124,6 +145,7 @@ namespace HaulBots.Gameplay
             mobileControls = Instantiate(controlsPrefab);
             MobileControls controls = mobileControls.GetComponentInChildren<MobileControls>();
             controls.Bind(localPlayer.Controller, localPlayer.Grab);
+            gameObject.AddComponent<FacilityCrewPing>().Initialize(controls, Sound);
             roomCamera = Camera.main;
             workLight = Draw(transform, "Crew work light", decor.Beam, spawn,
                 new Vector2(6.4f, 4.1f), Color.white, -1);
@@ -301,6 +323,7 @@ namespace HaulBots.Gameplay
             Draw(soul.transform, "Soul crystal", square, Vector2.zero, Vector2.one * 0.36f,
                 new Color32(161, 231, 255, 255), 3).transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
             RegisterLoot(soul);
+            Sound.PlaySoul(position);
         }
 
         private Texture2D PrepareEnemySheet(EnemyArt art)
@@ -336,6 +359,11 @@ namespace HaulBots.Gameplay
             workLight.enabled = viewedPlayer.IsAlive;
             Vector2Int room = Layout.RoomAt(viewedPlayer.Position);
             hud.Visit(room);
+            GrabbableItem held = viewedPlayer.Grab.HeldItem;
+            Sound.SetHauling(!economy.Extracted && viewedPlayer.IsAlive && held != null &&
+                held.Category == GrabbableItem.WeightCategory.Heavy &&
+                viewedPlayer.Controller.ActualMovementDirection.sqrMagnitude > 0f);
+
             if (roomCamera != null)
                 rooms.ShowRoom(roomCamera, room, FacilityHud.ViewArea());
             hud.Refresh(rooms.RoomName, localPlayer);
@@ -367,6 +395,7 @@ namespace HaulBots.Gameplay
             cart.CarryLooseLoot(this, looseLoot);
 
             bool wasMet = economy.QuotaMet;
+            bool deposited = false;
             for (int i = looseLoot.Count - 1; i >= 0; i--)
             {
                 GrabbableItem item = looseLoot[i];
@@ -380,9 +409,14 @@ namespace HaulBots.Gameplay
                 looseLoot.RemoveAt(i);
                 item.gameObject.SetActive(false);
                 economy.Deposit(item.SalePrice);
+                deposited = true;
             }
 
-            if (!wasMet && economy.QuotaMet)
+            bool justMet = !wasMet && economy.QuotaMet;
+            if (deposited)
+                PlayLootDeposited(justMet);
+
+            if (justMet)
             {
                 rooms.MarkCargoSecured();
                 RecoverCrew();
@@ -394,6 +428,7 @@ namespace HaulBots.Gameplay
             if (!Layout.TryGetPitExit(item.Body.position, out Vector2 rim))
                 return false;
 
+            Sound.PlayLootFall(item.Body.position);
             foreach (CrewHealth member in crew)
                 if (member.Grab.HeldItem == item)
                     member.Grab.ReleaseHeldItem();
@@ -406,6 +441,12 @@ namespace HaulBots.Gameplay
 
         private void Update()
         {
+            if (Lost && !playedDefeat)
+            {
+                playedDefeat = true;
+                PlayShiftEnded(false);
+            }
+
             Keyboard keyboard = Keyboard.current;
             if (localPlayer == null || keyboard == null || economy.Extracted || Lost)
                 return;
@@ -440,6 +481,7 @@ namespace HaulBots.Gameplay
                 return;
 
             player.NextBlasterShot = Time.time + 0.35f;
+            Sound.PlayBlaster(player.Position);
             ReportNoise(player.Position, 7f);
             StartCoroutine(TravelShot(null, player.Position, player.Facing, true));
         }
@@ -447,7 +489,10 @@ namespace HaulBots.Gameplay
         internal void UseSpeedBoost(CrewHealth player)
         {
             if (player.IsAlive && economy.UseBoost())
+            {
                 player.Controller.ActivateSpeedBoost();
+                Sound.PlayBoost(player.Position);
+            }
         }
 
         internal void JoinCrew()
@@ -457,12 +502,19 @@ namespace HaulBots.Gameplay
 
             SpawnCrew(TruckSpawn(1), true);
             economy.AddLocalPartner();
+            Sound.PlayCrewJoined();
         }
 
         internal void Extract()
         {
-            if (!CanExtract || !economy.Extract())
+            if (!CanExtract)
                 return;
+
+            long previousRecord = economy.BestMoney;
+            if (!economy.Extract())
+                return;
+
+            Sound.PlayShiftEnd(true, economy.BestMoney > previousRecord);
 
             RecoverCrew();
             foreach (CrewHealth member in crew)
@@ -648,8 +700,11 @@ namespace HaulBots.Gameplay
             return strongest > 0f;
         }
 
-        internal void Fire(FacilityEnemy shooter, Vector2 origin, Vector2 direction) =>
+        internal void Fire(FacilityEnemy shooter, Vector2 origin, Vector2 direction)
+        {
+            Sound.PlayOldManShot(origin);
             StartCoroutine(TravelShot(shooter, origin, direction, false));
+        }
 
         private IEnumerator TravelShot(FacilityEnemy shooter, Vector2 position, Vector2 direction, bool crewShot)
         {
@@ -709,6 +764,7 @@ namespace HaulBots.Gameplay
         {
             EnemyStats stats = source.Stats;
             float radius = stats.blastRadius;
+            Sound.PlayExplosion(position);
             ReportNoise(position, stats.blastNoiseRadius);
             SpriteRenderer blast = Draw(transform, "Blast", circle, position, Vector2.one * (radius * 2f),
                 new Color(1f, 0.35f, 0.15f, 0.55f), 8);

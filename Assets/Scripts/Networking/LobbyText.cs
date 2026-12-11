@@ -7,6 +7,7 @@ namespace HaulBots.Networking
     public static class LobbyText
     {
         public static LobbyLanguage Language { get; private set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         public static void Load()
         {
             int saved = PlayerPrefs.GetInt("HaulBots.Language", 0);
@@ -23,6 +24,9 @@ namespace HaulBots.Networking
             if (key == null) return "";
             return Entries.TryGetValue(key, out var row) ? row[(int)Language] : key;
         }
+        public static string Format(string key, params object[] values) =>
+            string.Format(Get(key), values);
+
         static readonly Dictionary<string, string[]> Entries = new Dictionary<string, string[]>
         {
             { "Собери команду. Забери ценности. Вернись целым.", new[] { "Собери команду. Забери ценности. Вернись целым.", "Gather your crew. Grab the loot. Get home safe.", "Топ жина. Олжаны ал. Аман орал." } },
@@ -72,7 +76,7 @@ namespace HaulBots.Networking
             { "Все готовы. Капитан может начать смену.", new[] { "Все готовы. Капитан может начать смену.", "Everyone is ready. Captain can start the shift.", "Бәрі дайын. Капитан ауысымды бастай алады." } },
             { "Для старта нужны 2–4 готовых игрока.", new[] { "Для старта нужны 2–4 готовых игрока.", "Start with 2–4 ready players.", "Бастау үшін 2–4 дайын ойыншы керек." } },
             { "Выйти", new[] { "Выйти", "Leave", "Шығу" } },
-            { "Ты вышла из комнаты", new[] { "Ты вышла из комнаты", "You left the room", "Бөлмеден шықтың" } },
+            { "Вы вышли из комнаты", new[] { "Вы вышли из комнаты", "You left the room", "Бөлмеден шықтың" } },
             { "Не готов", new[] { "Не готов", "Not ready", "Дайын емеспін" } },
             { "Я готов!", new[] { "Я готов!", "I'm ready!", "Мен дайынмын!" } },
             { "Собрались!", new[] { "Собрались!", "Crew ready!", "Топ дайын!" } },
@@ -105,8 +109,10 @@ namespace HaulBots.Networking
             { "Язык", new[] { "Язык", "Language", "Тіл" } },
             { "Не выключать экран", new[] { "Не выключать экран", "Keep screen awake", "Экранды сөндірмеу" } },
             { "Экран остаётся включённым во время игры", new[] { "Экран остаётся включённым во время игры", "Keep the display on while playing", "Ойын кезінде экран қосулы тұрады" } },
-            { "Меню доступно в комнате и после начала смены", new[] { "Меню доступно в комнате и после начала смены", "Available in your room and during a shift", "Мәзір бөлмеде және ауысым кезінде қолжетімді" } },
+            { "Настройки сохраняются на время смены", new[] { "Настройки сохраняются на время смены", "Settings stay active during the shift", "Баптаулар ауысым кезінде сақталады" } },
             { "Общая громкость", new[] { "Общая громкость", "Master volume", "Жалпы дыбыс деңгейі" } },
+            { "Игровые эффекты", new[] { "Игровые эффекты", "Gameplay effects", "Ойын әсерлері" } },
+            { "Музыка и фон", new[] { "Музыка и фон", "Music and ambience", "Музыка және фон" } },
             { "Звуки интерфейса", new[] { "Звуки интерфейса", "Interface sounds", "Интерфейс дыбыстары" } },
             { "Проверить звук", new[] { "Проверить звук", "Test sound", "Дыбысты тексеру" } },
             { "Общая громкость влияет на все звуки игры", new[] { "Общая громкость влияет на все звуки игры", "Master volume affects all game audio", "Жалпы деңгей ойынның барлық дыбысына әсер етеді" } },
@@ -125,6 +131,60 @@ namespace HaulBots.Networking
             { "Сбросить настройки?", new[] { "Сбросить настройки?", "Reset settings?", "Баптаулар қалпына келтірілсін бе?" } },
             { "Язык, звук и экран вернутся к исходным значениям. Комната сохранится.", new[] { "Язык, звук и экран вернутся к исходным значениям. Комната сохранится.", "Language, audio and display will return to defaults. You will stay in your room.", "Тіл, дыбыс пен экран бастапқы күйге оралады. Бөлмеде қаласыз." } },
             { "Сбросить", new[] { "Сбросить", "Reset", "Қалпына келтіру" } },
+            { "SHIFT QUOTA", new[] { "КВОТА СМЕНЫ", "SHIFT QUOTA", "АУЫСЫМ КВОТАСЫ" } },
+            { "Ready to extract", new[] { "Можно эвакуироваться", "Ready to extract", "Эвакуацияға дайын" } },
+            { "Bring surviving crew to truck", new[] { "Соберите экипаж у машины", "Bring surviving crew to truck", "Топты көлікке жинаңыз" } },
+            { "Drop valuables on the truck pad", new[] { "Отнесите груз в зону сдачи", "Drop valuables on the truck pad", "Жүкті қабылдау орнына апарыңыз" } },
+            { "Cart  ·  Drop loot on the tray", new[] { "Тележка · положите груз", "Cart  ·  Drop loot on the tray", "Арба · жүкті салыңыз" } },
+            { "P1 HULL", new[] { "КОРПУС 1", "P1 HULL", "1-КОРПУС" } },
+            { "P1 DOWN", new[] { "ИГРОК 1 ПАЛ", "P1 DOWN", "1-ОЙЫНШЫ ҚҰЛАДЫ" } },
+            { "P2 down   ·   Return to truck", new[] { "Игрок 2 пал · к машине", "P2 down   ·   Return to truck", "2-ойыншы құлады · көлікке" } },
+            { "P2 down   ·   Reach quota", new[] { "Игрок 2 пал · выполните квоту", "P2 down   ·   Reach quota", "2-ойыншы құлады · квотаны орындаңыз" } },
+            { "E  Grab / Drop   Q / R  Rotate", new[] { "E — взять/бросить · Q/R — вращать", "E  Grab / Drop   Q / R  Rotate", "E — алу/тастау · Q/R — бұру" } },
+            { "Add player", new[] { "Добавить", "Add player", "Ойыншы қосу" } },
+            { "Extract [F]", new[] { "Эвакуация [F]", "Extract [F]", "Эвакуация [F]" } },
+            { "You", new[] { "Вы", "You", "Сіз" } },
+            { "Truck", new[] { "Машина", "Truck", "Көлік" } },
+            { "P2  IJKL move  U grab  O / P rotate", new[] { "Игрок 2 · IJKL ходьба · U захват · O/P поворот", "P2  IJKL move  U grab  O / P rotate", "2-ойыншы · IJKL жүру · U алу · O/P бұру" } },
+            { "Speed boost   +35% for 10s", new[] { "Ускорение · +35% на 10 с", "Speed boost   +35% for 10s", "Үдеу · 10 с бойы +35%" } },
+            { "Crew blaster   6 shared shots", new[] { "Бластер · 6 общих выстрелов", "Crew blaster   6 shared shots", "Бластер · 6 ортақ оқ" } },
+            { "Reinforced hull   +25 max hull", new[] { "Усиленный корпус · +25 ОЗ", "Reinforced hull   +25 max hull", "Күшейтілген корпус · +25 ДС" } },
+            { "Motor upgrade   +15% speed", new[] { "Улучшенный мотор · +15% скорости", "Motor upgrade   +15% speed", "Жақсартылған мотор · +15% жылдамдық" } },
+            { "Start next floor", new[] { "Следующий этаж", "Start next floor", "Келесі қабат" } },
+            { "Purchased", new[] { "Куплено", "Purchased", "Сатып алынды" } },
+            { "В меню", new[] { "В меню", "Main menu", "Бас мәзір" } },
+            { "Победа", new[] { "Победа", "Victory", "Жеңіс" } },
+            { "Поражение", new[] { "Поражение", "Defeat", "Жеңіліс" } },
+            { "В магазин", new[] { "В магазин", "Open shop", "Дүкенге" } },
+            { "Повторить этаж", new[] { "Повторить этаж", "Retry floor", "Қабатты қайталау" } },
+            { "Carrying ${0:N0}", new[] { "Груз ${0:N0}", "Carrying ${0:N0}", "Жүк ${0:N0}" } },
+            { "Wallet ${0:N0}", new[] { "Баланс ${0:N0}", "Wallet ${0:N0}", "Баланс ${0:N0}" } },
+            { "P2 hull {0} · Tab view", new[] { "Корпус 2: {0} · камера Tab", "P2 hull {0} · Tab view", "2-корпус {0} · көрініс Tab" } },
+            { "Boost {0}s", new[] { "Ускорение {0} с", "Boost {0}s", "Үдеу {0} с" } },
+            { "Boost [{0}]", new[] { "Ускор. [{0}]", "Boost [{0}]", "Үдеу [{0}]" } },
+            { "Fire [{0}] {1}", new[] { "Огонь [{0}] {1}", "Fire [{0}] {1}", "Ату [{0}] {1}" } },
+            { "FACILITY MAP / FLOOR {0}", new[] { "КАРТА / ЭТАЖ {0}", "FACILITY MAP / FLOOR {0}", "КАРТА / {0}-ҚАБАТ" } },
+            { "Floor {0} clear / Supply shop", new[] { "Этаж {0} пройден / Магазин", "Floor {0} clear / Supply shop", "{0}-қабат өтілді / Дүкен" } },
+            { "Payout ${0:N0}    Wallet ${1:N0}", new[] { "Выплата ${0:N0}    Баланс ${1:N0}", "Payout ${0:N0}    Wallet ${1:N0}", "Төлем ${0:N0}    Баланс ${1:N0}" } },
+            { "Floor {0} cleared", new[] { "Этаж {0} пройден", "Floor {0} cleared", "{0}-қабат өтілді" } },
+            { "Loot ${0:N0} / Quota ${1:N0}", new[] { "Добыча ${0:N0} / Квота ${1:N0}", "Loot ${0:N0} / Quota ${1:N0}", "Олжа ${0:N0} / Квота ${1:N0}" } },
+            { "Crew lost on floor {0}", new[] { "Экипаж погиб на этаже {0}", "Crew lost on floor {0}", "Экипаж {0}-қабатта қаза тапты" } },
+            { "Best floor {0} / Record ${1:N0}", new[] { "Лучший этаж {0} / Рекорд ${1:N0}", "Best floor {0} / Record ${1:N0}", "Үздік қабат {0} / Рекорд ${1:N0}" } },
+            { "Extraction Truck", new[] { "Машина эвакуации", "Extraction Truck", "Эвакуация көлігі" } },
+            { "Maintenance", new[] { "Техобслуживание", "Maintenance", "Техникалық бөлім" } },
+            { "Stores", new[] { "Склад", "Stores", "Қойма" } },
+            { "Relay Room", new[] { "Релейная", "Relay Room", "Реле бөлмесі" } },
+            { "Workshop", new[] { "Мастерская", "Workshop", "Шеберхана" } },
+            { "Archive", new[] { "Архив", "Archive", "Мұрағат" } },
+            { "Pump Room", new[] { "Насосная", "Pump Room", "Сорғы бөлмесі" } },
+            { "Machine Shop", new[] { "Машинный цех", "Machine Shop", "Машина цехы" } },
+            { "Dispatch", new[] { "Диспетчерская", "Dispatch", "Диспетчер бөлмесі" } },
+            { "Cold Storage", new[] { "Холодильный склад", "Cold Storage", "Салқын қойма" } },
+            { "Switchgear", new[] { "Щитовая", "Switchgear", "Электр қалқаны" } },
+            { "Receiving", new[] { "Приёмка", "Receiving", "Қабылдау бөлімі" } },
+            { "LOOT DROP-OFF", new[] { "СДАЧА ГРУЗА", "LOOT DROP-OFF", "ЖҮК ҚАБЫЛДАУ" } },
+            { "QUOTA MET", new[] { "КВОТА ВЫПОЛНЕНА", "QUOTA MET", "КВОТА ОРЫНДАЛДЫ" } },
+            { "STAR STUDIO  /  CO-OP EXTRACTION", new[] { "STAR STUDIO  /  КООПЕРАТИВНАЯ ЭВАКУАЦИЯ", "STAR STUDIO  /  CO-OP EXTRACTION", "STAR STUDIO  /  БІРЛЕСКЕН ЭВАКУАЦИЯ" } },
         };
     }
 }

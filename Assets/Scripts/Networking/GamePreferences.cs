@@ -10,6 +10,8 @@ namespace HaulBots.Networking
         public static event Action Changed;
         public static float MasterVolume { get; private set; }
         public static float UiVolume { get; private set; }
+        public static float EffectsVolume { get; private set; } = 1f;
+        public static float BackgroundVolume { get; private set; } = 1f;
         public static float TextScale { get; private set; }
         public static int FrameRate { get; private set; }
         public static int QualityTier { get; private set; }
@@ -22,6 +24,8 @@ namespace HaulBots.Networking
         {
             MasterVolume = ReadFloat("MasterVolume", .8f, 0, 1);
             UiVolume = ReadFloat("UiVolume", .65f, 0, 1);
+            EffectsVolume = ReadFloat("EffectsVolume", 1f, 0, 1);
+            BackgroundVolume = ReadFloat("BackgroundVolume", 1f, 0, 1);
             TextScale = ReadFloat("TextScale", 1, .9f, 1.1f);
             int fps = PlayerPrefs.GetInt(Prefix + "FrameRate", 60);
             FrameRate = fps == 30 || fps == 120 ? fps : 60;
@@ -37,6 +41,8 @@ namespace HaulBots.Networking
         }
         public static void SetMasterVolume(float value) { MasterVolume = Mathf.Clamp01(value); AudioListener.volume = MasterVolume; Store(); }
         public static void SetUiVolume(float value) { UiVolume = Mathf.Clamp01(value); Store(); }
+        public static void SetEffectsVolume(float value) { EffectsVolume = Mathf.Clamp01(value); Store(); }
+        public static void SetBackgroundVolume(float value) { BackgroundVolume = Mathf.Clamp01(value); Store(); }
         public static void SetTextScale(float value) { TextScale = Mathf.Clamp(value, .9f, 1.1f); Store(); }
         public static void SetFrameRate(int value) { FrameRate = value == 30 || value == 120 ? value : 60; ApplyFrameRate(); Store(); }
         public static void SetQuality(int tier) { QualityTier = Mathf.Clamp(tier, 0, 2); ApplyQuality(); Store(); }
@@ -53,7 +59,7 @@ namespace HaulBots.Networking
         static void ApplyAll() { AudioListener.volume = MasterVolume; ApplyQuality(); ApplySleep(); }
         public static void Reset()
         {
-            MasterVolume = .8f; UiVolume = .65f; TextScale = 1; FrameRate = 60;
+            MasterVolume = .8f; UiVolume = .65f; EffectsVolume = 1f; BackgroundVolume = 1f; TextScale = 1; FrameRate = 60;
             QualityTier = 1; KeepAwake = true; HighContrast = false;
             LobbyText.Set(LobbyLanguage.Russian);
             ApplyAll(); Store(); Save();
@@ -62,6 +68,8 @@ namespace HaulBots.Networking
         {
             PlayerPrefs.SetFloat(Prefix + "MasterVolume", MasterVolume);
             PlayerPrefs.SetFloat(Prefix + "UiVolume", UiVolume);
+            PlayerPrefs.SetFloat(Prefix + "EffectsVolume", EffectsVolume);
+            PlayerPrefs.SetFloat(Prefix + "BackgroundVolume", BackgroundVolume);
             PlayerPrefs.SetFloat(Prefix + "TextScale", TextScale);
             PlayerPrefs.SetInt(Prefix + "FrameRate", FrameRate);
             PlayerPrefs.SetInt(Prefix + "QualityTier", QualityTier);

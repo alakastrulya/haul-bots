@@ -16,7 +16,7 @@ namespace HaulBots.Networking
         static readonly Color Ink = Hex("121622"), Mint = Hex("79E2CA"), Gold = Hex("F8C971"), White = Hex("F1F5FA");
         RectTransform root;
         Font font;
-        bool dirty = true, joinPage;
+        bool dirty = true, joinPage, inShift;
         bool Portrait => Screen.height > Screen.width;
         string playerName = "", code = "", notice = "";
         int lastWidth, lastHeight;
@@ -42,7 +42,7 @@ namespace HaulBots.Networking
             Lobby = new LobbyService();
             Lobby.Changed += Changed;
             Lobby.MatchStarted += OnMatchStarted;
-            playerName = PlayerPrefs.GetString("HaulBots.PlayerName", "Бот-01");
+            playerName = PlayerPrefs.GetString("HaulBots.PlayerName", "");
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -74,6 +74,7 @@ namespace HaulBots.Networking
         void Update()
         {
             Lobby?.Tick(); GamePreferences.Tick();
+            if (inShift) return;
             if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (confirmReset) { confirmReset = false; dirty = true; }
@@ -82,11 +83,15 @@ namespace HaulBots.Networking
         }
         void OnApplicationPause(bool paused) { if (paused) GamePreferences.Save(); }
         void OnApplicationQuit() { GamePreferences.Save(); }
-        void OnDestroy() { if (uiClick != null) Destroy(uiClick); }
+        void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= LeaveShift;
+            GamePreferences.Changed -= ApplyMenuVolume;
+        }
 
         void LateUpdate()
         {
-            if (root == null || Lobby == null) return;
+            if (inShift || root == null || Lobby == null) return;
             if (lastWidth != Screen.width || lastHeight != Screen.height || lastSafe != Screen.safeArea)
             {
                 lastWidth = Screen.width; lastHeight = Screen.height; lastSafe = Screen.safeArea;
@@ -103,21 +108,50 @@ namespace HaulBots.Networking
         void OnMatchStarted() { StartCoroutine(LoadShift(1f)); }
         System.Collections.IEnumerator LoadShift(float delay)
         {
-            // Give the START message time to leave the socket before the lobby is disposed.
+            // Give START time to reach the crew before loading the shift.
             if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
-            Destroy(gameObject);
+            menuAudio.Stop();
+            if (Lobby.Started)
+            {
+                inShift = true;
+                GetComponent<Canvas>().enabled = false;
+                GetComponent<GraphicRaycaster>().enabled = false;
+                var lobbyEvents = GetComponentInChildren<EventSystem>();
+                if (lobbyEvents != null) lobbyEvents.gameObject.SetActive(false);
+                SceneManager.sceneLoaded += LeaveShift;
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
             SceneManager.LoadScene(ShiftScene);
         }
+        void LeaveShift(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Single || scene.name == ShiftScene) return;
+            SceneManager.sceneLoaded -= LeaveShift;
+            Lobby.Close();
+            inShift = false;
+            dirty = true;
+            menuAudio.Play();
+            GetComponent<Canvas>().enabled = true;
+            GetComponent<GraphicRaycaster>().enabled = true;
+            var lobbyEvents = GetComponentInChildren<EventSystem>(true);
+            if (lobbyEvents != null && FindFirstObjectByType<EventSystem>() == null)
+                lobbyEvents.gameObject.SetActive(true);
+        }
+
         void SaveName()
         {
             playerName = playerName.Trim();
-            if (playerName.Length == 0) playerName = "Бот-01";
+            if (playerName.Length == 0)
+                playerName = "Bot-01";
             PlayerPrefs.SetString("HaulBots.PlayerName", playerName);
         }
         void Draw()
         {
             foreach (Transform child in root) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
-            Label(root, "STAR STUDIO  /  CO-OP EXTRACTION", 20, 10, 800, 25, 18, Muted);
+            Label(root, T("STAR STUDIO  /  CO-OP EXTRACTION"), 20, 10, 800, 25, 18, Muted);
             Label(root, "HAUL BOTS", 20, 38, 750, 78, 64, White, true);
             Label(root, T("Собери команду. Забери ценности. Вернись целым."), 24, 122, 950, 40, 23, Muted);
             Button(root, "OpenSettings", T("Настройки"), Portrait ? 626 : 1106, 48, 270, 60, Muted, () => SetSettingsOpen(true));
@@ -195,7 +229,7 @@ namespace HaulBots.Networking
                 Label(row, occupied ? (Lobby.Players[i].Ready ? T("ГОТОВ") : T("НЕ ГОТОВ")) : "—", 560, 4, 210, 44, 19, occupied && Lobby.Players[i].Ready ? Mint : Muted, true);
             }
             Label(p, Lobby.Started ? T("Экипаж готов. Загружаем смену…") : Lobby.CanStart ? T("Все готовы. Капитан может начать смену.") : T("Для старта нужны 2–4 готовых игрока."), 32, 452, 790, 37, 21, Gold);
-            Button(p, "LeaveRoom", T("Выйти"), 32, 508, 180, 68, Muted, () => { Lobby.Close(); notice = "Ты вышла из комнаты"; });
+            Button(p, "LeaveRoom", T("Выйти"), 32, 508, 180, 68, Muted, () => { Lobby.Close(); notice = "Вы вышли из комнаты"; });
             var ready = Button(p, "ToggleReady", Lobby.LocalReady ? T("Не готов") : T("Я готов!"), 228, 508, 260, 68, Mint, () => Lobby.SetReady(!Lobby.LocalReady));
             ready.interactable = !Lobby.Started;
             var start = Button(p, "StartMatch", Lobby.Started ? T("Собрались!") : T("Начать смену"), 504, 508, 318, 68, Gold, () => Lobby.StartMatch());

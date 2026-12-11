@@ -1,7 +1,11 @@
+using System.Collections.Generic;
+using HaulBots.Networking;
 using UnityEngine;
 
 namespace HaulBots.Gameplay
 {
+    internal enum FloorSurface { Tile, Metal, Rug }
+
     internal sealed class FacilityRooms
     {
         private static readonly Color[] FloorColors =
@@ -19,18 +23,21 @@ namespace HaulBots.Gameplay
         private static readonly Color Darkness = new Color(0.022f, 0.027f, 0.045f);
 
         private readonly FacilityRun run;
+        private readonly List<Rect> rugs = new List<Rect>();
+        private readonly List<Rect> metal = new List<Rect>();
         private readonly Sprite square;
         private readonly SpriteRenderer[] masks = new SpriteRenderer[4];
         private SpriteRenderer bayOutline;
         private TextMesh bayLabel;
+        private bool cargoSecured;
         private Vector2Int room;
         private float previousAspect;
         private Rect previousView;
 
         public Rect CollectionArea { get; }
         public Rect TruckArea { get; }
-        public string RoomName => room == Vector2Int.zero ? RoomNames[0] :
-            RoomNames[1 + (room.y * run.Layout.RoomColumns + room.x - 1) % (RoomNames.Length - 1)];
+        public string RoomName => LobbyText.Get(room == Vector2Int.zero ? RoomNames[0] :
+            RoomNames[1 + (room.y * run.Layout.RoomColumns + room.x - 1) % (RoomNames.Length - 1)]);
 
         public FacilityRooms(FacilityRun run, Sprite square, FacilityDecor decor, Sprite crate, Sprite panel,
             int wallLayer, int pitLayer)
@@ -48,8 +55,10 @@ namespace HaulBots.Gameplay
                 if (x != 0 || y != 0)
                 {
                     int side = (x + y) % 2 == 0 ? 1 : -1;
-                    Draw("Woven runner", decor.Rug, center + new Vector2(4.1f * side, -4.1f),
-                        new Vector2(3f, 2.25f), FloorColors[(x + y) % FloorColors.Length], -3);
+                    Vector2 rugCenter = center + new Vector2(4.1f * side, -4.1f);
+                    Vector2 rugSize = new Vector2(3f, 2.25f);
+                    rugs.Add(new Rect(rugCenter - rugSize * .5f, rugSize));
+                    Draw("Woven runner", decor.Rug, rugCenter, rugSize, FloorColors[(x + y) % FloorColors.Length], -3);
                 }
                 for (int side = -1; side <= 1; side += 2)
                 {
@@ -123,20 +132,38 @@ namespace HaulBots.Gameplay
             TruckArea = new Rect(truckCenter - Vector2.one * 6.75f, Vector2.one * 13.5f);
             Draw("Truck wall trim", square, truckCenter + Vector2.up * 5.8f,
                 new Vector2(11f, 0.28f), new Color(0.29f, 0.44f, 0.47f), -2);
-            Draw("Truck deck", decor.Dock, truckCenter + Vector2.up * 3.6f,
-                new Vector2(7.2f, 2f), Color.white, -2);
+            DrawMetal("Truck deck", decor.Dock, truckCenter + Vector2.up * 3.6f, new Vector2(7.2f, 2f), -2);
             Draw("Parked extraction truck", decor.Truck, truckCenter + Vector2.up * 4f,
                 new Vector2(6.8f, 2.72f), Color.white, -1);
             BuildCollectionBay(bayCenter, baySize);
-            Draw("Dock ramp", decor.Dock, bayCenter - Vector2.up * 1.7f,
-                new Vector2(5.1f, 0.85f), Color.white, 0);
+            DrawMetal("Dock ramp", decor.Dock, bayCenter - Vector2.up * 1.7f, new Vector2(5.1f, .85f), 0);
 
             for (int i = 0; i < masks.Length; i++)
                 masks[i] = Draw("Room darkness", square, Vector2.zero, Vector2.one, Darkness, 200);
         }
 
+        internal FloorSurface SurfaceAt(Vector2 position)
+        {
+            foreach (Rect area in metal)
+                if (area.Contains(position))
+                    return FloorSurface.Metal;
+
+            foreach (Rect area in rugs)
+                if (area.Contains(position))
+                    return FloorSurface.Rug;
+
+            return FloorSurface.Tile;
+        }
+
+        private void DrawMetal(string name, Sprite sprite, Vector2 center, Vector2 size, int order)
+        {
+            metal.Add(new Rect(center - size * .5f, size));
+            Draw(name, sprite, center, size, Color.white, order);
+        }
+
         public void ShowRoom(Camera camera, Vector2Int nextRoom, Rect view)
         {
+            RefreshBayLabel();
             float aspect = Mathf.Max(0.1f, camera.aspect);
             if (nextRoom == room && view == previousView && Mathf.Approximately(aspect, previousAspect))
                 return;
@@ -193,7 +220,9 @@ namespace HaulBots.Gameplay
             label.transform.SetParent(run.transform, false);
             label.transform.localPosition = center;
             bayLabel = label.AddComponent<TextMesh>();
-            bayLabel.text = "LOOT DROP-OFF";
+            bayLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.GetComponent<MeshRenderer>().sharedMaterial = bayLabel.font.material;
+            RefreshBayLabel();
             bayLabel.anchor = TextAnchor.MiddleCenter;
             bayLabel.fontSize = 48;
             bayLabel.characterSize = 0.14f;
@@ -206,7 +235,15 @@ namespace HaulBots.Gameplay
             Color green = new Color(0.48f, 0.89f, 0.58f);
             bayOutline.color = green;
             bayLabel.color = green;
-            bayLabel.text = "QUOTA MET";
+            cargoSecured = true;
+            RefreshBayLabel();
+        }
+
+        private void RefreshBayLabel()
+        {
+            string text = LobbyText.Get(cargoSecured ? "QUOTA MET" : "LOOT DROP-OFF");
+            if (bayLabel.text != text)
+                bayLabel.text = text;
         }
 
         private SpriteRenderer Draw(string name, Sprite sprite, Vector2 position, Vector2 size,

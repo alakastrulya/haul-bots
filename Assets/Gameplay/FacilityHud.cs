@@ -1,3 +1,4 @@
+using HaulBots.Networking;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -59,8 +60,11 @@ namespace HaulBots.Gameplay
         private Rect lastSafeArea;
         private Vector2Int lastScreenSize;
 
+        private readonly FacilitySound sound;
+
         internal FacilityHud(FacilityRun run, int seed)
         {
+            sound = run.Sound;
             this.run = run;
             layout = run.Layout;
             root = new GameObject("Facility HUD Canvas", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
@@ -70,7 +74,7 @@ namespace HaulBots.Gameplay
             canvas.sortingOrder = 30;
             var canvasRect = (RectTransform)root.transform;
 
-            cargo = Card(canvasRect, "SHIFT QUOTA", Gold);
+            cargo = Card(canvasRect, LobbyText.Get("SHIFT QUOTA"), Gold);
             quota = Label(cargo, new Rect(13, 29, 169, 28), "", 20, Gold, true);
             quotaMeter = Meter(cargo, new Rect(14, 62, 166, 6), Gold);
             status = Label(cargo, new Rect(14, 73, 169, 17), "", 11, Paper);
@@ -80,22 +84,22 @@ namespace HaulBots.Gameplay
             hull = Label(cargo, new Rect(106, 118, 73, 20), "", 13, Green, true, TextAnchor.MiddleRight);
             hullMeter = Meter(cargo, new Rect(14, 141, 166, 5), Green);
             partnerStatus = Label(cargo, new Rect(14, 149, 165, 16), "", 10, Muted);
-            join = MakeButton(cargo, new Rect(14, 169, 74, 24), "Add player", run.JoinCrew);
-            extract = MakeButton(cargo, new Rect(94, 169, 86, 24), "Extract [F]", run.Extract);
+            join = MakeButton(cargo, new Rect(14, 169, 74, 24), LobbyText.Get("Add player"), run.JoinCrew);
+            extract = MakeButton(cargo, new Rect(94, 169, 86, 24), LobbyText.Get("Extract [F]"), run.Extract);
             boost = MakeButton(cargo, new Rect(14, 198, 76, 21), "Boost", () => run.UseSpeedBoost(run.ViewedPlayer));
             fire = MakeButton(cargo, new Rect(94, 198, 86, 21), "Fire", () => run.FireBlaster(run.ViewedPlayer));
 
-            map = Card(canvasRect, $"FACILITY MAP   /   FLOOR {run.Floor}", Green);
+            map = Card(canvasRect, LobbyText.Format("FACILITY MAP / FLOOR {0}", run.Floor), Green);
             roomName = Label(map, new Rect(14, 29, 166, 19), "", 13, Paper, true);
             Box(map, new Rect(13, 53, 168, 92), new Color32(11, 14, 24, 255));
             markers = new (RectTransform, Image, Image, Image)[layout.RoomColumns, layout.RoomRows];
             BuildMap();
             Box(map, new Rect(14, 156, 5, 5), Gold);
-            Label(map, new Rect(23, 149, 34, 18), "You", 10, Muted);
+            Label(map, new Rect(23, 149, 34, 18), LobbyText.Get("You"), 10, Muted);
             Box(map, new Rect(59, 156, 5, 5), Green);
-            Label(map, new Rect(68, 149, 55, 18), "Truck", 10, Muted);
+            Label(map, new Rect(68, 149, 55, 18), LobbyText.Get("Truck"), 10, Muted);
             Label(map, new Rect(117, 149, 63, 18), $"#{seed}", 10, Muted, false, TextAnchor.MiddleRight);
-            partnerControls = Label(map, new Rect(14, 174, 166, 31), "P2  IJKL move  U grab  O / P rotate", 10, Muted);
+            partnerControls = Label(map, new Rect(14, 174, 166, 31), LobbyText.Get("P2  IJKL move  U grab  O / P rotate"), 10, Muted);
 
             var scrim = Box(canvasRect, default, new Color32(6, 8, 14, 217));
             scrim.gameObject.name = "Outcome overlay";
@@ -108,17 +112,17 @@ namespace HaulBots.Gameplay
 
             FacilityEconomy economy = run.Economy;
             shop = Panel(canvasRect, "Supply shop", 344, 259);
-            Label(shop, new Rect(14, 8, 315, 28), $"Floor {run.Floor} clear  /  Supply shop", 18, Gold, true);
+            Label(shop, new Rect(14, 8, 315, 28), LobbyText.Format("Floor {0} clear / Supply shop", run.Floor), 18, Gold, true);
             shopBalance = Label(shop, new Rect(14, 39, 315, 20), "", 13, Green);
             purchases = new[]
             {
-                ShopRow(68, "Speed boost   +35% for 10s", FacilityEconomy.BoostPrice, () => economy.BoostPacked, () => economy.BuyBoost()),
-                ShopRow(102, "Crew blaster   6 shared shots", FacilityEconomy.BlasterPrice, () => economy.BlasterPacked, () => economy.BuyBlaster()),
-                ShopRow(136, "Reinforced hull   +25 max hull", FacilityEconomy.HullPrice, () => economy.HasHull, () => economy.BuyHull()),
-                ShopRow(170, "Motor upgrade   +15% speed", FacilityEconomy.MotorPrice, () => economy.HasMotor, () => economy.BuyMotor())
+                ShopRow(68, LobbyText.Get("Speed boost   +35% for 10s"), FacilityEconomy.BoostPrice, () => economy.BoostPacked, () => economy.BuyBoost()),
+                ShopRow(102, LobbyText.Get("Crew blaster   6 shared shots"), FacilityEconomy.BlasterPrice, () => economy.BlasterPacked, () => economy.BuyBlaster()),
+                ShopRow(136, LobbyText.Get("Reinforced hull   +25 max hull"), FacilityEconomy.HullPrice, () => economy.HasHull, () => economy.BuyHull()),
+                ShopRow(170, LobbyText.Get("Motor upgrade   +15% speed"), FacilityEconomy.MotorPrice, () => economy.HasMotor, () => economy.BuyMotor())
             };
-            MakeButton(shop, new Rect(14, 218, 207, 27), "Start next floor", run.RestartOrContinue);
-            MakeButton(shop, new Rect(230, 218, 100, 27), "В меню", run.ReturnToMenu);
+            MakeButton(shop, new Rect(14, 218, 207, 27), LobbyText.Get("Start next floor"), run.RestartOrContinue);
+            MakeButton(shop, new Rect(230, 218, 100, 27), LobbyText.Get("В меню"), run.ReturnToMenu);
 
             outcome = Panel(canvasRect, "Floor result", 320, 166);
             outcomeAccent = Box(outcome, new Rect(1, 1, 318, 3), Green);
@@ -132,7 +136,7 @@ namespace HaulBots.Gameplay
                 else
                     run.RestartOrContinue();
             });
-            MakeButton(outcome, new Rect(202, 117, 102, 33), "В меню", run.ReturnToMenu);
+            MakeButton(outcome, new Rect(202, 117, 102, 33), LobbyText.Get("В меню"), run.ReturnToMenu);
 
             modal.SetActive(false);
             shop.gameObject.SetActive(false);
@@ -166,22 +170,22 @@ namespace HaulBots.Gameplay
             outcome.gameObject.SetActive(ended && !shopOpen);
             if (won && shopOpen)
             {
-                shopBalance.text = $"Payout  ${economy.Banked:N0}      Wallet  ${economy.Credits:N0}";
+                shopBalance.text = LobbyText.Format("Payout ${0:N0}    Wallet ${1:N0}", economy.Banked, economy.Credits);
                 foreach (var purchase in purchases)
                 {
                     bool owned = purchase.owned();
-                    purchase.label.text = owned ? "Purchased" : $"${purchase.price:N0}";
+                    purchase.label.text = owned ? LobbyText.Get("Purchased") : $"${purchase.price:N0}";
                     purchase.button.interactable = !owned && economy.Credits >= purchase.price;
                 }
             }
             else if (ended)
             {
                 outcomeAccent.color = outcomeTitle.color = won ? Green : Red;
-                outcomeTitle.text = won ? "Победа" : "Поражение";
-                outcomeSubtitle.text = won ? $"Этаж {run.Floor} пройден" : $"Экипаж погиб на этаже {run.Floor}";
-                outcomeDetails.text = won ? $"Добыча  ${economy.Banked:N0}  /  Квота  ${economy.Quota:N0}" :
-                    $"Лучший этаж  {economy.BestFloor}  /  Рекорд  ${economy.BestMoney:N0}";
-                outcomeAction.label.text = won ? "В магазин" : "Повторить этаж";
+                outcomeTitle.text = won ? LobbyText.Get("Победа") : LobbyText.Get("Поражение");
+                outcomeSubtitle.text = won ? LobbyText.Format("Floor {0} cleared", run.Floor) : LobbyText.Format("Crew lost on floor {0}", run.Floor);
+                outcomeDetails.text = won ? LobbyText.Format("Loot ${0:N0} / Quota ${1:N0}", economy.Banked, economy.Quota) :
+                    LobbyText.Format("Best floor {0} / Record ${1:N0}", economy.BestFloor, economy.BestMoney);
+                outcomeAction.label.text = won ? LobbyText.Get("В магазин") : LobbyText.Get("Повторить этаж");
             }
             else
                 RefreshGameplay(room, player);
@@ -193,21 +197,21 @@ namespace HaulBots.Gameplay
             quota.text = $"${economy.Banked:N0} / ${economy.Quota:N0}";
             quotaMeter.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
                 166f * Mathf.Clamp01(economy.Banked / (float)Mathf.Max(1, economy.Quota)));
-            status.text = economy.QuotaMet ? (run.CanExtract ? "Ready to extract" :
-                "Bring surviving crew to truck") : "Drop valuables on the truck pad";
+            status.text = economy.QuotaMet ? (run.CanExtract ? LobbyText.Get("Ready to extract") :
+                LobbyText.Get("Bring surviving crew to truck")) : LobbyText.Get("Drop valuables on the truck pad");
             GrabbableItem held = player.Grab.HeldItem;
             carrying.color = held != null ? Gold : Green;
-            carrying.text = held == null ? $"Wallet  ${economy.Credits:N0}" :
-                held.IsCargoCart ? "Cart  ·  Drop loot on the tray" : $"Carrying  ${held.SalePrice:N0}";
-            hullTitle.text = player.IsAlive ? "P1 HULL" : "P1 DOWN";
+            carrying.text = held == null ? LobbyText.Format("Wallet ${0:N0}", economy.Credits) :
+                held.IsCargoCart ? LobbyText.Get("Cart  ·  Drop loot on the tray") : LobbyText.Format("Carrying ${0:N0}", held.SalePrice);
+            hullTitle.text = player.IsAlive ? LobbyText.Get("P1 HULL") : LobbyText.Get("P1 DOWN");
             hull.text = $"{player.Health} / {player.MaxHealth}";
             hullMeter.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
                 166f * Mathf.Clamp01(player.Health / (float)Mathf.Max(1, player.MaxHealth)));
             bool hasPartner = run.Crew.Count > 1;
             partnerStatus.text = hasPartner ? (run.Crew[1].IsAlive ?
-                $"P2 hull {run.Crew[1].Health}   ·   Tab view" :
-                economy.QuotaMet ? "P2 down   ·   Return to truck" : "P2 down   ·   Reach quota") :
-                Application.isMobilePlatform ? "" : "E  Grab / Drop   Q / R  Rotate";
+                LobbyText.Format("P2 hull {0} · Tab view", run.Crew[1].Health) :
+                economy.QuotaMet ? LobbyText.Get("P2 down   ·   Return to truck") : LobbyText.Get("P2 down   ·   Reach quota")) :
+                Application.isMobilePlatform ? "" : LobbyText.Get("E  Grab / Drop   Q / R  Rotate");
             roomName.text = room;
             partnerControls.gameObject.SetActive(hasPartner);
 
@@ -224,9 +228,9 @@ namespace HaulBots.Gameplay
             boost.button.interactable = economy.BoostAvailable && viewed.IsAlive;
             fire.button.interactable = economy.Ammo > 0 && viewed.IsAlive;
             float boostRemaining = viewed.Controller.SpeedBoostRemaining;
-            boost.label.text = boostRemaining > 0f ? $"Boost {Mathf.CeilToInt(boostRemaining)}s" :
-                $"Boost [{(partnerViewed ? "N" : "B")}]";
-            fire.label.text = $"Fire [{(partnerViewed ? "H" : "G")}]  {economy.Ammo}";
+            boost.label.text = boostRemaining > 0f ? LobbyText.Format("Boost {0}s", Mathf.CeilToInt(boostRemaining)) :
+                LobbyText.Format("Boost [{0}]", partnerViewed ? "N" : "B");
+            fire.label.text = LobbyText.Format("Fire [{0}] {1}", partnerViewed ? "H" : "G", economy.Ammo);
         }
 
         internal void Visit(Vector2Int room)
@@ -343,10 +347,13 @@ namespace HaulBots.Gameplay
         }
 
         private (Button button, Text label, int price, Func<bool> owned) ShopRow(int y, string title,
-            int price, Func<bool> owned, Action buy)
+            int price, Func<bool> owned, Func<bool> buy)
         {
             Label(shop, new Rect(14, y, 216, 27), title, 12, Paper);
-            var control = MakeButton(shop, new Rect(240, y, 90, 27), $"${price:N0}", buy);
+            var control = MakeButton(shop, new Rect(240, y, 90, 27), $"${price:N0}", () =>
+            {
+                if (buy()) sound.PlayPurchase();
+            });
             control.button.gameObject.name = title;
             return (control.button, control.label, price, owned);
         }
@@ -365,7 +372,11 @@ namespace HaulBots.Gameplay
             colors.pressedColor = new Color32(74, 59, 113, 255);
             colors.disabledColor = new Color32(29, 34, 49, 255);
             button.colors = colors;
-            button.onClick.AddListener(() => click());
+            button.onClick.AddListener(() =>
+            {
+                sound.PlayUiClick();
+                click();
+            });
             Text caption = Label(background.rectTransform, new Rect(2, 0, rect.width - 4, rect.height),
                 title, rect.height >= 27f ? 14 : 11, Paper, true, TextAnchor.MiddleCenter);
             return (button, caption);
@@ -377,6 +388,9 @@ namespace HaulBots.Gameplay
             var label = Element(parent, "Label", rect).gameObject.AddComponent<Text>();
             label.font = font;
             label.fontSize = size;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = Mathf.Min(9, size);
+            label.resizeTextMaxSize = size;
             label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             label.alignment = alignment;
             label.color = color;

@@ -7,6 +7,9 @@ namespace HaulBots.Gameplay
 
     public sealed class FacilityEnemy : MonoBehaviour
     {
+        private const float SkullWarningDuration = .24f;
+        private float skullStrikeAt = -1f;
+
         private enum State { Patrol, Pursuit, Aim, Windup, Charge, Recover, Steal, Escape }
 
         private readonly List<Vector2Int> path = new List<Vector2Int>();
@@ -17,6 +20,11 @@ namespace HaulBots.Gameplay
         private FacilityEnemyAnimation animation;
         private FacilityEnemyAnimation.Clip currentClip;
         private float clipStartedAt;
+        private float nextMovementSound;
+        private float nextCry;
+        private AudioSource ghostVoice;
+        private AudioSource stealerVoice;
+        private float laughAt = float.PositiveInfinity;
         private float lastMovedAt = float.NegativeInfinity;
         private float attackPoseUntil;
         internal EnemyStats Stats { get; private set; }
@@ -45,6 +53,10 @@ namespace HaulBots.Gameplay
         {
             run = facility;
             kind = type;
+            if (kind == EnemyKind.Skull)
+                ghostVoice = run.Sound.CreateGhostVoice(gameObject);
+            else if (kind == EnemyKind.Stealer)
+                stealerVoice = run.Sound.CreateStealerVoice(gameObject);
             this.animation = animation;
             Stats = stats;
             chaseSpeed = difficulty.ChaseSpeed(stats, floor);
@@ -111,6 +123,15 @@ namespace HaulBots.Gameplay
 
         private void FixedUpdate()
         {
+            if (ghostVoice != null)
+                run.Sound.UpdateGhostVoice(ghostVoice, Position, run.EnemySoundGain(Position), state == State.Pursuit);
+            if (Time.time >= laughAt)
+            {
+                laughAt = float.PositiveInfinity;
+                if (stolen != null)
+                    run.Sound.PlayStealerLaugh(Position, run.EnemySoundGain(Position));
+            }
+
             if (fuse >= 0f)
             {
                 fuse = Mathf.Max(0f, fuse - Time.fixedDeltaTime);
@@ -141,6 +162,7 @@ namespace HaulBots.Gameplay
                         chargeDirection = (aim - Position).normalized;
                         state = State.Charge;
                         timer = Stats.chargeSeconds;
+                        run.Sound.PlayChargerDash(Position);
                     }
                     return;
                 case State.Charge:
@@ -184,6 +206,7 @@ namespace HaulBots.Gameplay
                 return;
             }
 
+            skullStrikeAt = -1f;
             if (state == State.Pursuit && (Time.time < forgetAt || fuse >= 0f))
             {
                 Navigate(lastKnown, chaseSpeed);
@@ -240,13 +263,29 @@ namespace HaulBots.Gameplay
             switch (kind)
             {
                 case EnemyKind.Skull:
-                    if (distance <= Stats.attackRange && Time.time >= attackAt)
+                    if (distance > Stats.attackRange)
+                    {
+                        skullStrikeAt = -1f;
+                        break;
+                    }
+
+                    if (Time.time < attackAt)
+                        break;
+
+                    if (skullStrikeAt < 0f)
+                    {
+                        run.Sound.PlayWarning(kind, Position);
+                        skullStrikeAt = Time.time + SkullWarningDuration;
+                    }
+
+                    if (Time.time >= skullStrikeAt)
                     {
                         target.Damage(Stats.damage);
+                        skullStrikeAt = -1f;
                         attackAt = Time.time + Stats.recoverySeconds;
                         attackPoseUntil = Time.time + animation.Get(EnemyPose.Attack).Duration;
                     }
-                    break;
+                    return;
                 case EnemyKind.Charger:
                     if (distance <= Stats.attackRange)
                     {
@@ -259,12 +298,18 @@ namespace HaulBots.Gameplay
                     if (fuse < 0f)
                     {
                         fuse = Stats.windupSeconds;
+                        run.Sound.PlayWarning(kind, Position);
                         run.ReportNoise(Position, Stats.actionNoiseRadius);
                     }
                     break;
                 case EnemyKind.Stealer:
                     if (distance <= Stats.attackRange && TrySteal())
                         return;
+                    if (Time.time >= nextCry)
+                    {
+                        run.Sound.PlayStealerCry(stealerVoice, Position, run.EnemySoundGain(Position));
+                        nextCry = Time.time + 2.25f;
+                    }
                     break;
             }
 
@@ -280,6 +325,7 @@ namespace HaulBots.Gameplay
             visual.color = new Color(1f, 0.67f, 0.35f);
             state = next;
             timer = duration;
+            run.Sound.PlayWarning(kind, Position);
         }
 
         private void Recover(float duration)
@@ -293,8 +339,16 @@ namespace HaulBots.Gameplay
         {
             Vector2 start = Position;
             Vector2 end = start + chargeDirection * (Stats.chargeSpeed * Time.fixedDeltaTime);
-            if (timer <= 0f || !run.CanTravel(start, end, Stats.navigationRadius))
+            if (timer <= 0f)
             {
+                Recover(Stats.recoverySeconds);
+                return;
+            }
+
+            if (!run.CanTravel(start, end, Stats.navigationRadius))
+            {
+                if (!run.IsClear(start, end, Stats.navigationRadius))
+                    run.Sound.PlayChargerCrash(start);
                 Recover(Stats.recoverySeconds);
                 return;
             }
@@ -332,6 +386,9 @@ namespace HaulBots.Gameplay
 
             Face(target.Position - Position);
             state = State.Steal;
+            stealerVoice.Stop();
+            laughAt = Time.time + .5f;
+            run.Sound.PlaySteal(Position, run.EnemySoundGain(Position));
             timer = animation.Get(EnemyPose.Steal).Duration;
             return true;
         }
@@ -346,6 +403,8 @@ namespace HaulBots.Gameplay
                 return;
 
             run.SpawnSoul(Position);
+            run.Sound.PlayEnemyDeath(kind, Position);
+
             gameObject.SetActive(false);
             Destroy(gameObject);
         }
@@ -367,7 +426,11 @@ namespace HaulBots.Gameplay
             }
         }
 
-        private void OnDisable() => DropLoot();
+        private void OnDisable()
+        {
+            laughAt = float.PositiveInfinity;
+            DropLoot();
+        }
 
         private void DropLoot()
         {
@@ -436,6 +499,13 @@ namespace HaulBots.Gameplay
                 Face(next - Position);
                 transform.position = next;
                 lastMovedAt = Time.time;
+                if (kind != EnemyKind.Skull && Time.time >= nextMovementSound)
+                {
+                    bool fast = state == State.Pursuit || state == State.Escape;
+                    nextMovementSound = Time.time + (fast ? .28f : .58f);
+                    run.Sound.PlayEnemyMovement(kind, fast, state == State.Escape && stolen != null,
+                        next, run.EnemySoundGain(next));
+                }
             }
         }
 

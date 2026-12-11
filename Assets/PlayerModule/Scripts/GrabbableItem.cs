@@ -160,6 +160,7 @@ public sealed class GrabbableItem : MonoBehaviour
         if (IsCargoCart)
             light.maximumLinearVelocity = 8f;
     }
+    public event Action Grabbed;
     public event Action Dropped;
     public bool IsHeld => HolderCount > 0;
     public int HolderCount
@@ -299,6 +300,7 @@ public sealed class GrabbableItem : MonoBehaviour
                 : heavy.linearDamping;
         if (logGrabEvents)
             Debug.Log($"[{holder.name}] grab accepted; item={name}, holders={currentHolderCount}", this);
+        Grabbed?.Invoke();
         return true;
     }
 

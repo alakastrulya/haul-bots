@@ -9,6 +9,8 @@ namespace HaulBots.Networking
         int settingsTab;
         AudioSource uiAudio;
         AudioClip uiClick;
+        AudioSource menuAudio;
+        AudioClip menuMusic;
 
         void SetSettingsOpen(bool value)
         {
@@ -20,17 +22,21 @@ namespace HaulBots.Networking
         {
             uiAudio = gameObject.AddComponent<AudioSource>();
             uiAudio.playOnAwake = false; uiAudio.spatialBlend = 0;
-            const int samples = 1920;
-            var data = new float[samples];
-            for (int i = 0; i < samples; i++)
-            {
-                float t = i / 48000f;
-                float envelope = Mathf.Sin(Mathf.PI * i / samples) * Mathf.Exp(-90 * t);
-                data[i] = .22f * envelope * (Mathf.Sin(2 * Mathf.PI * 920 * t) + .35f * Mathf.Sin(2 * Mathf.PI * 1460 * t));
-            }
-            uiClick = AudioClip.Create("Lobby UI click", samples, 1, 48000, false);
-            uiClick.SetData(data, 0);
+            uiClick = Resources.Load<AudioClip>("Audio/Foley/UiClick");
+            menuMusic = Resources.Load<AudioClip>("Audio/Foley/MenuMusic");
+            menuAudio = gameObject.AddComponent<AudioSource>();
+            menuAudio.playOnAwake = false;
+            menuAudio.loop = true;
+            menuAudio.clip = menuMusic;
+            GamePreferences.Changed += ApplyMenuVolume;
+            ApplyMenuVolume();
+            menuAudio.Play();
         }
+        void ApplyMenuVolume()
+        {
+            menuAudio.volume = .26f * GamePreferences.BackgroundVolume;
+        }
+
         void PlayUiClick()
         {
             if (uiAudio != null && uiClick != null && GamePreferences.UiVolume > 0)
@@ -62,14 +68,15 @@ namespace HaulBots.Networking
                     value => { LobbyText.Set((LobbyLanguage)value); dirty = true; });
                 SettingToggle(panel, "KeepAwake", "Не выключать экран", "Экран остаётся включённым во время игры", 382, available, GamePreferences.KeepAwake,
                     () => { GamePreferences.SetKeepAwake(!GamePreferences.KeepAwake); dirty = true; });
-                Label(panel, T("Меню доступно в комнате и после начала смены"), 32, 552, available, 64, 22, Muted);
+                Label(panel, T("Настройки сохраняются на время смены"), 32, 552, available, 64, 22, Muted);
             }
             else if (settingsTab == 1)
             {
-                VolumeSlider(panel, "MasterVolume", "Общая громкость", 232, available, GamePreferences.MasterVolume, GamePreferences.SetMasterVolume);
-                VolumeSlider(panel, "UiVolume", "Звуки интерфейса", 374, available, GamePreferences.UiVolume, GamePreferences.SetUiVolume);
-                Button(panel, "PreviewSound", T("Проверить звук"), 32, 538, available, 64, Gold, () => { });
-                Label(panel, T("Общая громкость влияет на все звуки игры"), 32, 618, available, 50, 21, Muted);
+                VolumeSlider(panel, "MasterVolume", "Общая громкость", 216, available, GamePreferences.MasterVolume, GamePreferences.SetMasterVolume);
+                VolumeSlider(panel, "EffectsVolume", "Игровые эффекты", 314, available, GamePreferences.EffectsVolume, GamePreferences.SetEffectsVolume);
+                VolumeSlider(panel, "BackgroundVolume", "Музыка и фон", 412, available, GamePreferences.BackgroundVolume, GamePreferences.SetBackgroundVolume);
+                VolumeSlider(panel, "UiVolume", "Звуки интерфейса", 510, available, GamePreferences.UiVolume, GamePreferences.SetUiVolume);
+                Button(panel, "PreviewSound", T("Проверить звук"), 32, 622, available, 56, Gold, () => { });
             }
             else
             {
@@ -113,7 +120,7 @@ namespace HaulBots.Networking
             Label(p, T(title), 32, y, width - 130, 36, 24, White, true);
             var number = Label(p, Mathf.RoundToInt(value * 100) + "%", width - 78, y, 110, 36, 24, Mint, true);
             number.alignment = TextAnchor.MiddleRight;
-            var r = Box(p, id, 32, y + 52, width, 60, new Color(0, 0, 0, 0));
+            var r = Box(p, id, 32, y + 36, width, 60, new Color(0, 0, 0, 0));
             r.GetComponent<Image>().raycastTarget = true;
             var slider = r.gameObject.AddComponent<Slider>();
             Box(r, "Track", 0, 24, width, 12, Ink);
