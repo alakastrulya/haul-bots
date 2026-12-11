@@ -275,6 +275,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrabbableItem
   weightCategory: 0
+  salePrice: 1500
   tintSpriteByWeight: 0
   light:
     mass: 1.5
