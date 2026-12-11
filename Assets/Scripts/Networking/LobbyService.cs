@@ -11,6 +11,8 @@ using Unity.Services.Relay.Models;
 
 namespace HaulBots.Networking
 {
+    public enum CrewPingKind { ComeHere, Danger, NeedHelp }
+
     // Prototype direct-connect lobby. All public events are raised by Tick on Unity's main thread.
     public sealed class LobbyService : IDisposable
     {
@@ -18,6 +20,9 @@ namespace HaulBots.Networking
         public const int MaxPlayers = 4;
         public event Action Changed;
         public event Action MatchStarted;
+        public event Action<string, CrewPingKind> CrewPingReceived;
+        readonly Dictionary<int, float> lastCrewPing = new Dictionary<int, float>();
+        float nextCrewPing;
 
         public string RoomCode { get; private set; } = "";
         string error = "";
@@ -216,7 +221,7 @@ namespace HaulBots.Networking
                     });
                 }
                 catch (ObjectDisposedException) { break; }
-                catch (Exception e) { if (!token.IsCancellationRequested) Post(() => { Error = e.Message; Changed?.Invoke(); }); }
+                catch (Exception e) { if (!token.IsCancellationRequested) Post(() => { LastErrorDetail = e.Message; Error = "Подключение не удалось. Проверь адрес и сеть."; Changed?.Invoke(); }); }
             }
         }
 
@@ -252,6 +257,11 @@ namespace HaulBots.Networking
                     Send(peer, "WELCOME|" + peer.Id);
                     BroadcastState();
                 }
+                else if (parts[0] == "CREW_PING" && parts.Length == 2 && Started && peer.Id != 0 &&
+                    TryReadPingKind(parts[1], out CrewPingKind requestedKind))
+                {
+                    RelayCrewPing(peer.Id, requestedKind);
+                }
                 else if (parts[0] == "READY" && peer.Id != 0 && parts.Length == 2)
                 {
                     var player = Players.Find(p => p.Id == peer.Id);
@@ -261,7 +271,7 @@ namespace HaulBots.Networking
             else
             {
                 if (parts[0] == "WELCOME" && parts.Length == 2 && int.TryParse(parts[1], out var id)) { localId = id; IsConnecting = false; IsConnected = true; Error = ""; Changed?.Invoke(); }
-                else if (parts[0] == "REJECT" && parts.Length == 2) { Error = parts[1] == "bad_code" ? "Неверный код комнаты" : parts[1] == "unavailable" ? "Комната недоступна" : parts[1]; CloseTransport(); Changed?.Invoke(); }
+                else if (parts[0] == "REJECT" && parts.Length == 2) { Error = parts[1] == "bad_code" ? "Неверный код комнаты" : "Комната недоступна"; CloseTransport(); Changed?.Invoke(); }
                 else if (parts[0] == "STATE" && parts.Length >= 2)
                 {
                     Players.Clear();
@@ -273,8 +283,61 @@ namespace HaulBots.Networking
                     }
                     Changed?.Invoke();
                 }
-                else if (parts[0] == "START") { Started = true; MatchStarted?.Invoke(); Changed?.Invoke(); }
+                else if (parts[0] == "CREW_PING" && parts.Length == 3 && Started &&
+                    int.TryParse(parts[1], out int senderId) && TryReadPingKind(parts[2], out CrewPingKind receivedKind))
+                {
+                    ReceiveCrewPing(senderId, receivedKind);
+                }
+                else if (parts[0] == "START" && !Started) { Started = true; MatchStarted?.Invoke(); Changed?.Invoke(); }
             }
+        }
+
+        public bool SendCrewPing(CrewPingKind kind)
+        {
+            if (!Started || !IsConnected || !Enum.IsDefined(typeof(CrewPingKind), kind) || Time.unscaledTime < nextCrewPing)
+                return false;
+
+            nextCrewPing = Time.unscaledTime + 1.5f;
+            if (IsHost)
+                RelayCrewPing(localId, kind);
+            else if (server != null)
+                Send(server, "CREW_PING|" + (int)kind);
+            else
+                return false;
+
+            return true;
+        }
+
+        static bool TryReadPingKind(string text, out CrewPingKind kind)
+        {
+            bool parsed = int.TryParse(text, out int value);
+            kind = (CrewPingKind)value;
+            return parsed && Enum.IsDefined(typeof(CrewPingKind), kind);
+        }
+
+        void RelayCrewPing(int senderId, CrewPingKind kind)
+        {
+            if (!Players.Exists(player => player.Id == senderId))
+                return;
+
+            float now = Time.unscaledTime;
+            if (lastCrewPing.TryGetValue(senderId, out float previous) && now - previous < 1.25f)
+                return;
+
+            lastCrewPing[senderId] = now;
+            foreach (var recipient in peers)
+                if (recipient.Id != 0 && recipient.Id != senderId)
+                    Send(recipient, "CREW_PING|" + senderId + "|" + (int)kind);
+
+            if (senderId != localId)
+                ReceiveCrewPing(senderId, kind);
+        }
+
+        void ReceiveCrewPing(int senderId, CrewPingKind kind)
+        {
+            var sender = Players.Find(player => player.Id == senderId);
+            if (sender != null && senderId != localId)
+                CrewPingReceived?.Invoke(sender.Name, kind);
         }
 
         public void SetReady(bool ready)
@@ -325,13 +388,15 @@ namespace HaulBots.Networking
         static string Clean(string value)
         {
             value = (value ?? "").Trim().Replace("|", "").Replace("\n", "").Replace("\r", "");
-            return value.Length == 0 ? "Игрок" : value.Substring(0, Math.Min(value.Length, 20));
+            return value.Length == 0 ? "Player" : value.Substring(0, Math.Min(value.Length, 20));
         }
         static string Encode(string value) { return Convert.ToBase64String(Encoding.UTF8.GetBytes(value)); }
-        static string Decode(string value) { try { return Encoding.UTF8.GetString(Convert.FromBase64String(value)); } catch { return "Игрок"; } }
+        static string Decode(string value) { try { return Encoding.UTF8.GetString(Convert.FromBase64String(value)); } catch { return "Player"; } }
 
         public void Close()
         {
+            lastCrewPing.Clear();
+            nextCrewPing = 0f;
             CloseTransport(); Players.Clear(); RoomCode = Error = LastErrorDetail = ""; IsInternet = false; Started = false; IsHost = false; nextId = localId = 0; Changed?.Invoke();
         }
         void CloseTransport()
