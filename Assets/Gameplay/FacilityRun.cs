@@ -20,6 +20,7 @@ namespace HaulBots.Gameplay
         private struct EnemyArt
         {
             public EnemyKind kind;
+            public EnemyStats stats;
             public Texture2D sheet;
             public float pixelsPerUnit;
             [Range(0, 230)] public int minimumAlpha;
@@ -187,6 +188,12 @@ namespace HaulBots.Gameplay
                 if (artIndex < 0)
                     continue;
                 EnemyArt art = enemies[artIndex];
+                if (art.stats == null)
+                {
+                    Debug.LogError($"Assign an Enemy Stats asset for {kind} in the Facility scene.", this);
+                    continue;
+                }
+
                 var enemy = new GameObject(art.kind.ToString());
                 enemy.transform.SetParent(transform, false);
                 enemy.transform.position = center + Vector2.left * 1.5f;
@@ -198,7 +205,7 @@ namespace HaulBots.Gameplay
                     animations.Add(kind, animation);
                 }
                 FacilityEnemy spawned = enemy.AddComponent<FacilityEnemy>();
-                spawned.Initialize(this, art.kind, animation, center + Vector2.right * 1.5f, difficulty, floor);
+                spawned.Initialize(this, art.kind, animation, center + Vector2.right * 1.5f, art.stats, difficulty, floor);
                 enemiesInRun.Add(spawned);
             }
 
@@ -638,11 +645,16 @@ namespace HaulBots.Gameplay
             SpriteRenderer shot = Draw(transform, "Shot", circle, position, Vector2.one * 0.18f,
                 crewShot ? new Color(0.5f, 0.93f, 1f) : new Color(1f, 0.78f, 0.35f), 8);
             var filter = new ContactFilter2D { useTriggers = true };
-            for (float elapsed = 0; elapsed < 0.65f; elapsed += Time.fixedDeltaTime)
+            EnemyStats stats = crewShot ? null : shooter.Stats;
+            float speed = crewShot ? 13f : stats.projectileSpeed;
+            float lifetime = crewShot ? 0.65f : stats.projectileLifetime;
+            float radius = crewShot ? 0.09f : stats.projectileRadius;
+            int damage = crewShot ? 30 : stats.damage;
+            for (float elapsed = 0; elapsed < lifetime; elapsed += Time.fixedDeltaTime)
             {
-                float distance = 13f * Time.fixedDeltaTime;
-                Physics2D.CircleCast(position, 0.09f, direction, filter, shotHits, distance);
-                if (TryHitShotTarget(shooter, crewShot))
+                float distance = speed * Time.fixedDeltaTime;
+                Physics2D.CircleCast(position, radius, direction, filter, shotHits, distance);
+                if (TryHitShotTarget(shooter, crewShot, damage))
                     break;
 
                 position += direction * distance;
@@ -653,7 +665,7 @@ namespace HaulBots.Gameplay
             Destroy(shot.gameObject);
         }
 
-        private bool TryHitShotTarget(FacilityEnemy shooter, bool crewShot)
+        private bool TryHitShotTarget(FacilityEnemy shooter, bool crewShot, int damage)
         {
             // CircleCast returns contacts from nearest to farthest.
             foreach (RaycastHit2D hit in shotHits)
@@ -664,14 +676,14 @@ namespace HaulBots.Gameplay
 
                 if (collider.TryGetComponent(out FacilityEnemy enemy) && enemy != shooter)
                 {
-                    enemy.TakeShot(crewShot ? 30 : difficulty.oldManDamage);
+                    enemy.TakeShot(damage);
                     return true;
                 }
 
                 CrewHealth player = collider.GetComponentInParent<CrewHealth>();
                 if (player != null && !crewShot)
                 {
-                    player.Damage(difficulty.oldManDamage);
+                    player.Damage(damage);
                     return true;
                 }
 
@@ -684,8 +696,9 @@ namespace HaulBots.Gameplay
 
         internal void Explode(FacilityEnemy source, Vector2 position, FacilityEnemyAnimation.Clip animation)
         {
-            float radius = difficulty.bangerBlastRadius;
-            ReportNoise(position, difficulty.bangerBlastNoiseRadius);
+            EnemyStats stats = source.Stats;
+            float radius = stats.blastRadius;
+            ReportNoise(position, stats.blastNoiseRadius);
             SpriteRenderer blast = Draw(transform, "Blast", circle, position, Vector2.one * (radius * 2f),
                 new Color(1f, 0.35f, 0.15f, 0.55f), 8);
             Destroy(blast.gameObject, 0.24f);
@@ -694,7 +707,7 @@ namespace HaulBots.Gameplay
             {
                 if (player != null && player.IsAlive && Vector2.Distance(position, player.Position) <= radius &&
                     IsClear(position, player.Position))
-                    player.Damage(difficulty.bangerBlastDamage);
+                    player.Damage(stats.damage);
             }
             foreach (FacilityEnemy enemy in enemiesInRun)
             {
@@ -703,7 +716,7 @@ namespace HaulBots.Gameplay
 
                 Vector2 target = enemy.transform.position;
                 if (Vector2.Distance(position, target) <= radius && IsClear(position, target))
-                    enemy.TakeShot(difficulty.bangerBlastDamage);
+                    enemy.TakeShot(stats.damage);
             }
         }
 

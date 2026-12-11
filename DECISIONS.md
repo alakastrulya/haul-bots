@@ -200,6 +200,14 @@ I used Codex to help implement and test my enemy designs and the procedural faci
 
 **Checked** — Codex used an isolated Unity profile to verify the opening Skull, room connectivity and difficulty from floor 1 through 40, same-seed resume and retry, and the reset after a crew wipe. The deepest floor and extracted-money records survived the reset.
 
+### 7. Give each enemy its own Stats asset
+
+- **Asked** — Follow the Assignment 11 data-assets guide and move each enemy's speed, damage, hull, and ranges into a ScriptableObject.
+- **What went wrong** — The previous version put most enemy tuning in the shared facility difficulty asset. That made the individual enemy values harder to find, and hitbox, navigation, and projectile values still lived in code.
+- **How I noticed** — The assignment called for enemy Stats assets, so I compared it with where Enemy AI got its values.
+- **What I changed** — With Codex, set up [EnemyStats.cs](Assets/Gameplay/EnemyStats.cs) and one asset per enemy. The scene binds each enemy's art to its Stats asset. The loader still applies floor scaling to the asset's base hull and chase speed, and each spawned enemy tracks its current hull separately.
+- **Checked** — Unity Play Mode spawned all five types with their assigned assets. Editing the Skull asset changed its hull and chase speed on floor 5, with the floor bonuses still applied.
+
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
 Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
 

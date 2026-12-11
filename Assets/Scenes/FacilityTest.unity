@@ -1295,6 +1295,7 @@ MonoBehaviour:
   - {fileID: 1785415241463084753, guid: 2b68f825c2ed2485caffb8d121cc10e9, type: 3}
   enemies:
   - kind: 0
+    stats: {fileID: 11400000, guid: a9a992334afa4760b3b33078ee460618, type: 2}
     sheet: {fileID: 2800000, guid: 56cf6363bf64d9044bb2f2332c2c461e, type: 3}
     pixelsPerUnit: 202
     strips:
@@ -1339,6 +1340,7 @@ MonoBehaviour:
       framesPerSecond: 5
       loop: 0
   - kind: 1
+    stats: {fileID: 11400000, guid: cf2f6300666c4cddafbae4e2335e49f3, type: 2}
     sheet: {fileID: 2800000, guid: 3f0f568b037e0ca4ba4f06f8a8845492, type: 3}
     pixelsPerUnit: 178
     minimumAlpha: 128
@@ -1385,6 +1387,7 @@ MonoBehaviour:
       framesPerSecond: 12
       loop: 0
   - kind: 2
+    stats: {fileID: 11400000, guid: bba1116f4a4e49e4ba422bb959685bc1, type: 2}
     sheet: {fileID: 2800000, guid: ddccdf11062fb5641b556e92d0d611a6, type: 3}
     pixelsPerUnit: 129
     minimumAlpha: 102
@@ -1451,6 +1454,7 @@ MonoBehaviour:
       framesPerSecond: 6
       loop: 0
   - kind: 3
+    stats: {fileID: 11400000, guid: fb5c5f987e974ccf9f59d6619f33622c, type: 2}
     sheet: {fileID: 2800000, guid: fc7890c2a4a447d41907c812b968eecf, type: 3}
     pixelsPerUnit: 189
     strips:
@@ -1505,6 +1509,7 @@ MonoBehaviour:
       framesPerSecond: 10
       loop: 0
   - kind: 4
+    stats: {fileID: 11400000, guid: dbe2a6ae4c78422788a15c6898f66e0d, type: 2}
     sheet: {fileID: 2800000, guid: d50d60e3c1497a24ebce29056a0f7a26, type: 3}
     pixelsPerUnit: 124
     minimumAlpha: 213

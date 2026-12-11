@@ -19,7 +19,7 @@ namespace HaulBots.Gameplay
         private float clipStartedAt;
         private float lastMovedAt = float.NegativeInfinity;
         private float attackPoseUntil;
-        private FacilityDifficulty difficulty;
+        internal EnemyStats Stats { get; private set; }
         private float chaseSpeed;
         private TextMesh countdown;
         private CrewHealth target;
@@ -41,20 +41,20 @@ namespace HaulBots.Gameplay
         private bool headingHome;
 
         internal void Initialize(FacilityRun facility, EnemyKind type, FacilityEnemyAnimation animation,
-            Vector2 patrolPoint, FacilityDifficulty difficulty, int floor)
+            Vector2 patrolPoint, EnemyStats stats, FacilityDifficulty difficulty, int floor)
         {
             run = facility;
             kind = type;
             this.animation = animation;
-            this.difficulty = difficulty;
-            chaseSpeed = difficulty.ChaseSpeed(type, floor);
-            hull = difficulty.EnemyHull(floor);
+            Stats = stats;
+            chaseSpeed = difficulty.ChaseSpeed(stats, floor);
+            hull = difficulty.EnemyHull(stats, floor);
             home = transform.position;
             patrol = patrolPoint;
             Sprite sprite = animation.Get(EnemyPose.Idle).FrameAt(0f);
             visual = run.Draw(transform, "Sprite", sprite, Vector2.zero, sprite.bounds.size, Color.white, 3);
             var hitbox = gameObject.AddComponent<CircleCollider2D>();
-            hitbox.radius = 0.36f;
+            hitbox.radius = Stats.hitboxRadius;
             hitbox.isTrigger = true;
             if (kind == EnemyKind.Banger)
             {
@@ -132,7 +132,7 @@ namespace HaulBots.Gameplay
                     {
                         run.Fire(this, Position, (aim - Position).normalized);
                         attackPoseUntil = Time.time + animation.Get(EnemyPose.Attack).Duration;
-                        Recover(difficulty.oldManRecoverySeconds);
+                        Recover(Stats.recoverySeconds);
                     }
                     return;
                 case State.Windup:
@@ -140,7 +140,7 @@ namespace HaulBots.Gameplay
                     {
                         chargeDirection = (aim - Position).normalized;
                         state = State.Charge;
-                        timer = difficulty.chargeSeconds;
+                        timer = Stats.chargeSeconds;
                     }
                     return;
                 case State.Charge:
@@ -159,7 +159,7 @@ namespace HaulBots.Gameplay
                     if (timer <= 0f)
                     {
                         state = State.Escape;
-                        timer = difficulty.stealerEscapeSeconds;
+                        timer = Stats.escapeSeconds;
                     }
                     return;
             }
@@ -168,9 +168,9 @@ namespace HaulBots.Gameplay
             if (kind == EnemyKind.OldMan)
             {
                 if (run.TryHear(Position, ref heardThrough, out Vector2 noise))
-                    BeginAttack(State.Aim, difficulty.oldManAimSeconds, noise);
+                    BeginAttack(State.Aim, Stats.windupSeconds, noise);
                 else if (detected != null)
-                    BeginAttack(State.Aim, difficulty.oldManAimSeconds, detected.Position);
+                    BeginAttack(State.Aim, Stats.windupSeconds, detected.Position);
                 return;
             }
 
@@ -178,7 +178,7 @@ namespace HaulBots.Gameplay
             {
                 target = detected;
                 lastKnown = target.Position;
-                forgetAt = Time.time + difficulty.pursuitMemorySeconds;
+                forgetAt = Time.time + Stats.pursuitMemorySeconds;
                 state = State.Pursuit;
                 AttackOrChase();
                 return;
@@ -195,7 +195,7 @@ namespace HaulBots.Gameplay
             if (Vector2.Distance(Position, destination) < 0.12f)
                 headingHome = !headingHome;
             else
-                Navigate(destination, difficulty.PatrolSpeed);
+                Navigate(destination, Stats.patrolSpeed);
         }
 
         private CrewHealth Detect()
@@ -214,10 +214,10 @@ namespace HaulBots.Gameplay
 
                 bool clear = run.IsClear(Position, player.Position);
                 bool detects = kind == EnemyKind.OldMan
-                    ? (clear && distance <= difficulty.oldManSenseRange) ||
-                      (distance <= (clear ? difficulty.oldManFootstepRange : difficulty.oldManMuffledFootstepRange) &&
+                    ? (clear && distance <= Stats.proximityRange) ||
+                      (distance <= (clear ? Stats.footstepRange : Stats.muffledFootstepRange) &&
                        player.Controller.ActualMovementDirection != Vector2.zero)
-                    : distance <= difficulty.SightRange && clear;
+                    : distance <= Stats.sightRange && clear;
                 if (detects)
                 {
                     nearest = player;
@@ -240,30 +240,30 @@ namespace HaulBots.Gameplay
             switch (kind)
             {
                 case EnemyKind.Skull:
-                    if (distance <= difficulty.skullAttackRange && Time.time >= attackAt)
+                    if (distance <= Stats.attackRange && Time.time >= attackAt)
                     {
-                        target.Damage(difficulty.skullDamage);
-                        attackAt = Time.time + difficulty.skullAttackCooldown;
+                        target.Damage(Stats.damage);
+                        attackAt = Time.time + Stats.recoverySeconds;
                         attackPoseUntil = Time.time + animation.Get(EnemyPose.Attack).Duration;
                     }
                     break;
                 case EnemyKind.Charger:
-                    if (distance <= difficulty.chargeTriggerRange)
+                    if (distance <= Stats.attackRange)
                     {
-                        BeginAttack(State.Windup, difficulty.ChargeWindupSeconds, lastKnown);
-                        run.ReportNoise(Position, difficulty.chargeNoiseRadius);
+                        BeginAttack(State.Windup, Stats.windupSeconds, lastKnown);
+                        run.ReportNoise(Position, Stats.actionNoiseRadius);
                         return;
                     }
                     break;
                 case EnemyKind.Banger:
                     if (fuse < 0f)
                     {
-                        fuse = difficulty.BangerFuseSeconds;
-                        run.ReportNoise(Position, difficulty.bangerFuseNoiseRadius);
+                        fuse = Stats.windupSeconds;
+                        run.ReportNoise(Position, Stats.actionNoiseRadius);
                     }
                     break;
                 case EnemyKind.Stealer:
-                    if (distance <= difficulty.stealRange && TrySteal())
+                    if (distance <= Stats.attackRange && TrySteal())
                         return;
                     break;
             }
@@ -292,21 +292,21 @@ namespace HaulBots.Gameplay
         private void Charge()
         {
             Vector2 start = Position;
-            Vector2 end = start + chargeDirection * (difficulty.chargeSpeed * Time.fixedDeltaTime);
-            if (timer <= 0f || !run.CanTravel(start, end, 0.34f))
+            Vector2 end = start + chargeDirection * (Stats.chargeSpeed * Time.fixedDeltaTime);
+            if (timer <= 0f || !run.CanTravel(start, end, Stats.navigationRadius))
             {
-                Recover(difficulty.chargeRecoverySeconds);
+                Recover(Stats.recoverySeconds);
                 return;
             }
 
             transform.position = end;
             foreach (CrewHealth player in run.Crew)
             {
-                if (player != null && player.IsAlive && FacilityRun.DistanceToSegment(player.Position, start, end) < difficulty.chargeHitRadius &&
+                if (player != null && player.IsAlive && FacilityRun.DistanceToSegment(player.Position, start, end) < Stats.chargeHitRadius &&
                     run.IsClear(end, player.Position))
                 {
-                    player.Damage(difficulty.chargeDamage);
-                    Recover(difficulty.chargeRecoverySeconds);
+                    player.Damage(Stats.damage);
+                    Recover(Stats.recoverySeconds);
                     return;
                 }
             }
@@ -354,16 +354,16 @@ namespace HaulBots.Gameplay
         {
             if (stolen == null)
             {
-                Recover(1f);
+                Recover(Stats.missingLootRecoverySeconds);
                 return;
             }
 
-            Navigate(home, difficulty.stealerEscapeSpeed);
+            Navigate(home, Stats.escapeSpeed);
             stolen.transform.position = Position;
             if (Vector2.Distance(Position, home) <= 0.16f || timer <= 0f)
             {
                 DropLoot();
-                Recover(difficulty.stealerRecoverySeconds);
+                Recover(Stats.recoverySeconds);
             }
         }
 
@@ -385,13 +385,13 @@ namespace HaulBots.Gameplay
             stolen.Body.position = Position;
             stolen.Body.simulated = true;
             if (run != null && run.isActiveAndEnabled)
-                run.ReportNoise(Position, 5f);
+                run.ReportNoise(Position, Stats.dropNoiseRadius);
             stolen = null;
         }
 
         private void Navigate(Vector2 destination, float speed)
         {
-            if (run.CanTravel(Position, destination, 0.34f))
+            if (run.CanTravel(Position, destination, Stats.navigationRadius))
             {
                 path.Clear();
                 waypoint = 0;
@@ -431,7 +431,7 @@ namespace HaulBots.Gameplay
         private void MoveToward(Vector2 point, float speed)
         {
             Vector2 next = Vector2.MoveTowards(Position, point, speed * Time.fixedDeltaTime);
-            if (next != Position && run.CanTravel(Position, next, 0.34f))
+            if (next != Position && run.CanTravel(Position, next, Stats.navigationRadius))
             {
                 Face(next - Position);
                 transform.position = next;
