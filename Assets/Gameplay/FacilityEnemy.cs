@@ -236,7 +236,7 @@ namespace HaulBots.Gameplay
         private static bool CanSteal(CrewHealth player)
         {
             GrabbableItem item = player.Grab.HeldItem;
-            return item != null && !item.IsCargoCart && item.HolderCount == 1;
+            return item != null && item.HolderCount == 1;
         }
 
         private void AttackOrChase()
@@ -307,7 +307,7 @@ namespace HaulBots.Gameplay
             transform.position = end;
             foreach (CrewHealth player in run.Crew)
             {
-                if (player != null && player.IsAlive && FacilityRun.DistanceToSegment(player.Position, start, end) < 0.78f &&
+                if (player != null && player.isActiveAndEnabled && FacilityRun.DistanceToSegment(player.Position, start, end) < 0.78f &&
                     run.IsClear(end, player.Position))
                 {
                     player.Damage(65);
@@ -350,7 +350,6 @@ namespace HaulBots.Gameplay
             if (hull > 0)
                 return;
 
-            run.SpawnSoul(Position);
             gameObject.SetActive(false);
             Destroy(gameObject);
         }
