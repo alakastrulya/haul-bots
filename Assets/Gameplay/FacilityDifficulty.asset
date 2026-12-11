@@ -22,41 +22,7 @@ MonoBehaviour:
   openingQuotaShare: 0.2
   maximumQuotaShare: 0.85
   floorsToMaximumQuota: 6
-  openingEnemyHull: 60
   extraHullPerFloor: 4
-  patrolSpeed: 1.35
-  skullChaseSpeed: 2.4
-  chargerChaseSpeed: 3.6
-  bangerChaseSpeed: 4.3
-  stealerChaseSpeed: 4.7
   chaseSpeedGainPerFloor: 0.035
   maximumChaseMultiplier: 1.45
-  sightRange: 7
-  chargeWindupSeconds: 0.7
-  bangerFuseSeconds: 3
-  pursuitMemorySeconds: 3
-  oldManSenseRange: 1.15
-  oldManFootstepRange: 6
-  oldManMuffledFootstepRange: 2.3
-  oldManAimSeconds: 0.35
-  oldManRecoverySeconds: 1.1
-  oldManDamage: 30
-  skullAttackRange: 0.9
-  skullAttackCooldown: 1
-  skullDamage: 100
-  chargeTriggerRange: 5.5
-  chargeSeconds: 0.7
-  chargeSpeed: 12
-  chargeHitRadius: 0.78
-  chargeRecoverySeconds: 1
-  chargeDamage: 65
-  chargeNoiseRadius: 7
-  bangerBlastRadius: 2.5
-  bangerBlastDamage: 100
-  bangerFuseNoiseRadius: 6
-  bangerBlastNoiseRadius: 9
-  stealRange: 1
-  stealerEscapeSeconds: 8
-  stealerEscapeSpeed: 4.5
-  stealerRecoverySeconds: 2
   introductionOrder: 0100000004000000000000000200000003000000
