@@ -47,7 +47,6 @@ public sealed class GrabbableItem : MonoBehaviour
     private const int MaximumHolders = 2;
 
     [SerializeField] private WeightCategory weightCategory = WeightCategory.Medium;
-    [SerializeField, Min(1)] private int salePrice = 100;
     [SerializeField] private bool tintSpriteByWeight = true;
     [SerializeField] private WeightProfile light = new WeightProfile
     {
@@ -134,20 +133,6 @@ public sealed class GrabbableItem : MonoBehaviour
     }
 
     public WeightCategory Category => weightCategory;
-    public int SalePrice => salePrice;
-    public bool IsCargoCart { get; private set; }
-    public Collider2D CartHandle { get; private set; }
-
-    public void ConfigureFacilityCargo(int price, Collider2D cartHandle = null)
-    {
-        salePrice = price;
-        CartHandle = cartHandle;
-        IsCargoCart = cartHandle != null;
-        weightCategory = WeightCategory.Light;
-        tintSpriteByWeight = false;
-        if (IsCargoCart)
-            light.maximumLinearVelocity = 8f;
-    }
     public event Action Dropped;
     public bool IsHeld => HolderCount > 0;
     public int HolderCount
@@ -290,7 +275,7 @@ public sealed class GrabbableItem : MonoBehaviour
 
     public float GetCarrySpeedMultiplier(Rigidbody2D holder)
     {
-        if (IsCargoCart || !IsHeldBy(holder))
+        if (!IsHeldBy(holder))
             return 1f;
 
         WeightProfile profile = GetWeightProfile();
