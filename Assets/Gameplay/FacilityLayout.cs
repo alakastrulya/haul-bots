@@ -88,8 +88,8 @@ namespace HaulBots.Gameplay
                     continue;
                 Vector2Int center = RoomCenter(x, y);
                 int side = random.Next(2) == 0 ? -1 : 1;
-                crates[center.x + 2 * side, center.y + 2] = true;
-                crates[center.x - 2 * side, center.y - 2] = true;
+                crates[center.x + 3 * side, center.y + 4] = true;
+                crates[center.x - 3 * side, center.y + 4] = true;
                 if (pitPatternInterval == 1 ||
                     (pitPatternInterval > 1 && (x + 2 * y) % pitPatternInterval != 0))
                     pits[center.x + side * 3, center.y - 2] = true;
