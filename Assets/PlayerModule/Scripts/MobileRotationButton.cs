@@ -22,12 +22,28 @@ public sealed class MobileRotationButton : MonoBehaviour, IPointerDownHandler, I
         if (eventData.pointerId != activePointerId)
             return;
 
-        activePointerId = int.MinValue;
-        if (controls != null)
-            controls.SetRotationHeld(clockwise, false);
+        ReleasePointer();
     }
 
     private void OnDisable()
+    {
+        ReleasePointer();
+    }
+
+    // A touch held while the app is paused or loses focus never gets its pointer-up event.
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused)
+            ReleasePointer();
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus)
+            ReleasePointer();
+    }
+
+    private void ReleasePointer()
     {
         activePointerId = int.MinValue;
         if (controls != null)

@@ -36,6 +36,29 @@ public sealed class MobileJoystick : MonoBehaviour, IPointerDownHandler, IDragHa
         if (eventData.pointerId != activePointerId)
             return;
 
+        ReleasePointer();
+    }
+
+    private void OnDisable()
+    {
+        ReleasePointer();
+    }
+
+    // A touch held while the app is paused or loses focus never gets its pointer-up event.
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused)
+            ReleasePointer();
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus)
+            ReleasePointer();
+    }
+
+    private void ReleasePointer()
+    {
         activePointerId = int.MinValue;
         targetInput = Vector2.zero;
         currentInput = Vector2.zero;
