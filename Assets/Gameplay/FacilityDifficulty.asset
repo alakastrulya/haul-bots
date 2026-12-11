@@ -15,14 +15,27 @@ MonoBehaviour:
   openingRooms: {x: 2, y: 2}
   maximumRooms: {x: 7, y: 6}
   floorsPerExpansion: 2
-  openingEnemies: 1
-  maximumEnemies: 24
+  seedStepPerFloor: 7919
   firstPitFloor: 3
+  pitPatternInterval: 3
   extraDoorChance: 0.24
   openingQuotaShare: 0.2
   maximumQuotaShare: 0.85
   floorsToMaximumQuota: 6
+  openingEnemies: 1
+  extraEnemiesPerFloor: 1
+  maximumEnemies: 24
   extraHullPerFloor: 4
   chaseSpeedGainPerFloor: 0.035
   maximumChaseMultiplier: 1.45
-  introductionOrder: 0100000004000000000000000200000003000000
+  enemyUnlocks:
+  - kind: 1
+    firstFloor: 1
+  - kind: 4
+    firstFloor: 2
+  - kind: 0
+    firstFloor: 3
+  - kind: 2
+    firstFloor: 4
+  - kind: 3
+    firstFloor: 5

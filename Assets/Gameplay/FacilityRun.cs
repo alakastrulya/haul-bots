@@ -104,7 +104,7 @@ namespace HaulBots.Gameplay
             economy = new FacilityEconomy(retryingFloor);
             retryingFloor = false;
             floor = economy.Level;
-            int candidateSeed = randomizeSeed ? System.Environment.TickCount : unchecked(seed + (floor - 1) * 7919);
+            int candidateSeed = randomizeSeed ? System.Environment.TickCount : difficulty.FloorSeed(seed, floor);
             activeSeed = economy.CheckpointFloor(candidateSeed);
             Layout = difficulty.LoadLayout(floor, activeSeed);
             Texture2D white = Texture2D.whiteTexture;
@@ -178,12 +178,13 @@ namespace HaulBots.Gameplay
             }
 
             int enemyCount = difficulty.EnemyCount(floor, rooms.Count);
-            int unlockedTypes = Mathf.Min(floor, difficulty.EnemyTypeCount);
+            var unlockedEnemies = new List<EnemyKind>();
+            difficulty.GetUnlockedEnemies(floor, unlockedEnemies);
             var animations = new Dictionary<EnemyKind, FacilityEnemyAnimation>();
-            for (int i = 0; i < enemyCount && unlockedTypes > 0; i++)
+            for (int i = 0; i < enemyCount && unlockedEnemies.Count > 0; i++)
             {
                 Vector2 center = FacilityLayout.World(rooms[i]);
-                EnemyKind kind = difficulty.EnemyType(i % unlockedTypes);
+                EnemyKind kind = unlockedEnemies[i % unlockedEnemies.Count];
                 int artIndex = System.Array.FindIndex(enemies, art => art.kind == kind);
                 if (artIndex < 0)
                     continue;
