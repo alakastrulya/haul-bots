@@ -29,8 +29,20 @@ namespace HaulBots.Networking
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Create()
         {
-            if (SceneManager.GetActiveScene().path != "Assets/Scenes/SampleScene.unity") return;
-            if (FindFirstObjectByType<LobbyBootstrap>() != null) return;
+            // A solo shift destroys the lobby, so it has to come back every time the menu scene loads,
+            // not only when the app starts ("Back to menu" from the pause, victory or defeat screen).
+            SceneManager.sceneLoaded -= CreateOnMenu;
+            SceneManager.sceneLoaded += CreateOnMenu;
+            CreateIfMenu(SceneManager.GetActiveScene());
+        }
+        static void CreateOnMenu(Scene scene, LoadSceneMode mode)
+        {
+            if (mode == LoadSceneMode.Single) CreateIfMenu(scene);
+        }
+        static void CreateIfMenu(Scene scene)
+        {
+            if (scene.path != "Assets/Scenes/SampleScene.unity") return;
+            if (FindFirstObjectByType<LobbyBootstrap>() != null) return; // a room lobby that survived the shift
             var go = new GameObject("Haul Bots Lobby");
             DontDestroyOnLoad(go);
             go.AddComponent<LobbyBootstrap>();
