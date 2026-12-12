@@ -16,9 +16,13 @@ namespace HaulBots.Networking
     ///  - a drop is announced with the resting pose and velocity (R), and physics resumes everywhere;
     ///  - whoever last touched a free item keeps reporting it while it still moves (pushed cart, slide);
     ///  - a deposit is announced (D), and every phone banks it once: the crew shares one bank and quota.
-    /// Monsters are still simulated by each phone separately.
+    /// Monsters: the captain's phone runs the monster AI (host authority). Teammates exist there as hidden
+    /// stand-ins (FacilityRun.SpawnRemoteCrew), so monsters chase and hit them; the damage a stand-in takes
+    /// is sent to the real phone (H). Other phones turn their monster AI off and show the captain's
+    /// positions and poses (E), shots (F) and deaths (K); their blaster hits are sent to the captain (T).
     /// Message formats (payload of LobbyService.SendShift):
     ///   G|id   R|id|x|y|rot|vx|vy   D|id|value (id -1: value only, e.g. a monster soul)   I|id,x,y,rot;...
+    ///   E|i,x,y,pose,flip;...   K|i|x|y   F|i|x|y|dx|dy   T|i|damage   H|player|damage
     /// </summary>
     public sealed class CoopShift : MonoBehaviour
     {
@@ -40,7 +44,32 @@ namespace HaulBots.Networking
             public float SentRotation;
         }
 
+        const float EnemyInterval = .1f;    // monster snapshots: 10 per second
+
+        sealed class Monster
+        {
+            public FacilityEnemy Enemy;
+            public Vector2 Target;
+            public Vector2 LastSeen;
+            public int Pose;
+            public bool Flip;
+            public bool HasTarget;
+            public bool Gone;
+        }
+
+        sealed class StandIn
+        {
+            public CrewHealth Body;
+            public int LastHealth;
+        }
+
         static CoopShift active;
+        readonly List<Monster> monsters = new List<Monster>();
+        readonly Dictionary<int, StandIn> standIns = new Dictionary<int, StandIn>();
+        readonly StringBuilder enemyBatch = new StringBuilder();
+        float nextEnemySend;
+        Sprite dot;
+        Texture2D dotTexture;
 
         readonly List<Net> items = new List<Net>();
         readonly Dictionary<GrabbableItem, Net> byItem = new Dictionary<GrabbableItem, Net>();
@@ -100,6 +129,8 @@ namespace HaulBots.Networking
             this.applyRemoteDeposit = applyRemoteDeposit;
             Add(cart);
             foreach (GrabbableItem item in loot) Add(item);
+            foreach (FacilityEnemy enemy in run.Enemies)
+                monsters.Add(new Monster { Enemy = enemy, LastSeen = enemy != null ? (Vector2)enemy.transform.position : Vector2.zero });
             lobby.ShiftMessage += OnMessage;
             active = this;
         }
@@ -119,8 +150,32 @@ namespace HaulBots.Networking
             subscriptions.Add((item, grabbed, dropped));
         }
 
+        /// <summary>Non-captain phones in an online shift: monster AI is off, monsters follow the captain.</summary>
+        internal static bool IsEnemyPuppet => active != null && !active.lobby.IsHost;
+
+        /// <summary>Called by FacilityEnemy.TakeShot. On a non-captain phone the hit goes to the captain.</summary>
+        internal static bool ForwardEnemyShot(FacilityEnemy enemy, int damage)
+        {
+            if (!IsEnemyPuppet) return false;
+            int index = active.monsters.FindIndex(m => m.Enemy == enemy);
+            if (index >= 0) active.lobby.SendShift("T|" + index + "|" + damage, true);
+            return true;
+        }
+
+        /// <summary>Called by FacilityRun.Fire on the captain's phone so the others see the shot.</summary>
+        internal static void ReportEnemyShot(FacilityEnemy shooter, Vector2 origin, Vector2 direction)
+        {
+            if (active == null || !active.lobby.IsHost) return;
+            int index = active.monsters.FindIndex(m => m.Enemy == shooter);
+            if (index < 0) return;
+            active.lobby.SendShift("F|" + index + "|" + N(origin.x) + "|" + N(origin.y) + "|" +
+                N(direction.x) + "|" + N(direction.y), true);
+        }
+
         void OnDestroy()
         {
+            if (dot != null) Destroy(dot);
+            if (dotTexture != null) Destroy(dotTexture);
             if (active == this) active = null;
             if (lobby != null) lobby.ShiftMessage -= OnMessage;
             foreach (var (item, grabbed, dropped) in subscriptions)
@@ -168,7 +223,187 @@ namespace HaulBots.Networking
                         RemoteDeposit(id, value);
                     break;
                 case "I": ReadPositions(sender, payload.Substring(2)); break;
+                case "E": if (!lobby.IsHost) ReadMonsters(payload.Substring(2)); break;
+                case "K":
+                    if (!lobby.IsHost && parts.Length == 4 && TryMonster(parts[1], out Monster dead) &&
+                        TryF(parts[2], out float kx) && TryF(parts[3], out float ky))
+                        MonsterGone(dead, new Vector2(kx, ky));
+                    break;
+                case "F":
+                    if (!lobby.IsHost && parts.Length == 6 && TryMonster(parts[1], out Monster shooter) &&
+                        TryF(parts[2], out float fx) && TryF(parts[3], out float fy) &&
+                        TryF(parts[4], out float dx) && TryF(parts[5], out float dy))
+                        StartCoroutine(ShowShot(shooter.Enemy, new Vector2(fx, fy), new Vector2(dx, dy)));
+                    break;
+                case "T":
+                    if (lobby.IsHost && parts.Length == 3 && TryMonster(parts[1], out Monster hit) &&
+                        int.TryParse(parts[2], out int shot) && hit.Enemy != null)
+                        hit.Enemy.TakeShot(shot);
+                    break;
+                case "H":
+                    if (parts.Length == 3 && int.TryParse(parts[1], out int victim) && victim == lobby.LocalId &&
+                        int.TryParse(parts[2], out int damage) && run.Crew.Count > 0 && run.Crew[0] != null)
+                        run.Crew[0].Damage(damage);
+                    break;
             }
+        }
+
+        // ---- Monsters --------------------------------------------------------------------------------
+
+        bool TryMonster(string text, out Monster monster)
+        {
+            monster = null;
+            if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index) ||
+                index < 0 || index >= monsters.Count) return false;
+            monster = monsters[index];
+            return !monster.Gone && monster.Enemy != null;
+        }
+
+        void ReadMonsters(string data)
+        {
+            foreach (string entry in data.Split(';'))
+            {
+                string[] f = entry.Split(',');
+                if (f.Length != 5 || !TryMonster(f[0], out Monster monster) || !TryF(f[1], out float x) ||
+                    !TryF(f[2], out float y) || !int.TryParse(f[3], out int pose)) continue;
+                monster.Target = new Vector2(x, y);
+                monster.Pose = pose;
+                monster.Flip = f[4] == "1";
+                monster.HasTarget = true;
+            }
+        }
+
+        void MonsterGone(Monster monster, Vector2 position)
+        {
+            monster.Gone = true;
+            FacilityEnemy enemy = monster.Enemy;
+            if (enemy == null) return;
+            if (enemy.Kind == EnemyKind.Banger)
+            {
+                run.Sound.PlayExplosion(position);
+                float radius = enemy.Stats.blastRadius;
+                SpriteRenderer blast = run.Draw(run.transform, "Blast", Dot(), position, Vector2.one * (radius * 2f),
+                    new Color(1f, 0.35f, 0.15f, 0.55f), 8);
+                Destroy(blast.gameObject, 0.24f);
+            }
+            else run.Sound.PlayEnemyDeath(enemy.Kind, position);
+            enemy.gameObject.SetActive(false);
+            Destroy(enemy.gameObject);
+        }
+
+        // Shots on other phones are only a picture: the damage is decided on the captain's phone.
+        System.Collections.IEnumerator ShowShot(FacilityEnemy shooter, Vector2 position, Vector2 direction)
+        {
+            run.Sound.PlayOldManShot(position);
+            float speed = shooter != null ? shooter.Stats.projectileSpeed : 8f;
+            float lifetime = shooter != null ? shooter.Stats.projectileLifetime : 1f;
+            SpriteRenderer shot = run.Draw(run.transform, "Shot", Dot(), position, Vector2.one * 0.18f,
+                new Color(1f, 0.78f, 0.35f), 8);
+            for (float elapsed = 0f; elapsed < lifetime; elapsed += Time.deltaTime)
+            {
+                Vector2 next = position + direction * (speed * Time.deltaTime);
+                if (!run.IsClear(position, next)) break;
+                position = next;
+                shot.transform.position = position;
+                yield return null;
+            }
+            Destroy(shot.gameObject);
+        }
+
+        Sprite Dot()
+        {
+            if (dot != null) return dot;
+            const int size = 32;
+            dotTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+                pixels[y * size + x] = new Vector2(x + .5f - size / 2f, y + .5f - size / 2f).magnitude < size / 2f
+                    ? Color.white : Color.clear;
+            dotTexture.SetPixels(pixels);
+            dotTexture.Apply();
+            dot = Sprite.Create(dotTexture, new Rect(0, 0, size, size), Vector2.one / 2f, size);
+            return dot;
+        }
+
+        void UpdatePuppets(float blend)
+        {
+            foreach (Monster monster in monsters)
+            {
+                if (monster.Gone || !monster.HasTarget || monster.Enemy == null) continue;
+                Vector2 current = monster.Enemy.transform.position;
+                monster.Enemy.ApplyNetworkPose(Vector2.Lerp(current, monster.Target, blend),
+                    (EnemyPose)monster.Pose, monster.Flip);
+            }
+        }
+
+        void UpdateCaptain(float blend)
+        {
+            // Stand-ins for teammates: follow their reported position, mirror downed/alive, forward damage.
+            foreach (var player in lobby.Players)
+            {
+                if (player.Id == lobby.LocalId || !lobby.Crew.TryGetValue(player.Id, out CrewStatus status)) continue;
+                if (!standIns.TryGetValue(player.Id, out StandIn standIn))
+                {
+                    if (status.State != CrewState.Playing) continue;
+                    CrewHealth body = run.SpawnRemoteCrew(status.Position);
+                    if (body == null) continue;
+                    standIn = new StandIn { Body = body, LastHealth = body.Health };
+                    standIns[player.Id] = standIn;
+                }
+                CrewHealth stand = standIn.Body;
+                if (stand == null) { standIns.Remove(player.Id); break; }
+                if (status.State != CrewState.Playing)
+                {
+                    if (stand.gameObject.activeSelf) stand.gameObject.SetActive(false);
+                    continue;
+                }
+                if (!stand.gameObject.activeSelf || !stand.IsAlive)
+                {
+                    stand.ReviveAt(status.Position);
+                    standIn.LastHealth = stand.Health;
+                }
+                if (stand.Health < standIn.LastHealth)
+                    lobby.SendShift("H|" + player.Id + "|" + (standIn.LastHealth - stand.Health), true);
+                standIn.LastHealth = stand.Health;
+                Rigidbody2D rb = stand.GetComponent<Rigidbody2D>();
+                Vector2 next = Vector2.Lerp(stand.Position, status.Position, blend);
+                if (rb != null) rb.position = next;
+                stand.transform.position = next;
+            }
+            foreach (int id in new List<int>(standIns.Keys))
+                if (!lobby.Players.Exists(p => p.Id == id))
+                {
+                    run.RemoveRemoteCrew(standIns[id].Body);
+                    standIns.Remove(id);
+                }
+
+            if (Time.unscaledTime < nextEnemySend) return;
+            nextEnemySend = Time.unscaledTime + EnemyInterval;
+            // Stand-ins stay invisible even if a player script made a renderer at runtime.
+            foreach (StandIn standIn in standIns.Values)
+                if (standIn.Body != null)
+                    foreach (Renderer renderer in standIn.Body.GetComponentsInChildren<Renderer>(true))
+                        renderer.forceRenderingOff = true;
+            enemyBatch.Clear();
+            for (int i = 0; i < monsters.Count; i++)
+            {
+                Monster monster = monsters[i];
+                if (monster.Gone) continue;
+                FacilityEnemy enemy = monster.Enemy;
+                if (enemy == null || !enemy.gameObject.activeInHierarchy)
+                {
+                    monster.Gone = true;
+                    lobby.SendShift("K|" + i + "|" + N(monster.LastSeen.x) + "|" + N(monster.LastSeen.y), true);
+                    continue;
+                }
+                Vector2 position = enemy.transform.position;
+                monster.LastSeen = position;
+                enemyBatch.Append(enemyBatch.Length == 0 ? "E|" : ";").Append(i).Append(',').Append(N(position.x))
+                    .Append(',').Append(N(position.y)).Append(',').Append((int)enemy.NetworkPose).Append(',')
+                    .Append(enemy.NetworkFlip ? '1' : '0');
+            }
+            if (enemyBatch.Length > 0) lobby.SendShift(enemyBatch.ToString(), false);
         }
 
         void RemoteGrab(int sender, Net net)
@@ -242,6 +477,8 @@ namespace HaulBots.Networking
         {
             if (lobby == null || !lobby.Started) { Destroy(gameObject); return; }
             float blend = 1f - Mathf.Exp(-Smoothing * Time.deltaTime);
+            if (lobby.IsHost) UpdateCaptain(blend);
+            else UpdatePuppets(blend);
             foreach (Net net in items)
             {
                 if (net.Item == null || net.Banked) continue;
