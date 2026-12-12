@@ -36,6 +36,7 @@ namespace HaulBots.Networking
         void Awake()
         {
             Application.runInBackground = true;
+            AllowAnyOrientation();
             LobbyText.Load();
             GamePreferences.Load();
             CreateUiAudio();
@@ -120,6 +121,7 @@ namespace HaulBots.Networking
                 var lobbyEvents = GetComponentInChildren<EventSystem>();
                 if (lobbyEvents != null) lobbyEvents.gameObject.SetActive(false);
                 SceneManager.sceneLoaded += LeaveShift;
+                SceneManager.sceneLoaded += AddParallelCrew;
             }
             else
             {
@@ -127,12 +129,20 @@ namespace HaulBots.Networking
             }
             ShiftLoadingScreen.Show(ShiftScene, T("Загружаем смену…"));
         }
+        // Parallel shift: ghosts of the other crew members and a live scoreboard on the shared floor.
+        static void AddParallelCrew(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != ShiftScene) return;
+            SceneManager.sceneLoaded -= AddParallelCrew;
+            new GameObject("Parallel shift crew").AddComponent<ParallelShiftCrew>();
+        }
         void LeaveShift(Scene scene, LoadSceneMode mode)
         {
             if (mode != LoadSceneMode.Single || scene.name == ShiftScene) return;
             SceneManager.sceneLoaded -= LeaveShift;
             Lobby.Close();
             inShift = false;
+            AllowAnyOrientation();
             dirty = true;
             menuAudio.Play();
             GetComponent<Canvas>().enabled = true;
@@ -142,6 +152,13 @@ namespace HaulBots.Networking
                 lobbyEvents.gameObject.SetActive(true);
         }
 
+        // The shift locks the screen to landscape; the lobby turns any orientation back on.
+        static void AllowAnyOrientation()
+        {
+            Screen.autorotateToPortrait = Screen.autorotateToPortraitUpsideDown = true;
+            Screen.autorotateToLandscapeLeft = Screen.autorotateToLandscapeRight = true;
+            Screen.orientation = ScreenOrientation.AutoRotation;
+        }
         void SaveName()
         {
             playerName = playerName.Trim();
