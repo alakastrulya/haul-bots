@@ -275,6 +275,9 @@ I used Codex to help implement and test my enemy designs and the procedural faci
 - **Asked** — Use Nurtas’s room tileset in the generator and add 2D lighting.
 - **What changed** — Kept the floor, brick, rug, and furniture sprites that Nurtas integrated in [PR #19](https://github.com/alakastrulya/haul-bots/pull/19). Generated room sprites now use URP’s lit sprite material. The crew lamp is a warm Light2D spotlight that follows the viewed crew member and shortens when its center ray hits a wall. The scene’s global Light2D provides ambient light, and the room masks still limit the view to the active room.
 
+### 11. COOP Room
+- Fixed bugs with co-op rooms, before that players go in parallel shift, everything was parallel for them
+
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
 Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
 

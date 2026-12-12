@@ -90,7 +90,12 @@ namespace HaulBots.Gameplay
         public int BestFloorReached => economy?.BestFloor ?? 0;
         public long BestRunMoney => economy?.BestMoney ?? 0;
         internal CrewHealth ViewedPlayer => viewedPlayer;
-        internal bool CanJoin => crew.Count == 1;
+        internal bool CanJoin => crew.Count == 1 && LocalPartnerAllowed;
+
+        // The local second robot is driven with I/J/K/L on a keyboard. On a phone it could not move, and in an
+        // online room the crew is made of real players, so it is neither offered nor restored there.
+        private static bool LocalPartnerAllowed => Keyboard.current != null && Touchscreen.current == null &&
+                                                   !HaulBots.Networking.CoopShift.IsOnlineShift;
         internal bool InTruck => viewedPlayer != null && viewedPlayer.IsAlive && rooms.TruckArea.Contains(viewedPlayer.Position);
         internal bool Lost => localPlayer != null && FirstSurvivor() == null && !HaulBots.Networking.CoopShift.AnyTeammateAlive;
         internal bool CanExtract => !IsPaused && InTruck && economy.QuotaMet && AllSurvivorsInTruck();
@@ -163,7 +168,7 @@ namespace HaulBots.Gameplay
             Vector2 spawn = FacilityLayout.World(FacilityLayout.RoomCenter(0, 0));
             localPlayer = SpawnCrew(spawn, false);
             viewedPlayer = localPlayer;
-            if (economy.HasLocalPartner)
+            if (economy.HasLocalPartner && LocalPartnerAllowed)
                 SpawnCrew(spawn + Vector2.left * 1.4f, true);
             mobileControls = Instantiate(controlsPrefab);
             MobileControls controls = mobileControls.GetComponentInChildren<MobileControls>();

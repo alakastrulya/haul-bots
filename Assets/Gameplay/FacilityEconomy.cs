@@ -32,6 +32,12 @@ namespace HaulBots.Gameplay
 
         private readonly Save save;
 
+        // Online room shifts use their own wallet and gear, kept only while the same room lasts: purchases
+        // made with friends stay in that room and never reach the solo campaign or another room.
+        private static string onlineRoom;
+        private static Save onlineSave;
+        private static bool Online => HaulBots.Networking.CoopShift.IsOnlineShift;
+
         public int Level => Mathf.Max(1, save.level);
         public int BestFloor => save.bestFloor;
         public long BestMoney => save.bestMoney;
@@ -117,6 +123,16 @@ namespace HaulBots.Gameplay
 
         private static Save ReadSave()
         {
+            if (Online)
+            {
+                string room = HaulBots.Networking.CoopShift.RoomKey;
+                if (onlineSave == null || onlineRoom != room)
+                {
+                    onlineRoom = room;
+                    onlineSave = new Save();
+                }
+                return onlineSave;
+            }
             try
             {
                 return JsonUtility.FromJson<Save>(PlayerPrefs.GetString(SaveKey, "{}")) ?? new Save();
@@ -189,6 +205,11 @@ namespace HaulBots.Gameplay
 
         private void Persist()
         {
+            if (Online)
+            {
+                onlineSave = save;
+                return;
+            }
             PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(save));
             PlayerPrefs.Save();
         }
