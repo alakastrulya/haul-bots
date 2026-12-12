@@ -84,32 +84,32 @@ namespace HaulBots.Gameplay
             var canvasRect = (RectTransform)root.transform;
 
             cargo = Card(canvasRect, LobbyText.Get("SHIFT QUOTA"), Gold, CargoHeight);
-            quota = Label(cargo, new Rect(13, 29, 169, 28), "", 20, Gold, true);
-            quotaMeter = Meter(cargo, new Rect(14, 62, 166, 6), Gold);
-            status = Label(cargo, new Rect(14, 73, 169, 17), "", 11, Paper);
-            carrying = Label(cargo, new Rect(14, 92, 169, 17), "", 11, Gold);
+            quota = Label(cargo, new Rect(13, 29, 169, 31), "", 25, Gold, true);
+            quotaMeter = Meter(cargo, new Rect(14, 62, 166, 7), Gold);
+            status = Label(cargo, new Rect(14, 71, 169, 22), "", 14, Paper);
+            carrying = Label(cargo, new Rect(14, 93, 169, 20), "", 14, Gold);
             Box(cargo, new Rect(14, 113, 166, 1), Border);
-            hullTitle = Label(cargo, new Rect(14, 120, 94, 17), "", 11, Muted, true);
-            hull = Label(cargo, new Rect(106, 118, 73, 20), "", 13, Green, true, TextAnchor.MiddleRight);
+            hullTitle = Label(cargo, new Rect(14, 117, 94, 23), "", 14, Paper, true);
+            hull = Label(cargo, new Rect(106, 117, 73, 23), "", 16, Green, true, TextAnchor.MiddleRight);
             hullMeter = Meter(cargo, new Rect(14, 141, 166, 5), Green);
-            partnerStatus = Label(cargo, new Rect(14, 149, 165, 16), "", 10, Muted);
+            partnerStatus = Label(cargo, new Rect(14, 148, 165, 22), "", 12, Paper);
             join = MakeButton(cargo, new Rect(14, 172, 71, 44), LobbyText.Get("Add player"), run.JoinCrew);
             extract = MakeButton(cargo, new Rect(91, 172, 89, 44), LobbyText.Get("Extract"), run.Extract);
             boost = MakeButton(cargo, new Rect(14, 222, 90, 44), LobbyText.Get("Boost"), () => run.UseSpeedBoost(run.ViewedPlayer));
             fire = MakeButton(cargo, new Rect(110, 222, 70, 44), LobbyText.Get("Fire"), () => run.FireBlaster(run.ViewedPlayer));
 
             map = Card(canvasRect, LobbyText.Format("FACILITY MAP / FLOOR {0}", run.Floor), Green, MapHeight);
-            roomName = Label(map, new Rect(14, 29, 166, 19), "", 13, Paper, true);
+            roomName = Label(map, new Rect(14, 27, 166, 24), "", 17, Paper, true);
             Box(map, new Rect(13, 53, 168, 92), new Color32(11, 14, 24, 255));
             markers = new (RectTransform, Image, Image, Image)[layout.RoomColumns, layout.RoomRows];
             BuildMap();
             Box(map, new Rect(14, 156, 5, 5), Gold);
-            Label(map, new Rect(23, 149, 34, 18), LobbyText.Get("You"), 10, Muted);
+            Label(map, new Rect(23, 146, 34, 23), LobbyText.Get("You"), 13, Paper);
             Box(map, new Rect(59, 156, 5, 5), Green);
-            Label(map, new Rect(68, 149, 55, 18), LobbyText.Get("Truck"), 10, Muted);
-            Label(map, new Rect(117, 149, 63, 18), $"#{seed}", 10, Muted, false, TextAnchor.MiddleRight);
+            Label(map, new Rect(68, 146, 49, 23), LobbyText.Get("Truck"), 13, Paper);
+            Label(map, new Rect(118, 146, 62, 23), $"#{seed}", 12, Muted, false, TextAnchor.MiddleRight);
             MakeButton(map, new Rect(14, 173, 166, 44), LobbyText.Get("Pause"), run.TogglePause);
-            partnerControls = Label(map, new Rect(14, 219, 166, 30), LobbyText.Get("P2  IJKL move  U grab  O / P rotate"), 10, Muted);
+            partnerControls = Label(map, new Rect(14, 219, 166, 30), LobbyText.Get("P2  IJKL move  U grab  O / P rotate"), 12, Paper);
             Box(map, new Rect(14, MapBodyHeight - 5, 166, 1), Border);
             RectTransform pings = Element(map, "Crew pings", new Rect(8, MapBodyHeight, CardWidth - 16, FacilityCrewPing.PanelHeight));
             pings.gameObject.AddComponent<FacilityCrewPing>().Initialize(pings, sound);
@@ -341,9 +341,9 @@ namespace HaulBots.Gameplay
             bool sideCards = safe.width >= 560f && safe.width / Mathf.Max(1f, safe.height) >= 1.35f;
             bool touchLayout = HasTouch || Application.isMobilePlatform;
             float dpi = Screen.dpi;
-            float desiredScale = touchLayout
-                ? (dpi > 0f ? dpi / 160f : Mathf.Max(1f, safe.height / 480f))
-                : Mathf.Clamp(safe.width / 1060f, 0.72f, 1.28f);
+            float desiredScale = safe.width / (sideCards ? 780f : 430f);
+            if (touchLayout && dpi > 0f)
+                desiredScale = Mathf.Max(desiredScale, dpi / 160f);
             float margin = 9f * Mathf.Clamp(desiredScale, 1f, 3f);
             float widthLimit = (safe.width * (sideCards ? 0.58f : 1f) - 4f * margin) / (2f * CardWidth);
             float heightLimit = (safe.height * (sideCards ? 0.72f : 0.48f) - 2f * margin) / MapHeight;
@@ -379,7 +379,7 @@ namespace HaulBots.Gameplay
         {
             RectTransform panel = Panel(parent, heading, CardWidth, height);
             Box(panel, new Rect(1, 1, CardWidth - 2, 2), accent);
-            Label(panel, new Rect(13, 9, 167, 17), heading, 11, Muted, true);
+            Label(panel, new Rect(13, 6, 167, 23), heading, 15, Paper, true);
             return panel;
         }
 

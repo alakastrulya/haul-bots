@@ -298,6 +298,9 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 - **Pause** — The pause button and Escape open a menu with Resume and Back to Menu. The Android Back handler uses the same Escape input path. The facility freezes gameplay through `Time.timeScale` and restores the previous value on resume or exit.
 - **Checked** — Unity Play Mode with a simulated touchscreen verified the extraction button's visibility and quota gate, the dialog size, pause, resume, and return to the lobby. Android Back still needs a physical-device check.
 
+### 8. Changed size
+- In different devices text was really small, I have changed it
+
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
 
 Tools — Codex for implementation, asset integration, and testing. ImageGen for room props.
