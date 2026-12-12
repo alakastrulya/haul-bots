@@ -9,6 +9,7 @@ namespace HaulBots.Gameplay
     {
         private const float CardWidth = 194f;
         private const float CardHeight = 226f;
+        private const float MapHeight = CardHeight + FacilityCrewPing.PanelHeight;
 
         private static readonly Color Ink = new Color32(16, 19, 31, 255);
         private static readonly Color Border = new Color32(64, 70, 93, 255);
@@ -89,7 +90,7 @@ namespace HaulBots.Gameplay
             boost = MakeButton(cargo, new Rect(14, 198, 76, 21), "Boost", () => run.UseSpeedBoost(run.ViewedPlayer));
             fire = MakeButton(cargo, new Rect(94, 198, 86, 21), "Fire", () => run.FireBlaster(run.ViewedPlayer));
 
-            map = Card(canvasRect, LobbyText.Format("FACILITY MAP / FLOOR {0}", run.Floor), Green);
+            map = Card(canvasRect, LobbyText.Format("FACILITY MAP / FLOOR {0}", run.Floor), Green, MapHeight);
             roomName = Label(map, new Rect(14, 29, 166, 19), "", 13, Paper, true);
             Box(map, new Rect(13, 53, 168, 92), new Color32(11, 14, 24, 255));
             markers = new (RectTransform, Image, Image, Image)[layout.RoomColumns, layout.RoomRows];
@@ -100,6 +101,9 @@ namespace HaulBots.Gameplay
             Label(map, new Rect(68, 149, 55, 18), LobbyText.Get("Truck"), 10, Muted);
             Label(map, new Rect(117, 149, 63, 18), $"#{seed}", 10, Muted, false, TextAnchor.MiddleRight);
             partnerControls = Label(map, new Rect(14, 174, 166, 31), LobbyText.Get("P2  IJKL move  U grab  O / P rotate"), 10, Muted);
+            Box(map, new Rect(14, CardHeight - 5, 166, 1), Border);
+            RectTransform pings = Element(map, "Crew pings", new Rect(8, CardHeight, CardWidth - 16, FacilityCrewPing.PanelHeight));
+            pings.gameObject.AddComponent<FacilityCrewPing>().Initialize(pings, sound);
 
             var scrim = Box(canvasRect, default, new Color32(6, 8, 14, 217));
             scrim.gameObject.name = "Outcome overlay";
@@ -311,7 +315,7 @@ namespace HaulBots.Gameplay
             map = new Vector2(safe.xMax - cardWidth - margin, top + margin);
             Rect view = sideCards
                 ? Rect.MinMaxRect(cargo.x + cardWidth + margin, top, map.x - margin, top + safe.height)
-                : Rect.MinMaxRect(safe.xMin, top + CardHeight * scale + 2f * margin, safe.xMax, top + safe.height);
+                : Rect.MinMaxRect(safe.xMin, top + MapHeight * scale + 2f * margin, safe.xMax, top + safe.height);
             return new Rect(view.x / width, view.y / height,
                 Mathf.Max(0.25f, view.width / width), Mathf.Max(0.25f, view.height / height));
         }
@@ -330,9 +334,9 @@ namespace HaulBots.Gameplay
             element.localScale = Vector3.one * scale;
         }
 
-        private RectTransform Card(RectTransform parent, string heading, Color accent)
+        private RectTransform Card(RectTransform parent, string heading, Color accent, float height = CardHeight)
         {
-            RectTransform panel = Panel(parent, heading, CardWidth, CardHeight);
+            RectTransform panel = Panel(parent, heading, CardWidth, height);
             Box(panel, new Rect(1, 1, CardWidth - 2, 2), accent);
             Label(panel, new Rect(13, 9, 167, 17), heading, 11, Muted, true);
             return panel;

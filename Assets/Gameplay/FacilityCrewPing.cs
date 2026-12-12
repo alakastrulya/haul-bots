@@ -7,6 +7,9 @@ namespace HaulBots.Gameplay
 {
     internal sealed class FacilityCrewPing : MonoBehaviour
     {
+        internal const float PanelHeight = 78f;
+        private const float ButtonHeight = 46f;
+        private const float ButtonGap = 4f;
         private LobbyService lobby;
         private FacilitySound sound;
         private Text notice;
@@ -14,23 +17,24 @@ namespace HaulBots.Gameplay
         private float noticeUntil;
         private float readyAt;
 
-        internal void Initialize(MobileControls controls, FacilitySound audio)
+        internal void Initialize(RectTransform panel, FacilitySound audio)
         {
             sound = audio;
             lobby = LobbyBootstrap.Lobby;
             if (lobby != null)
                 lobby.CrewPingReceived += OnReceived;
 
-            CreateButton(controls.transform, CrewPingKind.ComeHere, -18f, 72f);
-            CreateButton(controls.transform, CrewPingKind.Danger, -98f, 100f);
-            CreateButton(controls.transform, CrewPingKind.NeedHelp, -206f, 90f);
+            float width = (panel.rect.width - 2f * ButtonGap) / 3f;
+            CreateButton(panel, CrewPingKind.ComeHere, 0f, width);
+            CreateButton(panel, CrewPingKind.Danger, width + ButtonGap, width);
+            CreateButton(panel, CrewPingKind.NeedHelp, 2f * (width + ButtonGap), width);
 
-            notice = CreateLabel(controls.transform, "Crew ping notice", 20);
+            notice = CreateLabel(panel, "Crew ping notice", 11);
             notice.rectTransform.anchorMin = new Vector2(0f, 1f);
             notice.rectTransform.anchorMax = new Vector2(1f, 1f);
             notice.rectTransform.pivot = new Vector2(.5f, 1f);
-            notice.rectTransform.offsetMin = new Vector2(18f, -108f);
-            notice.rectTransform.offsetMax = new Vector2(-18f, -70f);
+            notice.rectTransform.offsetMin = new Vector2(0f, -PanelHeight + 3f);
+            notice.rectTransform.offsetMax = new Vector2(0f, -ButtonHeight - 2f);
         }
 
         private void CreateButton(Transform parent, CrewPingKind kind, float x, float width)
@@ -38,20 +42,21 @@ namespace HaulBots.Gameplay
             var buttonObject = new GameObject("Crew ping " + kind, typeof(RectTransform), typeof(Image), typeof(Button));
             var rect = (RectTransform)buttonObject.transform;
             rect.SetParent(parent, false);
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(x, -18f);
-            rect.sizeDelta = new Vector2(width, 52f);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(x, 0f);
+            rect.sizeDelta = new Vector2(width, ButtonHeight);
             var image = buttonObject.GetComponent<Image>();
             image.color = new Color(.15f, .22f, .31f, .96f);
             var button = buttonObject.GetComponent<Button>();
             buttons[(int)kind] = button;
             button.targetGraphic = image;
             button.onClick.AddListener(() => Send(kind));
-            var label = CreateLabel(rect, "Ping label", 17);
+            var label = CreateLabel(rect, "Ping label", 12);
             label.text = PingLabel(kind);
             label.rectTransform.anchorMin = Vector2.zero;
             label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+            label.rectTransform.offsetMin = new Vector2(2f, 2f);
+            label.rectTransform.offsetMax = new Vector2(-2f, -2f);
         }
 
         private static Text CreateLabel(Transform parent, string name, int size)
@@ -60,6 +65,9 @@ namespace HaulBots.Gameplay
             label.transform.SetParent(parent, false);
             label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             label.fontSize = size;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 9;
+            label.resizeTextMaxSize = size;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = Color.white;
             label.raycastTarget = false;
@@ -98,10 +106,8 @@ namespace HaulBots.Gameplay
             }
 
             sound.PlayPing(kind);
-            string status = lobby == null
-                ? Localize("Пробный пинг", "Test ping", "Сынақ белгісі")
-                : Localize("Отправлено", "Sent", "Жіберілді");
-            Show(status + " · " + PingLabel(kind));
+            string label = PingLabel(kind);
+            Show(lobby == null ? label : Localize("Отправлено", "Sent", "Жіберілді") + " · " + label);
         }
 
         private void OnReceived(string sender, CrewPingKind kind)
