@@ -304,6 +304,16 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 - **What changed** — The facility builds a screen-space Canvas when the scene loads, then updates its text, meters, and minimap as the run progresses. uGUI buttons use the scene's existing Input System event module for extraction, purchases, retry, and menu navigation. The layout uses the screen's safe area. [Facility HUD](Assets/Gameplay/FacilityHud.cs)
 - **Checked** — A Unity Play Mode test checked the minimap's initial room visibility and sent pointer clicks through the Canvas raycaster. It verified the extraction quota gate, victory screen, a shop purchase, next-floor continuation, defeat retry, and return to `SampleScene`.
 
+### 7. Enlarge the mobile HUD and add a pause menu
+
+- **Asked** — Make the HUD readable on phones, enlarge the shop and result windows, and add a pause menu with a way back to the lobby.
+- **What changed** — Touch layouts use screen DPI to size the HUD and reserve space for the room view and mobile controls. Dialogs cover 86% of the safe area in both dimensions. Extract, boost, and fire use larger buttons. Keyboard hints are hidden when a touchscreen is present, and the extraction button appears in the truck room.
+- **Pause** — The pause button and Escape open a menu with Resume and Back to Menu. The Android Back handler uses the same Escape input path. The facility freezes gameplay through `Time.timeScale` and restores the previous value on resume or exit.
+- **Checked** — Unity Play Mode with a simulated touchscreen verified the extraction button's visibility and quota gate, the dialog size, pause, resume, and return to the lobby. Android Back still needs a physical-device check.
+
+### 8. Changed size
+- In different devices text was really small, I have changed it
+
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
 
 Tools — Codex for implementation, asset integration, and testing. ImageGen for room props.
