@@ -277,6 +277,7 @@ I used Codex to help implement and test my enemy designs and the procedural faci
 
 ### 11. COOP Room
 - Fixed bugs with co-op rooms, before that players go in parallel shift, everything was parallel for them
+- All stuffs now is common
 
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
 Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
