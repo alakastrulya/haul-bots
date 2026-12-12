@@ -11,6 +11,7 @@ namespace HaulBots.Gameplay
         private const string MenuScene = "SampleScene";
         private GameObject mobileControls;
         private bool loadingScene;
+        private float timeScaleBeforePause;
         private struct Noise
         {
             public int Id;
@@ -85,7 +86,8 @@ namespace HaulBots.Gameplay
         internal bool CanJoin => crew.Count == 1;
         internal bool InTruck => viewedPlayer != null && viewedPlayer.IsAlive && rooms.TruckArea.Contains(viewedPlayer.Position);
         internal bool Lost => localPlayer != null && FirstSurvivor() == null;
-        internal bool CanExtract => InTruck && economy.QuotaMet && AllSurvivorsInTruck();
+        internal bool CanExtract => !IsPaused && InTruck && economy.QuotaMet && AllSurvivorsInTruck();
+        internal bool IsPaused { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetRetry() => retryingFloor = false;
@@ -390,7 +392,7 @@ namespace HaulBots.Gameplay
             Vector2Int room = Layout.RoomAt(viewedPlayer.Position);
             hud.Visit(room);
             GrabbableItem held = viewedPlayer.Grab.HeldItem;
-            Sound.SetHauling(!economy.Extracted && viewedPlayer.IsAlive && held != null &&
+            Sound.SetHauling(!IsPaused && !economy.Extracted && viewedPlayer.IsAlive && held != null &&
                 held.Category == GrabbableItem.WeightCategory.Heavy &&
                 viewedPlayer.Controller.ActualMovementDirection.sqrMagnitude > 0f);
 
@@ -478,7 +480,16 @@ namespace HaulBots.Gameplay
             }
 
             Keyboard keyboard = Keyboard.current;
-            if (localPlayer == null || keyboard == null || economy.Extracted || Lost)
+            if (localPlayer == null || keyboard == null || economy.Extracted || Lost || loadingScene)
+                return;
+
+            // The Input System maps Android Back to Escape.
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                TogglePause();
+                return;
+            }
+            if (IsPaused)
                 return;
 
             if (keyboard.tabKey.wasPressedThisFrame && crew.Count > 1)
@@ -507,7 +518,7 @@ namespace HaulBots.Gameplay
 
         internal void FireBlaster(CrewHealth player)
         {
-            if (!player.IsAlive || Time.time < player.NextBlasterShot || !economy.UseRound())
+            if (IsPaused || !player.IsAlive || Time.time < player.NextBlasterShot || !economy.UseRound())
                 return;
 
             player.NextBlasterShot = Time.time + 0.35f;
@@ -518,7 +529,7 @@ namespace HaulBots.Gameplay
 
         internal void UseSpeedBoost(CrewHealth player)
         {
-            if (player.IsAlive && economy.UseBoost())
+            if (!IsPaused && player.IsAlive && economy.UseBoost())
             {
                 player.Controller.ActivateSpeedBoost();
                 Sound.PlayBoost(player.Position);
@@ -527,7 +538,7 @@ namespace HaulBots.Gameplay
 
         internal void JoinCrew()
         {
-            if (!InTruck || !CanJoin || economy.Extracted)
+            if (IsPaused || !InTruck || !CanJoin || economy.Extracted)
                 return;
 
             SpawnCrew(TruckSpawn(1), true);
@@ -558,15 +569,43 @@ namespace HaulBots.Gameplay
 
         internal void RestartOrContinue() => LoadOutcomeScene(gameObject.scene.name, Lost);
 
-        internal void ReturnToMenu() => LoadOutcomeScene(MenuScene, false);
+        internal void ReturnToMenu() => LoadOutcomeScene(MenuScene, false, allowPaused: true);
 
-        private void LoadOutcomeScene(string sceneName, bool retry)
+        internal void TogglePause()
         {
-            if (loadingScene || economy == null || (!Lost && !economy.Extracted))
+            if (loadingScene || economy == null || economy.Extracted || Lost)
+                return;
+
+            if (IsPaused)
+                ReleasePause();
+            else
+            {
+                timeScaleBeforePause = Time.timeScale;
+                IsPaused = true;
+                Time.timeScale = 0f;
+            }
+
+            mobileControls.SetActive(!IsPaused);
+            hud.Refresh(rooms.RoomName, localPlayer);
+        }
+
+        private void ReleasePause()
+        {
+            if (!IsPaused)
+                return;
+
+            IsPaused = false;
+            Time.timeScale = timeScaleBeforePause;
+        }
+
+        private void LoadOutcomeScene(string sceneName, bool retry, bool allowPaused = false)
+        {
+            if (loadingScene || economy == null || (!Lost && !economy.Extracted && !(allowPaused && IsPaused)))
                 return;
 
             loadingScene = true;
             retryingFloor = retry;
+            ReleasePause();
             SceneManager.LoadScene(sceneName);
         }
 
@@ -641,6 +680,7 @@ namespace HaulBots.Gameplay
 
         private void OnDestroy()
         {
+            ReleasePause();
             hud?.Dispose();
             if (ownsDifficulty)
                 Destroy(difficulty);

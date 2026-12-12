@@ -1,6 +1,7 @@
 using HaulBots.Networking;
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace HaulBots.Gameplay
@@ -8,8 +9,11 @@ namespace HaulBots.Gameplay
     internal sealed class FacilityHud
     {
         private const float CardWidth = 194f;
-        private const float CardHeight = 226f;
-        private const float MapHeight = CardHeight + FacilityCrewPing.PanelHeight;
+        private const float CargoHeight = 278f;
+        private const float MapBodyHeight = 257f;
+        private const float MapHeight = MapBodyHeight + FacilityCrewPing.PanelHeight;
+        private const float ModalScreenShare = 0.86f;
+        private static bool HasTouch => Touchscreen.current != null;
 
         private static readonly Color Ink = new Color32(16, 19, 31, 255);
         private static readonly Color Border = new Color32(64, 70, 93, 255);
@@ -33,6 +37,8 @@ namespace HaulBots.Gameplay
         private readonly RectTransform map;
         private readonly RectTransform shop;
         private readonly RectTransform outcome;
+        private readonly RectTransform pause;
+        private readonly RectTransform modalFrame;
         private readonly GameObject modal;
         private readonly RectTransform quotaMeter;
         private readonly RectTransform hullMeter;
@@ -60,6 +66,8 @@ namespace HaulBots.Gameplay
         private bool shopOpen;
         private Rect lastSafeArea;
         private Vector2Int lastScreenSize;
+        private bool lastTouchLayout;
+        private float lastDpi;
 
         private readonly FacilitySound sound;
 
@@ -75,7 +83,7 @@ namespace HaulBots.Gameplay
             canvas.sortingOrder = 30;
             var canvasRect = (RectTransform)root.transform;
 
-            cargo = Card(canvasRect, LobbyText.Get("SHIFT QUOTA"), Gold);
+            cargo = Card(canvasRect, LobbyText.Get("SHIFT QUOTA"), Gold, CargoHeight);
             quota = Label(cargo, new Rect(13, 29, 169, 28), "", 20, Gold, true);
             quotaMeter = Meter(cargo, new Rect(14, 62, 166, 6), Gold);
             status = Label(cargo, new Rect(14, 73, 169, 17), "", 11, Paper);
@@ -85,10 +93,10 @@ namespace HaulBots.Gameplay
             hull = Label(cargo, new Rect(106, 118, 73, 20), "", 13, Green, true, TextAnchor.MiddleRight);
             hullMeter = Meter(cargo, new Rect(14, 141, 166, 5), Green);
             partnerStatus = Label(cargo, new Rect(14, 149, 165, 16), "", 10, Muted);
-            join = MakeButton(cargo, new Rect(14, 169, 74, 24), LobbyText.Get("Add player"), run.JoinCrew);
-            extract = MakeButton(cargo, new Rect(94, 169, 86, 24), LobbyText.Get("Extract [F]"), run.Extract);
-            boost = MakeButton(cargo, new Rect(14, 198, 76, 21), "Boost", () => run.UseSpeedBoost(run.ViewedPlayer));
-            fire = MakeButton(cargo, new Rect(94, 198, 86, 21), "Fire", () => run.FireBlaster(run.ViewedPlayer));
+            join = MakeButton(cargo, new Rect(14, 172, 71, 44), LobbyText.Get("Add player"), run.JoinCrew);
+            extract = MakeButton(cargo, new Rect(91, 172, 89, 44), LobbyText.Get("Extract"), run.Extract);
+            boost = MakeButton(cargo, new Rect(14, 222, 90, 44), LobbyText.Get("Boost"), () => run.UseSpeedBoost(run.ViewedPlayer));
+            fire = MakeButton(cargo, new Rect(110, 222, 70, 44), LobbyText.Get("Fire"), () => run.FireBlaster(run.ViewedPlayer));
 
             map = Card(canvasRect, LobbyText.Format("FACILITY MAP / FLOOR {0}", run.Floor), Green, MapHeight);
             roomName = Label(map, new Rect(14, 29, 166, 19), "", 13, Paper, true);
@@ -100,9 +108,10 @@ namespace HaulBots.Gameplay
             Box(map, new Rect(59, 156, 5, 5), Green);
             Label(map, new Rect(68, 149, 55, 18), LobbyText.Get("Truck"), 10, Muted);
             Label(map, new Rect(117, 149, 63, 18), $"#{seed}", 10, Muted, false, TextAnchor.MiddleRight);
-            partnerControls = Label(map, new Rect(14, 174, 166, 31), LobbyText.Get("P2  IJKL move  U grab  O / P rotate"), 10, Muted);
-            Box(map, new Rect(14, CardHeight - 5, 166, 1), Border);
-            RectTransform pings = Element(map, "Crew pings", new Rect(8, CardHeight, CardWidth - 16, FacilityCrewPing.PanelHeight));
+            MakeButton(map, new Rect(14, 173, 166, 44), LobbyText.Get("Pause"), run.TogglePause);
+            partnerControls = Label(map, new Rect(14, 219, 166, 30), LobbyText.Get("P2  IJKL move  U grab  O / P rotate"), 10, Muted);
+            Box(map, new Rect(14, MapBodyHeight - 5, 166, 1), Border);
+            RectTransform pings = Element(map, "Crew pings", new Rect(8, MapBodyHeight, CardWidth - 16, FacilityCrewPing.PanelHeight));
             pings.gameObject.AddComponent<FacilityCrewPing>().Initialize(pings, sound);
 
             var scrim = Box(canvasRect, default, new Color32(6, 8, 14, 217));
@@ -113,6 +122,8 @@ namespace HaulBots.Gameplay
             scrim.rectTransform.offsetMax = Vector2.zero;
             scrim.raycastTarget = true;
             modal = scrim.gameObject;
+            modalFrame = Box(canvasRect, default, Ink).rectTransform;
+            modalFrame.gameObject.name = "Mobile dialog background";
 
             FacilityEconomy economy = run.Economy;
             shop = Panel(canvasRect, "Supply shop", 344, 259);
@@ -142,7 +153,14 @@ namespace HaulBots.Gameplay
             });
             MakeButton(outcome, new Rect(202, 117, 102, 33), LobbyText.Get("В меню"), run.ReturnToMenu);
 
+            pause = Panel(canvasRect, "Pause", 320, 146);
+            Label(pause, new Rect(16, 14, 288, 35), LobbyText.Get("Pause"), 25, Gold, true, TextAnchor.MiddleCenter);
+            MakeButton(pause, new Rect(16, 72, 176, 44), LobbyText.Get("Resume"), run.TogglePause);
+            MakeButton(pause, new Rect(202, 72, 102, 44), LobbyText.Get("В меню"), run.ReturnToMenu);
+
             modal.SetActive(false);
+            modalFrame.gameObject.SetActive(false);
+            pause.gameObject.SetActive(false);
             shop.gameObject.SetActive(false);
             outcome.gameObject.SetActive(false);
         }
@@ -153,23 +171,35 @@ namespace HaulBots.Gameplay
         {
             var screenSize = new Vector2Int(Screen.width, Screen.height);
             Rect safe = Screen.safeArea;
-            if (screenSize != lastScreenSize || safe != lastSafeArea)
+            bool touchLayout = HasTouch || Application.isMobilePlatform;
+            float dpi = Screen.dpi;
+            if (screenSize != lastScreenSize || safe != lastSafeArea || touchLayout != lastTouchLayout || dpi != lastDpi)
             {
                 lastScreenSize = screenSize;
                 lastSafeArea = safe;
+                lastTouchLayout = touchLayout;
+                lastDpi = dpi;
                 GetPlacement(out Vector2 cargoPosition, out Vector2 mapPosition, out float scale);
                 Place(cargo, cargoPosition, scale);
                 Place(map, mapPosition, scale);
-                CenterPanel(shop, safe);
-                CenterPanel(outcome, safe);
+                Vector2 dialogSize = safe.size * ModalScreenShare;
+                Vector2 dialogCenter = new Vector2(safe.center.x, Screen.height - safe.center.y);
+                modalFrame.sizeDelta = dialogSize;
+                Place(modalFrame, dialogCenter - dialogSize / 2f, 1f);
+                CenterPanel(shop, safe, touchLayout);
+                CenterPanel(outcome, safe, touchLayout);
+                CenterPanel(pause, safe, touchLayout);
             }
 
             FacilityEconomy economy = run.Economy;
             bool won = economy.Extracted;
             bool ended = won || run.Lost;
-            cargo.gameObject.SetActive(!ended);
-            map.gameObject.SetActive(!ended);
-            modal.SetActive(ended);
+            bool paused = run.IsPaused;
+            cargo.gameObject.SetActive(!ended && !paused);
+            map.gameObject.SetActive(!ended && !paused);
+            modal.SetActive(ended || paused);
+            modalFrame.gameObject.SetActive(touchLayout && (ended || paused));
+            pause.gameObject.SetActive(paused);
             shop.gameObject.SetActive(won && shopOpen);
             outcome.gameObject.SetActive(ended && !shopOpen);
             if (won && shopOpen)
@@ -191,7 +221,7 @@ namespace HaulBots.Gameplay
                     LobbyText.Format("Best floor {0} / Record ${1:N0}", economy.BestFloor, economy.BestMoney);
                 outcomeAction.label.text = won ? LobbyText.Get("В магазин") : LobbyText.Get("Повторить этаж");
             }
-            else
+            else if (!paused)
                 RefreshGameplay(room, player);
         }
 
@@ -212,17 +242,19 @@ namespace HaulBots.Gameplay
             hullMeter.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
                 166f * Mathf.Clamp01(player.Health / (float)Mathf.Max(1, player.MaxHealth)));
             bool hasPartner = run.Crew.Count > 1;
+            bool showKeys = !HasTouch;
             partnerStatus.text = hasPartner ? (run.Crew[1].IsAlive ?
-                LobbyText.Format("P2 hull {0} · Tab view", run.Crew[1].Health) :
+                LobbyText.Format(showKeys ? "P2 hull {0} · Tab view" : "P2 hull {0}", run.Crew[1].Health) :
                 economy.QuotaMet ? LobbyText.Get("P2 down   ·   Return to truck") : LobbyText.Get("P2 down   ·   Reach quota")) :
-                Application.isMobilePlatform ? "" : LobbyText.Get("E  Grab / Drop   Q / R  Rotate");
+                showKeys ? LobbyText.Get("E  Grab / Drop   Q / R  Rotate") : "";
             roomName.text = room;
-            partnerControls.gameObject.SetActive(hasPartner);
+            partnerControls.gameObject.SetActive(hasPartner && showKeys);
 
             bool inTruck = run.InTruck;
             join.button.gameObject.SetActive(inTruck && run.CanJoin);
-            extract.button.gameObject.SetActive(inTruck);
+            extract.button.gameObject.SetActive(current == Vector2Int.zero);
             extract.button.interactable = inTruck && run.CanExtract;
+            extract.label.text = LobbyText.Get(showKeys ? "Extract [F]" : "Extract");
 
             CrewHealth viewed = run.ViewedPlayer;
             bool partnerViewed = viewed != player;
@@ -233,8 +265,9 @@ namespace HaulBots.Gameplay
             fire.button.interactable = economy.Ammo > 0 && viewed.IsAlive;
             float boostRemaining = viewed.Controller.SpeedBoostRemaining;
             boost.label.text = boostRemaining > 0f ? LobbyText.Format("Boost {0}s", Mathf.CeilToInt(boostRemaining)) :
-                LobbyText.Format("Boost [{0}]", partnerViewed ? "N" : "B");
-            fire.label.text = LobbyText.Format("Fire [{0}] {1}", partnerViewed ? "H" : "G", economy.Ammo);
+                showKeys ? LobbyText.Format("Boost [{0}]", partnerViewed ? "N" : "B") : LobbyText.Get("Boost");
+            fire.label.text = showKeys ? LobbyText.Format("Fire [{0}] {1}", partnerViewed ? "H" : "G", economy.Ammo) :
+                LobbyText.Format("Fire {0}", economy.Ammo);
         }
 
         internal void Visit(Vector2Int room)
@@ -306,10 +339,15 @@ namespace HaulBots.Gameplay
             float height = Mathf.Max(1, Screen.height);
             float top = height - safe.yMax;
             bool sideCards = safe.width >= 560f && safe.width / Mathf.Max(1f, safe.height) >= 1.35f;
-            scale = sideCards
-                ? Mathf.Clamp(safe.width / 1060f, 0.72f, 1.28f)
-                : Mathf.Clamp((safe.width - 27f) / (2f * CardWidth), 0.38f, 1.05f);
-            const float margin = 9f;
+            bool touchLayout = HasTouch || Application.isMobilePlatform;
+            float dpi = Screen.dpi;
+            float desiredScale = touchLayout
+                ? (dpi > 0f ? dpi / 160f : Mathf.Max(1f, safe.height / 480f))
+                : Mathf.Clamp(safe.width / 1060f, 0.72f, 1.28f);
+            float margin = 9f * Mathf.Clamp(desiredScale, 1f, 3f);
+            float widthLimit = (safe.width * (sideCards ? 0.58f : 1f) - 4f * margin) / (2f * CardWidth);
+            float heightLimit = (safe.height * (sideCards ? 0.72f : 0.48f) - 2f * margin) / MapHeight;
+            scale = Mathf.Max(0.1f, Mathf.Min(desiredScale, Mathf.Min(widthLimit, heightLimit)));
             float cardWidth = CardWidth * scale;
             cargo = new Vector2(safe.xMin + margin, top + margin);
             map = new Vector2(safe.xMax - cardWidth - margin, top + margin);
@@ -320,10 +358,13 @@ namespace HaulBots.Gameplay
                 Mathf.Max(0.25f, view.width / width), Mathf.Max(0.25f, view.height / height));
         }
 
-        private static void CenterPanel(RectTransform panel, Rect safe)
+        private static void CenterPanel(RectTransform panel, Rect safe, bool touchLayout)
         {
             Vector2 size = panel.sizeDelta;
-            float scale = Mathf.Clamp(Mathf.Min((safe.width - 12f) / size.x, (safe.height - 12f) / size.y), 0.1f, 1f);
+            Vector2 available = touchLayout ? safe.size * ModalScreenShare : safe.size - Vector2.one * 12f;
+            float fit = Mathf.Min(available.x / size.x, available.y / size.y);
+            float scale = Mathf.Max(0.1f, touchLayout ? fit : Mathf.Min(1f, fit));
+            panel.GetComponent<Image>().color = touchLayout ? Ink : Border;
             Vector2 center = new Vector2(safe.center.x, Screen.height - safe.center.y);
             Place(panel, center - size * (scale / 2f), scale);
         }
@@ -334,7 +375,7 @@ namespace HaulBots.Gameplay
             element.localScale = Vector3.one * scale;
         }
 
-        private RectTransform Card(RectTransform parent, string heading, Color accent, float height = CardHeight)
+        private RectTransform Card(RectTransform parent, string heading, Color accent, float height)
         {
             RectTransform panel = Panel(parent, heading, CardWidth, height);
             Box(panel, new Rect(1, 1, CardWidth - 2, 2), accent);
