@@ -11,6 +11,8 @@ namespace HaulBots.Networking
     {
         public static LobbyService Lobby { get; private set; }
         const string ShiftScene = "FacilityTest";
+        const string MenuScene = "SampleScene";
+        int roomShiftLoads;
         static Color Panel => GamePreferences.HighContrast ? Hex("111725") : Hex("202838");
         static Color Muted => GamePreferences.HighContrast ? Hex("CED8E8") : Hex("94A4BB");
         static readonly Color Ink = Hex("121622"), Mint = Hex("79E2CA"), Gold = Hex("F8C971"), White = Hex("F1F5FA");
@@ -120,8 +122,10 @@ namespace HaulBots.Networking
                 GetComponent<GraphicRaycaster>().enabled = false;
                 var lobbyEvents = GetComponentInChildren<EventSystem>();
                 if (lobbyEvents != null) lobbyEvents.gameObject.SetActive(false);
+                roomShiftLoads = 0;
                 SceneManager.sceneLoaded += LeaveShift;
                 SceneManager.sceneLoaded += AddParallelCrew;
+                SceneManager.sceneLoaded += BackToRoomInsteadOfReplay;
             }
             else
             {
@@ -136,11 +140,24 @@ namespace HaulBots.Networking
             SceneManager.sceneLoaded -= AddParallelCrew;
             new GameObject("Parallel shift crew").AddComponent<ParallelShiftCrew>();
         }
+        // In a room, "Retry floor" and "Start next floor" would start a separate solo floor on each phone.
+        // The shared shift is over at that point, so the crew goes back to the room instead.
+        void BackToRoomInsteadOfReplay(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Single || scene.name != ShiftScene) return;
+            if (++roomShiftLoads < 2) return;
+            SceneManager.sceneLoaded -= BackToRoomInsteadOfReplay;
+            foreach (var rootObject in scene.GetRootGameObjects()) rootObject.SetActive(false);
+            ShiftLoadingScreen.Show(MenuScene, T("Возвращаемся в комнату…"));
+        }
         void LeaveShift(Scene scene, LoadSceneMode mode)
         {
             if (mode != LoadSceneMode.Single || scene.name == ShiftScene) return;
             SceneManager.sceneLoaded -= LeaveShift;
-            Lobby.Close();
+            SceneManager.sceneLoaded -= BackToRoomInsteadOfReplay;
+            SceneManager.sceneLoaded -= AddParallelCrew;
+            // Keep the room: the crew can ready up again and the captain can start another shift.
+            Lobby.ReturnToRoom();
             inShift = false;
             LandscapeOnly();
             dirty = true;
