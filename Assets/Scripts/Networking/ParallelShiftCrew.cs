@@ -73,6 +73,8 @@ namespace HaulBots.Networking
         {
             var animator = me.GetComponentInChildren<CrewSpriteAnimator>();
             template = animator != null ? animator.GetComponent<SpriteRenderer>() : null;
+            // Each crew member keeps the colour of their lobby slot, on their own phone and as a ghost on the others.
+            if (animator != null) animator.SetSlot(SlotOf(lobby.LocalId));
             if (template != null) bodyOffset = template.transform.position - (Vector3)me.Position;
         }
 

@@ -438,6 +438,31 @@ namespace HaulBots.Networking
             return true;
         }
 
+        /// <summary>
+        /// Ends this phone's part of the parallel shift and keeps the room open, so the crew can ready up
+        /// and the captain can start another shift. Every phone calls it when it comes back to the menu.
+        /// </summary>
+        public void ReturnToRoom()
+        {
+            if (!Started) return;
+            Started = false;
+            sharedSeed = sharedFloor = 0;
+            Crew.Clear();
+            nextCrewBroadcast = 0f;
+            if (IsHost)
+            {
+                foreach (var player in Players) player.Ready = false;
+                BroadcastState();
+            }
+            else
+            {
+                var me = Players.Find(player => player.Id == localId);
+                if (me != null) me.Ready = false;
+                if (server != null) Send(server, "READY|0");
+                Changed?.Invoke();
+            }
+        }
+
         public void SetReady(bool ready)
         {
             if (!IsConnected || Started) return;
