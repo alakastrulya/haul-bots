@@ -18,16 +18,17 @@ AI notes for every part are in `DECISIONS.md`.
 
 ## How to play
 
-Open `Assets/Scenes/SampleScene.unity` and press **Play**. The menu supports touch, Device Simulator and both screen orientations.
+Open `Assets/Scenes/SampleScene.unity` and press **Play**. The game runs in landscape only and supports touch and Device Simulator.
 
 - **Internet:** the captain creates a room, friends enter its code. Uses Unity Relay (DTLS); no shared Wi-Fi needed.
 - **Solo shift:** starts a shift on this device without a room.
 - **A shift:** meet the floor's quota and extract in the truck to win the floor, then shop and start the next one. Floors continue without end and get harder (see `Docs/LEVEL_BALANCE.md`); the best floor and money are saved. If the whole crew goes down, the floor is lost. Both screens offer **Back to menu**.
-- A room needs 2–4 ready players. When the captain leaves, the room closes. When the captain starts the shift, every device loads the shift scene.
+- A room needs 2–4 ready players. When the captain leaves, the room closes.
+- **Parallel shift (room):** when the captain starts, every phone builds the same floor from the captain's seed, with the same loot. Each robot keeps its lobby colour; the others appear as translucent ghosts with names, and a live scoreboard shows everyone's payout and who extracted first. Crew pings (Come here / Danger / Need help) reach the whole room. After the shift everyone returns to the same room and the captain can start another one.
 
 **Settings** (in the lobby): language (қазақша, русский, English), master volume, interface sounds with a test button, 30/60/120 FPS, graphics quality, text size, high contrast and keep-screen-awake. Changes apply at once and are saved on the phone, so they stay in force during the shift. Esc/Back closes the window; reset asks for confirmation.
 
-**Current limit:** the lobby connects the crew, but gameplay is not synchronised yet — after the start each device plays its own shift. Synchronising players, loot and monsters is the next step.
+**Current limit:** in a parallel shift, loot and monsters are local to each phone; positions, scores and pings are shared. Full co-op (shared physics, loot and monsters through a host) and voice chat are the next steps.
 
 The project uses Unity Multiplayer Services 2.5.0 with anonymous sign-in. If you move the game to another Unity Cloud project, enable Authentication and Relay in its Unity Dashboard.
 
