@@ -678,7 +678,9 @@ namespace HaulBots.Gameplay
             {
                 timeScaleBeforePause = Time.timeScale;
                 IsPaused = true;
-                Time.timeScale = 0f;
+                // Online room: the menu opens but the world keeps running, otherwise the captain's pause
+                // would freeze every teammate's monsters.
+                Time.timeScale = HaulBots.Networking.CoopShift.IsOnlineShift ? timeScaleBeforePause : 0f;
             }
 
             mobileControls.SetActive(!IsPaused);

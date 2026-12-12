@@ -81,6 +81,10 @@ namespace HaulBots.Gameplay
             var canvas = root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 30;
+            // Text is rasterised at fontSize x canvas scale; a transform scale only stretches it afterwards.
+            // So the HUD scales through the canvas and Place divides by the same factor: sharp text on phones.
+            uiScale = Mathf.Max(1f, Mathf.Min(Screen.width, Screen.height) / 360f);
+            canvas.scaleFactor = uiScale;
             var canvasRect = (RectTransform)root.transform;
 
             cargo = Card(canvasRect, LobbyText.Get("SHIFT QUOTA"), Gold, CargoHeight);
@@ -369,10 +373,13 @@ namespace HaulBots.Gameplay
             Place(panel, center - size * (scale / 2f), scale);
         }
 
+        private static float uiScale = 1f;
+
+        // topLeft and scale are in screen pixels; the canvas already multiplies by uiScale.
         private static void Place(RectTransform element, Vector2 topLeft, float scale)
         {
-            element.anchoredPosition = new Vector2(topLeft.x, -topLeft.y);
-            element.localScale = Vector3.one * scale;
+            element.anchoredPosition = new Vector2(topLeft.x, -topLeft.y) / uiScale;
+            element.localScale = Vector3.one * (scale / uiScale);
         }
 
         private RectTransform Card(RectTransform parent, string heading, Color accent, float height)
