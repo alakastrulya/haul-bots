@@ -9,6 +9,7 @@ namespace HaulBots.Editor
     public static class HaulBotsBuild
     {
         // Debug APK for quick tests on a phone (Unity's debug key, not for the store).
+        // It also shows the FPS readout (Assets/Scripts/Build/FpsOverlay.cs) for the performance table.
         [MenuItem("Haul Bots/Build Android APK (test)")]
         public static void BuildTestApk() => Build("Builds/HaulBots-test.apk", appBundle: false, signed: false);
 
@@ -80,6 +81,7 @@ namespace HaulBots.Editor
                 {
                     scenes = Array.ConvertAll(Array.FindAll(scenes, scene => scene.enabled), scene => scene.path),
                     locationPathName = path,
+                    extraScriptingDefines = signed ? null : new[] { "HAULBOTS_FPS" },
                     target = BuildTarget.Android,
                     options = BuildOptions.None
                 });
