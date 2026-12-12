@@ -75,7 +75,7 @@ Tools: Codex (lobby code, lobby illustration), Claude (merge, shift start, build
 ---
 
 ## Amanova Gulnura — player controller, grab/physics, touch controls
-Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration), ChatGPT (debugging, code explanation, Git workflow and manual corrections), Claude Code (review of teammates' changes to my scripts and the fixes in #13).
+Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration), ChatGPT (debugging, code explanation, Git workflow and manual corrections), Claude Code (review of teammates' changes to my scripts, the fixes in #13, the touch control layout and the iPhone build).
 
 ### 1. Player movement and controls — [5a52838](https://github.com/alakastrulya/haul-bots/commit/5a52838)
 - **Asked:** implement 2D player movement with keyboard and mobile touch controls.
@@ -158,15 +158,28 @@ Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration)
 - **How I noticed:** two overlapping lines in Play Mode and a flooded Console.
 - **What I changed:** only PlayerVisuals draws the beam; logs are behind a "Log Grab Events" checkbox (off by default).
 
+### 15. Tuning values in the Inspector — [84f0a82](https://github.com/alakastrulya/haul-bots/commit/84f0a82), [304c554](https://github.com/alakastrulya/haul-bots/commit/304c554)
+- **What went wrong:** cooperative carry bonuses, the join range and the beam look were fixed numbers inside the code.
+- **How I noticed:** changing them meant editing scripts, which goes against the data-driven requirement.
+- **What I changed:** they are now Inspector fields with the same default values, so the behaviour did not change.
+
+### 16. Touch controls on phones and tablets — [523b326](https://github.com/alakastrulya/haul-bots/commit/523b326)
+- **Asked:** Aisha's device review: on Tablet Small the rotate and grab buttons covered the game, on Tablet Large the right buttons went off screen.
+- **What went wrong:** the buttons were placed by fixed offsets that did not know where the room is; on a real iPhone the first fix also made them too small to use.
+- **How I noticed:** Device Simulator on several devices, then the game on my iPhone 13 Pro Max.
+- **What I changed:** MobileControlsLayout puts the joystick and the buttons beside the room inside the safe area, with a minimum size in millimetres and a larger joystick with a wider touch area; all values are in the Inspector.
+
 ### Testing and limitations
 
 - Local testing was performed with two players in PlayerTest.
 - Movement, grabbing, item rotation and cooperative carrying were tested during development.
 - Thirty reusable item prefabs were prepared.
 - Mobile touch controls were implemented.
-- Full network gameplay synchronisation and physical phone testing were not verified as part of my individual module.
+- Full network gameplay synchronisation was not verified as part of my individual module.
 - Development changes were grouped into two implementation commits rather than separate commits for every small feature.
-- Fixes in #13: the project compiles in Unity 6000.6.4f1 with no errors; PlayerTest and FacilityTest were tested in Play Mode. Phone test: TODO.
+- Fixes in #13: the project compiles in Unity 6000.6.4f1 with no errors; PlayerTest and FacilityTest were tested in Play Mode.
+- Phone test (iPhone 13 Pro Max, build from `gulnura/mobile-layout`): joystick, rotation, grab, carry and drop work; holding the joystick, leaving the app and coming back leaves the robot standing; the controls are comfortable to use. A screen recording was made.
+- Found during the phone test, not in my module: after a defeat the "Menu" button does not work; this belongs to FacilityRun / FacilityHud, not to my module.
 
 **Pull Requests:** [Player Module — Controls, Physics and Cooperative Carrying #2](https://github.com/alakastrulya/haul-bots/pull/2), [Player module fixes #13](https://github.com/alakastrulya/haul-bots/pull/13)
 
