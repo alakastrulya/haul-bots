@@ -121,12 +121,20 @@ namespace HaulBots.Networking
                 var lobbyEvents = GetComponentInChildren<EventSystem>();
                 if (lobbyEvents != null) lobbyEvents.gameObject.SetActive(false);
                 SceneManager.sceneLoaded += LeaveShift;
+                SceneManager.sceneLoaded += AddParallelCrew;
             }
             else
             {
                 Destroy(gameObject);
             }
             ShiftLoadingScreen.Show(ShiftScene, T("Загружаем смену…"));
+        }
+        // Parallel shift: ghosts of the other crew members and a live scoreboard on the shared floor.
+        static void AddParallelCrew(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != ShiftScene) return;
+            SceneManager.sceneLoaded -= AddParallelCrew;
+            new GameObject("Parallel shift crew").AddComponent<ParallelShiftCrew>();
         }
         void LeaveShift(Scene scene, LoadSceneMode mode)
         {

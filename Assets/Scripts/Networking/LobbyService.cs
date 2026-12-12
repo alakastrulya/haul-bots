@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -12,12 +13,25 @@ using Unity.Services.Relay.Models;
 namespace HaulBots.Networking
 {
     public enum CrewPingKind { ComeHere, Danger, NeedHelp }
+    public enum CrewState { Playing, Extracted, Down }
+
+    /// <summary>What one crew member last reported during a parallel shift.</summary>
+    public sealed class CrewStatus
+    {
+        public Vector2 Position;
+        public int Banked;
+        public CrewState State;
+        public float ReceivedAt;
+    }
 
     // Prototype direct-connect lobby. All public events are raised by Tick on Unity's main thread.
     public sealed class LobbyService : IDisposable
     {
         public const int Port = 27777;
         public const int MaxPlayers = 4;
+        // Parallel shift: every phone builds the same floor from the captain's seed.
+        public const int RaceFloor = 3;
+        const float CrewBroadcastInterval = .125f;
         public event Action Changed;
         public event Action MatchStarted;
         public event Action<string, CrewPingKind> CrewPingReceived;
@@ -38,6 +52,11 @@ namespace HaulBots.Networking
         DateTime connectDeadline;
         public bool Started { get; private set; }
         public readonly List<LobbyPlayer> Players = new List<LobbyPlayer>();
+        /// <summary>Latest status of every crew member in the parallel shift, by player id.</summary>
+        public readonly Dictionary<int, CrewStatus> Crew = new Dictionary<int, CrewStatus>();
+        public int LocalId => localId;
+        int sharedSeed, sharedFloor;
+        float nextCrewBroadcast;
 
         readonly Queue<Action> mainThread = new Queue<Action>();
         readonly List<Peer> peers = new List<Peer>();
@@ -51,6 +70,11 @@ namespace HaulBots.Networking
         public void Tick()
         {
             relay?.Tick();
+            if (IsHost && Started && Crew.Count > 0 && Time.unscaledTime >= nextCrewBroadcast)
+            {
+                nextCrewBroadcast = Time.unscaledTime + CrewBroadcastInterval;
+                BroadcastCrew();
+            }
             if (IsConnecting && DateTime.UtcNow > connectDeadline)
             {
                 CloseTransport(); Error = IsInternet ? "Время подключения истекло. Попробуй ещё раз." : "Хост не ответил. Проверь IP и сеть Wi-Fi."; Changed?.Invoke();
@@ -169,7 +193,7 @@ namespace HaulBots.Networking
                 transport.Connected += id => Post(() =>
                 {
                     if (token.IsCancellationRequested) return;
-                    var peer = new Peer(message => transport.Send(id, message), () => transport.Close(id));
+                    var peer = new Peer(message => transport.Send(id, message), message => transport.SendUnreliable(id, message), () => transport.Close(id));
                     relayPeers[id] = peer;
                     if (host) peers.Add(peer);
                     else { server = peer; Send(peer, "HELLO|" + RoomCode + "|" + localName); }
@@ -262,6 +286,11 @@ namespace HaulBots.Networking
                 {
                     RelayCrewPing(peer.Id, requestedKind);
                 }
+                else if (parts[0] == "P" && parts.Length == 5 && Started && peer.Id != 0 &&
+                    TryReadStatus(parts[1], parts[2], parts[3], parts[4], out var status))
+                {
+                    StoreCrew(peer.Id, status);
+                }
                 else if (parts[0] == "READY" && peer.Id != 0 && parts.Length == 2)
                 {
                     var player = Players.Find(p => p.Id == peer.Id);
@@ -288,7 +317,22 @@ namespace HaulBots.Networking
                 {
                     ReceiveCrewPing(senderId, receivedKind);
                 }
-                else if (parts[0] == "START" && !Started) { Started = true; MatchStarted?.Invoke(); Changed?.Invoke(); }
+                else if (parts[0] == "PS" && parts.Length >= 2 && Started)
+                {
+                    for (int i = 1; i < parts.Length; i++)
+                    {
+                        var fields = parts[i].Split(',');
+                        if (fields.Length == 5 && int.TryParse(fields[0], out int crewId) &&
+                            TryReadStatus(fields[1], fields[2], fields[3], fields[4], out var crewStatus))
+                            StoreCrew(crewId, crewStatus);
+                    }
+                }
+                else if (parts[0] == "START" && !Started)
+                {
+                    if (parts.Length == 3 && int.TryParse(parts[1], out int seed) && int.TryParse(parts[2], out int floor))
+                    { sharedSeed = seed; sharedFloor = floor; }
+                    Started = true; MatchStarted?.Invoke(); Changed?.Invoke();
+                }
             }
         }
 
@@ -340,6 +384,60 @@ namespace HaulBots.Networking
                 CrewPingReceived?.Invoke(sender.Name, kind);
         }
 
+        /// <summary>
+        /// Gives the shift scene the captain's seed and floor once, so every phone builds the same floor.
+        /// Later floors of the same session use the player's own campaign again.
+        /// </summary>
+        public bool TryTakeSharedFloor(out int seed, out int floor)
+        {
+            seed = sharedSeed; floor = sharedFloor;
+            if (!Started || sharedSeed == 0) return false;
+            sharedSeed = 0;
+            return true;
+        }
+
+        /// <summary>Reports this phone's robot to the crew. Call a few times per second during the shift.</summary>
+        public void SendCrewStatus(Vector2 position, int banked, CrewState state)
+        {
+            if (!Started || !IsConnected) return;
+            var status = new CrewStatus { Position = position, Banked = banked, State = state };
+            if (IsHost) StoreCrew(localId, status);
+            else if (server != null)
+                SendFast(server, "P|" + Number(position.x) + "|" + Number(position.y) + "|" + banked + "|" + (int)state);
+        }
+
+        void StoreCrew(int id, CrewStatus status)
+        {
+            if (!Players.Exists(player => player.Id == id)) return;
+            status.ReceivedAt = Time.unscaledTime;
+            Crew[id] = status;
+        }
+
+        // Positions change many times a second, so they go unreliable: a lost update is replaced by the next one.
+        void BroadcastCrew()
+        {
+            var data = new StringBuilder("PS");
+            foreach (var pair in Crew)
+                data.Append('|').Append(pair.Key).Append(',').Append(Number(pair.Value.Position.x)).Append(',')
+                    .Append(Number(pair.Value.Position.y)).Append(',').Append(pair.Value.Banked).Append(',').Append((int)pair.Value.State);
+            string message = data.ToString();
+            foreach (var peer in peers) if (peer.Id != 0) SendFast(peer, message);
+        }
+
+        static string Number(float value) => value.ToString("F2", CultureInfo.InvariantCulture);
+
+        static bool TryReadStatus(string x, string y, string banked, string state, out CrewStatus status)
+        {
+            status = null;
+            if (!float.TryParse(x, NumberStyles.Float, CultureInfo.InvariantCulture, out float px) ||
+                !float.TryParse(y, NumberStyles.Float, CultureInfo.InvariantCulture, out float py) ||
+                !int.TryParse(banked, out int money) || !int.TryParse(state, out int crewState) ||
+                !Enum.IsDefined(typeof(CrewState), crewState) || float.IsNaN(px) || float.IsNaN(py))
+                return false;
+            status = new CrewStatus { Position = new Vector2(px, py), Banked = money, State = (CrewState)crewState };
+            return true;
+        }
+
         public void SetReady(bool ready)
         {
             if (!IsConnected || Started) return;
@@ -356,7 +454,9 @@ namespace HaulBots.Networking
         {
             if (!CanStart) return;
             Started = true;
-            foreach (var peer in peers) if (peer.Id != 0) Send(peer, "START");
+            sharedSeed = UnityEngine.Random.Range(1, int.MaxValue);
+            sharedFloor = RaceFloor;
+            foreach (var peer in peers) if (peer.Id != 0) Send(peer, "START|" + sharedSeed + "|" + sharedFloor);
             MatchStarted?.Invoke(); Changed?.Invoke();
         }
 
@@ -374,7 +474,7 @@ namespace HaulBots.Networking
             if (IsHost)
             {
                 peers.Remove(peer);
-                if (peer.Id != 0) { Players.RemoveAll(p => p.Id == peer.Id); BroadcastState(); }
+                if (peer.Id != 0) { Players.RemoveAll(p => p.Id == peer.Id); Crew.Remove(peer.Id); BroadcastState(); }
             }
             else if (peer == server) { CloseTransport(); Error = "Соединение с хостом потеряно"; Changed?.Invoke(); }
         }
@@ -383,6 +483,12 @@ namespace HaulBots.Networking
         {
             try { peer.Send(message); }
             catch (Exception) { peer.Close(); }
+        }
+        // A failed fast send only drops that update; it never closes the connection.
+        static void SendFast(Peer peer, string message)
+        {
+            try { peer.SendFast(message); }
+            catch (Exception) { }
         }
 
         static string Clean(string value)
@@ -397,6 +503,7 @@ namespace HaulBots.Networking
         {
             lastCrewPing.Clear();
             nextCrewPing = 0f;
+            Crew.Clear(); sharedSeed = sharedFloor = 0; nextCrewBroadcast = 0f;
             CloseTransport(); Players.Clear(); RoomCode = Error = LastErrorDetail = ""; IsInternet = false; Started = false; IsHost = false; nextId = localId = 0; Changed?.Invoke();
         }
         void CloseTransport()
@@ -423,12 +530,18 @@ namespace HaulBots.Networking
             public readonly StreamWriter Writer;
             readonly TcpClient client;
             readonly Action<string> relaySend;
+            readonly Action<string> relaySendFast;
             readonly Action relayClose;
-            public Peer(Action<string> send, Action close) { relaySend = send; relayClose = close; }
+            public Peer(Action<string> send, Action<string> sendFast, Action close) { relaySend = send; relaySendFast = sendFast; relayClose = close; }
             public void Send(string message)
             {
                 if (relaySend != null) { relaySend(message); return; }
                 lock (Writer) { Writer.WriteLine(message); Writer.Flush(); }
+            }
+            public void SendFast(string message)
+            {
+                if (relaySendFast != null) relaySendFast(message);
+                else Send(message);
             }
             public Peer(TcpClient client)
             {

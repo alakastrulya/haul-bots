@@ -137,6 +137,16 @@ namespace HaulBots.Networking
             using (var bytes = new NativeArray<byte>(data, Allocator.Temp)) writer.WriteBytes(bytes);
             if (driver.EndSend(writer) < 0) throw new InvalidOperationException("Relay send failed");
         }
+        // Frequent crew positions: no delivery guarantee and no error when the send queue is full.
+        public void SendUnreliable(int id, string text)
+        {
+            if (!driver.IsCreated || !connections.TryGetValue(id, out var connection)) return;
+            byte[] data = Encoding.UTF8.GetBytes(text);
+            if (data.Length > 1024) return;
+            if (driver.BeginSend(NetworkPipeline.Null, connection, out var writer, data.Length) != 0) return;
+            using (var bytes = new NativeArray<byte>(data, Allocator.Temp)) writer.WriteBytes(bytes);
+            driver.EndSend(writer);
+        }
         // Give reliable rejection messages time to reach the guest before disconnecting.
         public void Close(int id) { if (connections.ContainsKey(id) && !closing.ContainsKey(id)) closing[id] = DateTime.UtcNow.AddMilliseconds(500); }
         public void Dispose()
