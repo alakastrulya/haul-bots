@@ -99,6 +99,9 @@ public sealed class PlayerGrab : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         if (useLocalKeyboardControls)
         {
             if (WasKeyPressedThisFrame(interactKey))
