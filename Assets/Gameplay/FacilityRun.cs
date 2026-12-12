@@ -111,6 +111,10 @@ namespace HaulBots.Gameplay
 
         private void Start()
         {
+            Screen.autorotateToPortrait = Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = Screen.autorotateToLandscapeRight = true;
+            Screen.orientation = ScreenOrientation.AutoRotation;
+
             Sound = gameObject.AddComponent<FacilitySound>();
             namedWallLayer = LayerMask.NameToLayer("FacilityWalls");
             namedPitLayer = LayerMask.NameToLayer("FacilityPits");
