@@ -41,6 +41,7 @@ namespace HaulBots.Gameplay
         private readonly List<Rect> rugs = new List<Rect>();
         private readonly List<Rect> metal = new List<Rect>();
         private readonly Sprite square;
+        private readonly Material roomLightMaterial;
         private readonly SpriteRenderer[] masks = new SpriteRenderer[4];
         private readonly Dictionary<Vector2Int, List<SpriteRenderer>> roomDetails = new Dictionary<Vector2Int, List<SpriteRenderer>>();
         private SpriteRenderer bayOutline;
@@ -54,11 +55,12 @@ namespace HaulBots.Gameplay
         public Rect TruckArea { get; }
         public string RoomName => LobbyText.Get(RoomNames[RoomIndex(room.x, room.y)]);
 
-        public FacilityRooms(FacilityRun run, Sprite square, FacilityDecor decor, Sprite crate, Sprite panel,
+        public FacilityRooms(FacilityRun run, Sprite square, FacilityDecor decor, Sprite crate, Sprite panel, Material roomLightMaterial,
             int wallLayer, int pitLayer)
         {
             this.run = run;
             this.square = square;
+            this.roomLightMaterial = roomLightMaterial;
             if (propSprites == null)
             {
                 propSprites = new Dictionary<string, Sprite>();
@@ -136,8 +138,7 @@ namespace HaulBots.Gameplay
                         }
                         else
                         {
-                            Sprite fallback = (x + y) % 3 == 0 ? decor.Rack : crate;
-                            SpriteRenderer obstacle = Draw("Room furnishing", fallback, center,
+                            SpriteRenderer obstacle = Draw("Room furnishing", crate, center,
                                 Vector2.one * cellSize, Color.white, 0);
                             AddSolid(obstacle, wallLayer, Vector2.one * cellSize);
                         }
@@ -177,7 +178,7 @@ namespace HaulBots.Gameplay
             DrawMetal("Dock ramp", decor.Dock, bayCenter - Vector2.up * 1.7f, new Vector2(5.1f, .85f), 0);
 
             for (int i = 0; i < masks.Length; i++)
-                masks[i] = Draw("Room darkness", square, Vector2.zero, Vector2.one, Darkness, 200);
+                masks[i] = run.Draw(run.transform, "Room darkness", square, Vector2.zero, Vector2.one, Darkness, 200);
         }
 
         private void DecorateRoom(Vector2Int key, Vector2 center, Sprite fallback)
@@ -385,7 +386,13 @@ namespace HaulBots.Gameplay
         }
 
         private SpriteRenderer Draw(string name, Sprite sprite, Vector2 position, Vector2 size,
-            Color color, int order) => run.Draw(run.transform, name, sprite, position, size, color, order);
+            Color color, int order)
+        {
+            SpriteRenderer renderer = run.Draw(run.transform, name, sprite, position, size, color, order);
+            if (roomLightMaterial != null)
+                renderer.sharedMaterial = roomLightMaterial;
+            return renderer;
+        }
 
         private SpriteRenderer Tiled(string name, Sprite sprite, Vector2 position, Vector2 size, Color color, int order)
         {

@@ -257,6 +257,11 @@ I used Codex to help implement and test my enemy designs and the procedural faci
 - Changed logic in solo shift, in solo shift u can see only items that isn't heavy so player is able to grab them
 - Added logic that every player has parallel shift
 
+### 10. Light the generated rooms with URP 2D
+
+- **Asked** — Use Nurtas’s room tileset in the generator and add 2D lighting.
+- **What changed** — Kept the floor, brick, rug, and furniture sprites that Nurtas integrated in [PR #19](https://github.com/alakastrulya/haul-bots/pull/19). Generated room sprites now use URP’s lit sprite material. The crew lamp is a warm Light2D spotlight that follows the viewed crew member and shortens when its center ray hits a wall. The scene’s global Light2D provides ambient light, and the room masks still limit the view to the active room.
+
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
 Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
 
@@ -313,6 +318,10 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 
 ### 8. Changed size
 - In different devices text was really small, I have changed it
+
+### Changes in teammates’ files
+
+- **Amanova Gulnura — [PlayerGrab.cs](Assets/PlayerModule/Scripts/PlayerGrab.cs).** Grab input is ignored while paused. The behavior change is an early return in `Update()`. Line-ending changes account for the rest of the file diff. [PR #32](https://github.com/alakastrulya/haul-bots/pull/32)
 
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
 

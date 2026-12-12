@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace HaulBots.Gameplay
@@ -38,6 +39,7 @@ namespace HaulBots.Gameplay
         [SerializeField] private GameObject controlsPrefab;
         [SerializeField] private GameObject[] lootPrefabs;
         [SerializeField] private Sprite cargoCrate;
+        [SerializeField] private Material roomLightMaterial;
         [SerializeField] private Sprite wallPanel;
         [SerializeField] private EnemyArt[] enemies;
         [SerializeField] private FacilityDifficulty difficulty;
@@ -64,7 +66,7 @@ namespace HaulBots.Gameplay
         private static bool retryingFloor;
         private FacilityHud hud;
         private FacilityDecor decor;
-        private SpriteRenderer workLight;
+        private Light2D workLight;
         private Sprite square;
         private Sprite circle;
         private Texture2D circleTexture;
@@ -151,7 +153,7 @@ namespace HaulBots.Gameplay
             square = Sprite.Create(white, new Rect(0, 0, white.width, white.height), Vector2.one / 2, white.width);
             CreateCircle();
             decor = new FacilityDecor();
-            rooms = new FacilityRooms(this, square, decor, cargoCrate, wallPanel, wallLayer, pitLayer);
+            rooms = new FacilityRooms(this, square, decor, cargoCrate, wallPanel, roomLightMaterial, wallLayer, pitLayer);
 
             Vector2 spawn = FacilityLayout.World(FacilityLayout.RoomCenter(0, 0));
             localPlayer = SpawnCrew(spawn, false);
@@ -162,8 +164,15 @@ namespace HaulBots.Gameplay
             MobileControls controls = mobileControls.GetComponentInChildren<MobileControls>();
             controls.Bind(localPlayer.Controller, localPlayer.Grab);
             roomCamera = Camera.main;
-            workLight = Draw(transform, "Crew work light", decor.Beam, spawn,
-                new Vector2(6.4f, 4.1f), Color.white, -1);
+            var lightObject = new GameObject("Crew work light");
+            lightObject.transform.SetParent(transform, false);
+            lightObject.transform.position = spawn;
+            workLight = lightObject.AddComponent<Light2D>();
+            workLight.lightType = Light2D.LightType.Point;
+            workLight.color = new Color32(255, 224, 160, 255);
+            workLight.intensity = 0.95f;
+            workLight.pointLightInnerAngle = 30f;
+            workLight.pointLightOuterAngle = 65f;
 
             CreateCart(spawn + new Vector2(4.5f, -1.3f));
             // Remote crew in parallel shifts are visual ghosts. Heavy loot requires two local carriers.
@@ -407,11 +416,11 @@ namespace HaulBots.Gameplay
             const float beamLength = 6.4f;
             RaycastHit2D obstacle = FindObstacle(lightOrigin, lightDirection, beamLength, 0f, false);
             float length = obstacle.collider == null ? beamLength : Mathf.Max(0.01f, obstacle.distance);
+            // URP's spot light points along its local up axis.
             workLight.transform.SetPositionAndRotation(lightOrigin,
-                Quaternion.Euler(0f, 0f, Mathf.Atan2(lightDirection.y, lightDirection.x) * Mathf.Rad2Deg));
-            Vector3 scale = workLight.transform.localScale;
-            scale.x = length / decor.Beam.bounds.size.x;
-            workLight.transform.localScale = scale;
+                Quaternion.Euler(0f, 0f, Mathf.Atan2(lightDirection.y, lightDirection.x) * Mathf.Rad2Deg - 90f));
+            workLight.pointLightInnerRadius = length * 0.2f;
+            workLight.pointLightOuterRadius = length;
         }
 
         private void FixedUpdate()
