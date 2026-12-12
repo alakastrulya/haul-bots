@@ -70,7 +70,20 @@ Tools: Codex (lobby code, lobby illustration), Claude (merge, shift start, build
 - **What went wrong:** Claude's first commit for the hook in Nurym's `FacilityRun.cs` rewrote the line endings of the whole file, so a 6-line change showed up as hundreds of changed lines in his file.
 - **How I noticed:** reading the commit's diff before opening the pull request.
 - **What I changed:** removed that commit; Nurym added the hook himself in his own commit (`c64e2d8`). My code only calls `LobbyService.TryTakeSharedFloor`.
-- **Checked:** the project compiles against the Unity 6000.6.4f1 libraries. TODO (Aisha): two-device test of the parallel shift.
+- **Checked:** the project compiles against the Unity 6000.6.4f1 libraries; tested on two devices over the internet: the room connects, both build the same floor, ghosts move and the scoreboard updates.
+
+### 14. Same colour on every phone, and "Retry floor" splitting the crew — `5df0ff0`
+- **What went wrong:** in the two-device test both robots were purple, because each phone drew its own robot with the prefab's colour. After both players went down, "Retry floor" loaded a separate solo floor on each phone, and going back to the menu closed the room.
+- **How I noticed:** playing the parallel shift on two devices.
+- **What I changed:** every robot takes the colour of its lobby slot, on its own phone and as a ghost. Coming back to the menu returns the crew to the same open room (`LobbyService.ReturnToRoom`), so everyone readies up again and the captain can start another shift. "Retry floor" and "Start next floor" during a room shift lead back to the room.
+
+### 15. Empty menu after "Back to menu" from a solo shift — `39dfa61`
+- **What went wrong:** a solo shift destroys the lobby, and the lobby was created only once, when the app started (`RuntimeInitializeOnLoadMethod`). "Back to menu" from the pause, victory or defeat screen loaded the right scene, but nothing created the lobby again.
+- **How I noticed:** reported by teammates after the pause menu was added.
+- **What I changed:** the lobby subscribes to `SceneManager.sceneLoaded` and is created every time the menu scene loads, unless a room lobby already exists.
+
+### 16. Landscape only — `d48344e`
+- **Decision:** the whole game, lobby included, runs in landscape: portrait is off in Player Settings and the lobby only turns between the two landscape sides. This replaces the rotating lobby from item 12.
 
 ---
 
