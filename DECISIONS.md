@@ -37,14 +37,40 @@ Tools: Codex (lobby code, lobby illustration), Claude (merge, shift start, build
 - **What went wrong:** the README said settings open "during the shift", but the lobby object is destroyed when the shift loads.
 - **What I changed:** settings are opened in the lobby; they are saved on the phone and stay in force during the shift.
 
-### 7. Lobby illustration — `4c973fb`
+### 7. Lobby illustration — `4c973fb`, replaced in `53d0c76`
 - **Asked:** Codex image generation for a lobby picture; prompt and reference in `Docs/lobby-art-prompt.txt`.
-- TODO (Aisha): what was wrong in the first images and what you changed in the prompt.
+- **What went wrong:** the generated picture followed the reference mock-up, not our game: its robots, room and colours did not match the crew sprites and room art the shift actually uses.
+- **How I noticed:** comparing the lobby with the shift in Device Simulator.
+- **What I changed:** the lobby now builds a "crew bay" from the game's own files: brick, floor, rug and props from `Resources/Art/FacilityProps` and the four animated crew colours from `Resources/Crew/Round`. `LobbyCrew.png` is no longer used.
 
-### Earlier lobby work (1–2 Dec)
-- TODO (Aisha): `d3fbd01` "Fix lobby script compilation error" — what did the generated code get wrong?
-- TODO (Aisha): `e7c1963` "fix simulator input" — what did not work in Device Simulator and how you fixed it.
-- TODO (Aisha): `49f112c` Relay rooms — anything the agent got wrong about Unity Relay or sign-in.
+### 8. Compilation error in the first lobby — `d3fbd01`
+- **What went wrong:** the generated `LobbyService.Receive` declared `out var id` in two `else if` branches of the same block (`WELCOME` and `STATE`). A variable declared in an `if` condition belongs to the whole enclosing block, so the second one clashed with the first and the project did not compile.
+- **What I changed:** renamed the second one to `playerId`.
+
+### 9. Lobby did not react in Device Simulator — `e7c1963`
+- **What went wrong:** the UI was built in code, but the scene had no EventSystem with `InputSystemUIInputModule`. The project uses the new Input System, so taps and clicks never reached the buttons. Joining a wrong address also hung with no feedback.
+- **What I changed:** the lobby creates an EventSystem with `InputSystemUIInputModule` (or switches an existing one to it); added a connecting state, a 10-second timeout and an error message.
+
+### 10. Internet rooms through Unity Relay — `49f112c`
+- **Decision:** Relay instead of LAN, because phones on mobile networks cannot reach each other's IP. Encrypted DTLS connection, anonymous Unity Authentication.
+- **Checked against failures:** an expired sign-in (`Unauthorized`) signs in again and retries once; a wrong code, a missing allocation and an inactive Relay project each get their own message instead of a generic error.
+
+### 11. Blue screen before the shift — `53d0c76`
+- **What went wrong:** after "Solo shift" or "Start shift" the screen stayed dark blue for a few seconds. The shift scene was loaded synchronously and the lobby disappeared at once, so the empty camera background showed while the floor was being built.
+- **What I changed:** `ShiftLoadingScreen` loads the scene with `LoadSceneAsync` behind a loading screen (walking bot, "Loading the shift…", progress bar) and fades out only after the floor has been built.
+- Same commit: the default player name is now "Bot" instead of "Bot-01"; an old saved "Bot-01" is cleared.
+
+### 12. Screen orientation — `03f605c`
+- **Decision:** the shift is landscape only (Nurym's `FacilityRun`); the lobby turns every orientation back on whenever the menu opens, so the menu still rotates after a shift.
+
+### 13. Parallel shift — `9619dbd`
+- **Asked:** a reason to play in the same room, since full gameplay sync was not possible before the deadline.
+- **Decision:** a parallel shift. `START` carries the captain's seed and floor, so every phone builds the same floor with the same loot. Each phone sends its robot's position, payout and state 8 times a second; the captain sends one snapshot to the crew. Others are drawn as translucent ghosts with names, and a board shows payouts and who extracted first. Loot and monsters stay local to each phone.
+- **Decision:** positions use Relay's unreliable pipeline (`NetworkPipeline.Null`): a lost update is replaced by the next one 125 ms later. On the reliable pipeline a full send queue makes `Send` fail and the connection close. Lobby messages, `START` and pings stay reliable.
+- **What went wrong:** Claude's first commit for the hook in Nurym's `FacilityRun.cs` rewrote the line endings of the whole file, so a 6-line change showed up as hundreds of changed lines in his file.
+- **How I noticed:** reading the commit's diff before opening the pull request.
+- **What I changed:** removed that commit; Nurym added the hook himself in his own commit (`c64e2d8`). My code only calls `LobbyService.TryTakeSharedFloor`.
+- **Checked:** the project compiles against the Unity 6000.6.4f1 libraries. TODO (Aisha): two-device test of the parallel shift.
 
 ---
 
