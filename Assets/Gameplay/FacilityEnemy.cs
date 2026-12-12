@@ -47,6 +47,20 @@ namespace HaulBots.Gameplay
         private float forgetAt;
         private float attackAt;
         private bool headingHome;
+        private EnemyPose? networkPose;   // online shift, non-captain phones: pose sent by the captain
+
+        // Online shift: the captain's phone runs the AI, the other phones show these values.
+        internal EnemyKind Kind => kind;
+        internal EnemyPose NetworkPose => CurrentPose();
+        internal bool NetworkFlip => visual != null && visual.flipX;
+
+        internal void ApplyNetworkPose(Vector2 position, EnemyPose pose, bool flip)
+        {
+            transform.position = position;
+            networkPose = pose;
+            if (visual != null)
+                visual.flipX = flip;
+        }
 
         internal void Initialize(FacilityRun facility, EnemyKind type, FacilityEnemyAnimation animation,
             Vector2 patrolPoint, EnemyStats stats, FacilityDifficulty difficulty, int floor)
@@ -89,7 +103,7 @@ namespace HaulBots.Gameplay
             if (visual == null)
                 return;
 
-            FacilityEnemyAnimation.Clip clip = animation.Get(CurrentPose());
+            FacilityEnemyAnimation.Clip clip = animation.Get(networkPose ?? CurrentPose());
             if (clip != currentClip)
             {
                 currentClip = clip;
@@ -123,6 +137,9 @@ namespace HaulBots.Gameplay
 
         private void FixedUpdate()
         {
+            // Online shift: only the captain's phone runs monster AI; here the monster follows the captain.
+            if (HaulBots.Networking.CoopShift.IsEnemyPuppet)
+                return;
             if (ghostVoice != null)
                 run.Sound.UpdateGhostVoice(ghostVoice, Position, run.EnemySoundGain(Position), state == State.Pursuit);
             if (Time.time >= laughAt)
@@ -225,7 +242,7 @@ namespace HaulBots.Gameplay
         {
             CrewHealth nearest = null;
             float nearestDistance = float.PositiveInfinity;
-            foreach (CrewHealth player in run.Crew)
+            foreach (CrewHealth player in run.Targets)
             {
                 if (player == null || !player.isActiveAndEnabled ||
                     (kind == EnemyKind.Stealer && !CanSteal(player)))
@@ -354,7 +371,7 @@ namespace HaulBots.Gameplay
             }
 
             transform.position = end;
-            foreach (CrewHealth player in run.Crew)
+            foreach (CrewHealth player in run.Targets)
             {
                 if (player != null && player.IsAlive && FacilityRun.DistanceToSegment(player.Position, start, end) < Stats.chargeHitRadius &&
                     run.IsClear(end, player.Position))
@@ -395,6 +412,9 @@ namespace HaulBots.Gameplay
 
         internal void TakeShot(int damage)
         {
+            // Online shift: a hit on another phone is sent to the captain, whose monster takes the damage.
+            if (HaulBots.Networking.CoopShift.ForwardEnemyShot(this, damage))
+                return;
             if (!isActiveAndEnabled || hull <= 0)
                 return;
 
