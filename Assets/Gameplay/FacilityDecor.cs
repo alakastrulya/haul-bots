@@ -10,24 +10,11 @@ namespace HaulBots.Gameplay
 
         private readonly List<Sprite> sprites = new List<Sprite>();
 
-        internal Sprite Rack { get; }
         internal Sprite Dock { get; }
         internal Sprite Truck { get; }
-        internal Sprite Beam { get; }
 
         internal FacilityDecor()
         {
-            Rack = Paint("Stores shelving", 24, 32, (x, y) =>
-            {
-                if (x < 1 || x >= 23 || y < 1 || y >= 31)
-                    return Color.clear;
-                if (x < 3 || x >= 21 || y % 8 < 2 || y >= 29)
-                    return new Color32(111, 77, 56, 255);
-                if ((x + y / 8 * 4) % 9 < 5 && y % 8 < 7)
-                    return new Color32(70, 95, 103, 255);
-                return new Color32(40, 32, 44, 255);
-            });
-
             Dock = Paint("Cargo dock ramp", 48, 18, (x, y) =>
             {
                 if (y < 3 || y > 14)
@@ -61,24 +48,14 @@ namespace HaulBots.Gameplay
                     return new Color32(202, 153, 74, 255);
                 return x % 8 == 0 ? new Color32(58, 72, 83, 255) : new Color32(74, 92, 101, 255);
             });
-
-            Beam = Paint("Work light beam", 64, 32, (x, y) =>
-            {
-                float distance = x / 63f;
-                float edge = Mathf.Abs(y / 31f * 2f - 1f);
-                float width = Mathf.Lerp(0.07f, 1f, distance);
-                float opacity = Mathf.Clamp01((width - edge) * 9f) * Mathf.Pow(1f - distance, 1.3f);
-                return new Color32(255, 223, 147, (byte)(opacity * 68f));
-            }, new Vector2(0f, 0.5f), FilterMode.Bilinear);
         }
 
-        private Sprite Paint(string name, int width, int height, Func<int, int, Color> pixel,
-            Vector2? pivot = null, FilterMode filter = FilterMode.Point)
+        private Sprite Paint(string name, int width, int height, Func<int, int, Color> pixel)
         {
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
                 name = name,
-                filterMode = filter,
+                filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp
             };
             var pixels = new Color32[width * height];
@@ -89,7 +66,7 @@ namespace HaulBots.Gameplay
             texture.Apply(false, true);
 
             Sprite sprite = Sprite.Create(texture, new Rect(0, 0, width, height),
-                pivot ?? Vector2.one * 0.5f, PixelsPerUnit, 0, SpriteMeshType.FullRect);
+                Vector2.one * 0.5f, PixelsPerUnit, 0, SpriteMeshType.FullRect);
             sprite.name = name;
             sprites.Add(sprite);
             return sprite;
