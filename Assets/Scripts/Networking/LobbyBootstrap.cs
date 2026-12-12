@@ -36,7 +36,7 @@ namespace HaulBots.Networking
         void Awake()
         {
             Application.runInBackground = true;
-            AllowAnyOrientation();
+            LandscapeOnly();
             LobbyText.Load();
             GamePreferences.Load();
             CreateUiAudio();
@@ -142,7 +142,7 @@ namespace HaulBots.Networking
             SceneManager.sceneLoaded -= LeaveShift;
             Lobby.Close();
             inShift = false;
-            AllowAnyOrientation();
+            LandscapeOnly();
             dirty = true;
             menuAudio.Play();
             GetComponent<Canvas>().enabled = true;
@@ -152,10 +152,10 @@ namespace HaulBots.Networking
                 lobbyEvents.gameObject.SetActive(true);
         }
 
-        // The shift locks the screen to landscape; the lobby turns any orientation back on.
-        static void AllowAnyOrientation()
+        // The whole game is landscape: the lobby, like the shift, turns only between the two landscape sides.
+        static void LandscapeOnly()
         {
-            Screen.autorotateToPortrait = Screen.autorotateToPortraitUpsideDown = true;
+            Screen.autorotateToPortrait = Screen.autorotateToPortraitUpsideDown = false;
             Screen.autorotateToLandscapeLeft = Screen.autorotateToLandscapeRight = true;
             Screen.orientation = ScreenOrientation.AutoRotation;
         }
