@@ -265,6 +265,11 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 
 Tools — Codex for implementation, asset integration, and testing. ImageGen for room props.
 
+### Changes in teammates’ files
+
+- **Abissaliyeva Aruzhan — [FacilityHud.cs](Assets/Gameplay/FacilityHud.cs).** I added space below the minimap for the crew pings and adjusted the HUD bounds so the buttons follow the map across screen sizes. [PR #26](https://github.com/alakastrulya/haul-bots/pull/26)
+- **Seitkazy Nurym — [FacilityRun.cs](Assets/Gameplay/FacilityRun.cs).** I moved ping initialization into the HUD and initially added a Stealer-only backdrop filter. After review, I baked the transparency into the PNG and removed the runtime filter from the floor-loading code. [PR #26](https://github.com/alakastrulya/haul-bots/pull/26) · [PR #28](https://github.com/alakastrulya/haul-bots/pull/28)
+
 ### 1. Use recorded audio and separate the Stealer’s voice cues
 
 - **Asked** — Add footsteps, enemy sounds, loot and quota feedback, menu music, and separate volume controls for effects and background audio.
