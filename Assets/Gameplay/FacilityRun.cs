@@ -132,8 +132,18 @@ namespace HaulBots.Gameplay
             economy = new FacilityEconomy(retryingFloor);
             retryingFloor = false;
             floor = economy.Level;
-            int candidateSeed = randomizeSeed ? System.Environment.TickCount : difficulty.FloorSeed(seed, floor);
-            activeSeed = economy.CheckpointFloor(candidateSeed);
+            // The lobby provides the captain's floor and seed once per parallel shift.
+            var lobby = HaulBots.Networking.LobbyBootstrap.Lobby;
+            if (lobby != null && lobby.TryTakeSharedFloor(out int sharedSeed, out int sharedLevel))
+            {
+                floor = sharedLevel;
+                activeSeed = sharedSeed;
+            }
+            else
+            {
+                int candidateSeed = randomizeSeed ? System.Environment.TickCount : difficulty.FloorSeed(seed, floor);
+                activeSeed = economy.CheckpointFloor(candidateSeed);
+            }
             Layout = difficulty.LoadLayout(floor, activeSeed);
             Texture2D white = Texture2D.whiteTexture;
             square = Sprite.Create(white, new Rect(0, 0, white.width, white.height), Vector2.one / 2, white.width);
@@ -155,7 +165,7 @@ namespace HaulBots.Gameplay
                 new Vector2(6.4f, 4.1f), Color.white, -1);
 
             CreateCart(spawn + new Vector2(4.5f, -1.3f));
-            Populate();
+            Populate(allowHeavyLoot: crew.Count > 1 || (lobby != null && lobby.Started));
             int available = 0;
             foreach (GrabbableItem item in looseLoot)
                 available += item.SalePrice;
@@ -191,7 +201,7 @@ namespace HaulBots.Gameplay
             return member;
         }
 
-        private void Populate()
+        private void Populate(bool allowHeavyLoot)
         {
             var random = new System.Random(activeSeed);
             var rooms = new List<Vector2Int>();
@@ -241,7 +251,23 @@ namespace HaulBots.Gameplay
                 enemiesInRun.Add(spawned);
             }
 
-            var availableLoot = new List<GameObject>(lootPrefabs);
+            var availableLoot = new List<GameObject>();
+            GameObject startingLootPrefab = null;
+            foreach (GameObject prefab in lootPrefabs)
+            {
+                if (prefab == null || !prefab.TryGetComponent(out GrabbableItem item) ||
+                    (!allowHeavyLoot && item.Category == GrabbableItem.WeightCategory.Heavy))
+                    continue;
+
+                availableLoot.Add(prefab);
+                if (startingLootPrefab == null)
+                    startingLootPrefab = prefab;
+            }
+            if (availableLoot.Count == 0)
+            {
+                Debug.LogError("Assign at least one loot prefab suitable for this shift.", this);
+                return;
+            }
             for (int i = availableLoot.Count - 1; i > 0; i--)
             {
                 int other = random.Next(i + 1);
@@ -255,7 +281,7 @@ namespace HaulBots.Gameplay
 
             // Put a spare item near the entrance for testing the Stealer.
             Vector2 startingLoot = localPlayer.Position + Vector2.right * 2f;
-            SpawnLoot(lootPrefabs[0], startingLoot);
+            SpawnLoot(startingLootPrefab, startingLoot);
         }
 
         private void SpawnLoot(GameObject prefab, Vector2 position)
