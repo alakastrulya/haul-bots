@@ -181,7 +181,7 @@ Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration)
 - Phone test (iPhone 13 Pro Max, build from `gulnura/mobile-layout`): joystick, rotation, grab, carry and drop work; holding the joystick, leaving the app and coming back leaves the robot standing; the controls are comfortable to use. A screen recording was made.
 - Found during the phone test, not in my module: after a defeat the "Menu" button does not work; this belongs to FacilityRun / FacilityHud, not to my module.
 
-**Pull Requests:** [Player Module — Controls, Physics and Cooperative Carrying #2](https://github.com/alakastrulya/haul-bots/pull/2), [Player module fixes #13](https://github.com/alakastrulya/haul-bots/pull/13)
+**Pull Requests:** [Player Module — Controls, Physics and Cooperative Carrying #2](https://github.com/alakastrulya/haul-bots/pull/2), [Player module fixes #13](https://github.com/alakastrulya/haul-bots/pull/13), [Touch controls for phones and tablets #34](https://github.com/alakastrulya/haul-bots/pull/34)
 
 ## Seitkazy Nurym — monster AI and level generator
 
