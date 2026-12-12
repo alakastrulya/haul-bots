@@ -408,6 +408,7 @@ namespace HaulBots.Gameplay
             Draw(soul.transform, "Soul crystal", square, Vector2.zero, Vector2.one * 0.36f,
                 new Color32(161, 231, 255, 255), 3).transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
             RegisterLoot(soul);
+            HaulBots.Networking.CoopShift.RegisterSoul(soul);
             Sound.PlaySoul(position);
         }
 
@@ -605,6 +606,7 @@ namespace HaulBots.Gameplay
             Sound.PlayBlaster(player.Position);
             ReportNoise(player.Position, 7f);
             StartCoroutine(TravelShot(null, player.Position, player.Facing, true));
+            HaulBots.Networking.CoopShift.ReportCrewShot(player.Position, player.Facing);
         }
 
         internal void UseSpeedBoost(CrewHealth player)
@@ -836,6 +838,8 @@ namespace HaulBots.Gameplay
 
         internal void ReportNoise(Vector2 position, float radius)
         {
+            // Online room: a teammate's noise also reaches the captain's monsters.
+            HaulBots.Networking.CoopShift.ShareNoise(position, radius);
             noises.RemoveAll(noise => noise.ExpiresAt < Time.time);
             noises.Add(new Noise
             {
