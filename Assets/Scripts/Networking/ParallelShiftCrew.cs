@@ -9,7 +9,7 @@ namespace HaulBots.Networking
     /// <summary>
     /// Parallel shift: every phone plays the same floor on its own. This component reports the local
     /// robot to the room, draws the other crew members as translucent "ghosts" and shows a live scoreboard.
-    /// Loot and monsters stay local to each phone.
+    /// Loot and the bank are shared by CoopShift; monsters stay local to each phone.
     /// </summary>
     public sealed class ParallelShiftCrew : MonoBehaviour
     {
@@ -62,11 +62,19 @@ namespace HaulBots.Networking
             if (Time.unscaledTime >= nextSend)
             {
                 nextSend = Time.unscaledTime + SendInterval;
-                var state = run.Economy.Extracted ? CrewState.Extracted : run.Lost ? CrewState.Down : CrewState.Playing;
+                // Down as soon as this phone's crew is down, even while teammates keep playing.
+                var state = run.Economy.Extracted ? CrewState.Extracted : run.Lost || !LocalCrewAlive() ? CrewState.Down : CrewState.Playing;
                 lobby.SendCrewStatus(me.Position, run.Economy.Banked, state);
             }
             UpdateGhosts();
             UpdateBoard();
+        }
+
+        bool LocalCrewAlive()
+        {
+            foreach (CrewHealth member in run.Crew)
+                if (member != null && member.IsAlive) return true;
+            return false;
         }
 
         void FindTemplate(CrewHealth me)
@@ -235,8 +243,13 @@ namespace HaulBots.Networking
                         firstOut = player != null ? player.Name : "?";
                         break;
                     }
-            boardTitle.text = firstOut.Length > 0
+            // With shared loot the whole crew fills one bank, so the title shows it instead of per-player money.
+            bool shared = CoopShift.IsActive;
+            string watched = !LocalCrewAlive() && !run.Economy.Extracted ? CoopShift.SpectatedName : null;
+            boardTitle.text = watched != null ? LobbyText.Format("Робот выбыл · смотришь за {0}", watched)
+                : firstOut.Length > 0
                 ? LobbyText.Format("{0} эвакуировался первым!", firstOut)
+                : shared ? LobbyText.Format("Общая смена · ${0:N0} из ${1:N0}", run.Economy.Banked, quota)
                 : LobbyText.Format("Параллельная смена · квота ${0:N0}", quota);
 
             var rows = new StringBuilder();
@@ -247,7 +260,7 @@ namespace HaulBots.Networking
                 if (player.Id == lobby.LocalId)
                 {
                     banked = run.Economy.Banked;
-                    state = run.Economy.Extracted ? LobbyText.Get("эвакуирован") : run.Lost ? LobbyText.Get("выбыл") : LobbyText.Get("в смене");
+                    state = run.Economy.Extracted ? LobbyText.Get("эвакуирован") : run.Lost || !LocalCrewAlive() ? LobbyText.Get("выбыл") : LobbyText.Get("в смене");
                 }
                 else if (lobby.Crew.TryGetValue(player.Id, out var status))
                 {
@@ -258,7 +271,9 @@ namespace HaulBots.Networking
                 }
                 else { banked = 0; state = LobbyText.Get("загружается"); }
                 if (rows.Length > 0) rows.Append('\n');
-                rows.Append(player.Name).Append("   $").Append(banked.ToString("N0")).Append("   ").Append(state);
+                rows.Append(player.Name);
+                if (!shared) rows.Append("   $").Append(banked.ToString("N0"));
+                rows.Append("   ").Append(state);
             }
             boardRows.text = rows.ToString();
         }

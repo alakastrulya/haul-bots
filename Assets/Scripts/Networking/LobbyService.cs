@@ -35,6 +35,8 @@ namespace HaulBots.Networking
         public event Action Changed;
         public event Action MatchStarted;
         public event Action<string, CrewPingKind> CrewPingReceived;
+        /// <summary>Shared-loot traffic during a shift: (sender player id, payload). Raised on the main thread.</summary>
+        public event Action<int, string> ShiftMessage;
         readonly Dictionary<int, float> lastCrewPing = new Dictionary<int, float>();
         float nextCrewPing;
 
@@ -266,6 +268,7 @@ namespace HaulBots.Networking
 
         void Receive(Peer peer, string line)
         {
+            if (Started && TryReceiveShift(peer, line)) return;
             var parts = line.Split('|');
             if (IsHost)
             {
@@ -394,6 +397,51 @@ namespace HaulBots.Networking
             if (!Started || sharedSeed == 0) return false;
             sharedSeed = 0;
             return true;
+        }
+
+        /// <summary>
+        /// Sends shared-shift data (loot grabs, drops, deposits, item positions) to everyone else in the room.
+        /// Reliable messages must arrive (events); unreliable ones are positions that the next update replaces.
+        /// The captain relays: client -> "SR|payload" / "SF|payload", captain -> others "SR|sender|payload".
+        /// </summary>
+        public void SendShift(string payload, bool reliable)
+        {
+            if (!Started || !IsConnected || string.IsNullOrEmpty(payload) || payload.IndexOf('\n') >= 0) return;
+            string kind = reliable ? "SR" : "SF";
+            if (IsHost) RelayShift(localId, kind, payload, null);
+            else if (server != null)
+            {
+                if (reliable) Send(server, kind + "|" + payload);
+                else SendFast(server, kind + "|" + payload);
+            }
+        }
+
+        bool TryReceiveShift(Peer peer, string line)
+        {
+            if (line.Length < 3 || line[0] != 'S' || (line[1] != 'R' && line[1] != 'F') || line[2] != '|') return false;
+            string kind = line.Substring(0, 2);
+            if (IsHost)
+            {
+                if (peer.Id == 0) return true;
+                RelayShift(peer.Id, kind, line.Substring(3), peer);
+                return true;
+            }
+            int bar = line.IndexOf('|', 3);
+            if (bar > 3 && int.TryParse(line.Substring(3, bar - 3), out int sender) && sender != localId)
+                ShiftMessage?.Invoke(sender, line.Substring(bar + 1));
+            return true;
+        }
+
+        void RelayShift(int sender, string kind, string payload, Peer from)
+        {
+            string message = kind + "|" + sender + "|" + payload;
+            foreach (var recipient in peers)
+            {
+                if (recipient.Id == 0 || recipient == from) continue;
+                if (kind == "SR") Send(recipient, message);
+                else SendFast(recipient, message);
+            }
+            if (sender != localId) ShiftMessage?.Invoke(sender, payload);
         }
 
         /// <summary>Reports this phone's robot to the crew. Call a few times per second during the shift.</summary>

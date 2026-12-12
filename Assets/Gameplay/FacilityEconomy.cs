@@ -32,6 +32,12 @@ namespace HaulBots.Gameplay
 
         private readonly Save save;
 
+        // Online room shifts use their own wallet and gear, kept only while the same room lasts: purchases
+        // made with friends stay in that room and never reach the solo campaign or another room.
+        private static string onlineRoom;
+        private static Save onlineSave;
+        private static bool Online => HaulBots.Networking.CoopShift.IsOnlineShift;
+
         public int Level => Mathf.Max(1, save.level);
         public int BestFloor => save.bestFloor;
         public long BestMoney => save.bestMoney;
@@ -117,6 +123,16 @@ namespace HaulBots.Gameplay
 
         private static Save ReadSave()
         {
+            if (Online)
+            {
+                string room = HaulBots.Networking.CoopShift.RoomKey;
+                if (onlineSave == null || onlineRoom != room)
+                {
+                    onlineRoom = room;
+                    onlineSave = new Save();
+                }
+                return onlineSave;
+            }
             try
             {
                 return JsonUtility.FromJson<Save>(PlayerPrefs.GetString(SaveKey, "{}")) ?? new Save();
@@ -135,6 +151,7 @@ namespace HaulBots.Gameplay
             save.credits -= HullPrice;
             save.reinforcedHull = true;
             Persist();
+            HaulBots.Networking.CoopShift.ReportEconomy("hull");
             return true;
         }
 
@@ -146,6 +163,7 @@ namespace HaulBots.Gameplay
             save.credits -= MotorPrice;
             save.upgradedMotor = true;
             Persist();
+            HaulBots.Networking.CoopShift.ReportEconomy("motor");
             return true;
         }
 
@@ -157,6 +175,7 @@ namespace HaulBots.Gameplay
             save.credits -= BoostPrice;
             save.speedBoost = true;
             Persist();
+            HaulBots.Networking.CoopShift.ReportEconomy("boost");
             return true;
         }
 
@@ -168,6 +187,7 @@ namespace HaulBots.Gameplay
             save.credits -= BlasterPrice;
             save.blasterKit = true;
             Persist();
+            HaulBots.Networking.CoopShift.ReportEconomy("blaster");
             return true;
         }
 
@@ -176,6 +196,7 @@ namespace HaulBots.Gameplay
             if (Extracted || !BoostAvailable)
                 return false;
             BoostAvailable = false;
+            HaulBots.Networking.CoopShift.ReportEconomy("use-boost");
             return true;
         }
 
@@ -184,11 +205,17 @@ namespace HaulBots.Gameplay
             if (Extracted || Ammo == 0)
                 return false;
             Ammo--;
+            HaulBots.Networking.CoopShift.ReportEconomy("use-round");
             return true;
         }
 
         private void Persist()
         {
+            if (Online)
+            {
+                onlineSave = save;
+                return;
+            }
             PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(save));
             PlayerPrefs.Save();
         }

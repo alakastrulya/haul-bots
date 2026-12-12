@@ -46,6 +46,9 @@ namespace HaulBots.Gameplay
         private bool ownsDifficulty;
 
         private readonly List<CrewHealth> crew = new List<CrewHealth>();
+        // Who monsters can attack: the local crew plus, in an online shift on the captain's phone,
+        // hidden stand-ins for teammates (CoopShift forwards the damage they take to the real phone).
+        private readonly List<CrewHealth> targets = new List<CrewHealth>();
         private readonly List<Sprite> enemySprites = new List<Sprite>();
         private readonly List<Texture2D> enemyTextures = new List<Texture2D>();
         private readonly List<Noise> noises = new List<Noise>();
@@ -80,14 +83,21 @@ namespace HaulBots.Gameplay
 
         public FacilityLayout Layout { get; private set; }
         public IReadOnlyList<CrewHealth> Crew => crew;
+        internal IReadOnlyList<CrewHealth> Targets => targets;
+        internal IReadOnlyList<FacilityEnemy> Enemies => enemiesInRun;
         internal FacilityEconomy Economy => economy;
         internal int Floor => floor;
         public int BestFloorReached => economy?.BestFloor ?? 0;
         public long BestRunMoney => economy?.BestMoney ?? 0;
         internal CrewHealth ViewedPlayer => viewedPlayer;
-        internal bool CanJoin => crew.Count == 1;
+        internal bool CanJoin => crew.Count == 1 && LocalPartnerAllowed;
+
+        // The local second robot is driven with I/J/K/L on a keyboard. On a phone it could not move, and in an
+        // online room the crew is made of real players, so it is neither offered nor restored there.
+        private static bool LocalPartnerAllowed => Keyboard.current != null && Touchscreen.current == null &&
+                                                   !HaulBots.Networking.CoopShift.IsOnlineShift;
         internal bool InTruck => viewedPlayer != null && viewedPlayer.IsAlive && rooms.TruckArea.Contains(viewedPlayer.Position);
-        internal bool Lost => localPlayer != null && FirstSurvivor() == null;
+        internal bool Lost => localPlayer != null && FirstSurvivor() == null && !HaulBots.Networking.CoopShift.AnyTeammateAlive;
         internal bool CanExtract => !IsPaused && InTruck && economy.QuotaMet && AllSurvivorsInTruck();
         internal bool IsPaused { get; private set; }
 
@@ -158,7 +168,7 @@ namespace HaulBots.Gameplay
             Vector2 spawn = FacilityLayout.World(FacilityLayout.RoomCenter(0, 0));
             localPlayer = SpawnCrew(spawn, false);
             viewedPlayer = localPlayer;
-            if (economy.HasLocalPartner)
+            if (economy.HasLocalPartner && LocalPartnerAllowed)
                 SpawnCrew(spawn + Vector2.left * 1.4f, true);
             mobileControls = Instantiate(controlsPrefab);
             MobileControls controls = mobileControls.GetComponentInChildren<MobileControls>();
@@ -176,7 +186,8 @@ namespace HaulBots.Gameplay
 
             CreateCart(spawn + new Vector2(4.5f, -1.3f));
             // Remote crew in parallel shifts are visual ghosts. Heavy loot requires two local carriers.
-            Populate(allowHeavyLoot: crew.Count > 1);
+            Populate(allowHeavyLoot: crew.Count > 1 && !HaulBots.Networking.CoopShift.IsOnlineShift);
+            HaulBots.Networking.CoopShift.Begin(this, cart.Item, looseLoot, ApplyRemoteDeposit);
             int available = 0;
             foreach (GrabbableItem item in looseLoot)
                 available += item.SalePrice;
@@ -204,12 +215,45 @@ namespace HaulBots.Gameplay
             player.transform.SetParent(transform, true);
             Destroy(staging);
             crew.Add(member);
+            targets.Add(member);
             member.Downed += RecordDefeat;
             if (economy.HasHull)
                 member.ApplyReinforcedHull();
             if (economy.HasMotor)
                 member.Controller.MotorMultiplier = 1.15f;
             return member;
+        }
+
+        // Online shift, captain's phone: an invisible, non-solid stand-in for a teammate so monsters can
+        // chase and hit them. It is moved by CoopShift and is not part of the local crew.
+        internal CrewHealth SpawnRemoteCrew(Vector2 position)
+        {
+            var staging = new GameObject("Remote crew setup");
+            staging.SetActive(false);
+            GameObject player = Instantiate(playerPrefab, position, Quaternion.identity, staging.transform);
+            player.name = "Remote crew";
+            // No input, visuals or item highlights of its own: the teammate is drawn as a ghost already.
+            foreach (MonoBehaviour behaviour in player.GetComponentsInChildren<MonoBehaviour>(true))
+                behaviour.enabled = false;
+            foreach (Renderer renderer in player.GetComponentsInChildren<Renderer>(true))
+                renderer.forceRenderingOff = true;
+            foreach (Collider2D collider in player.GetComponentsInChildren<Collider2D>(true))
+                collider.isTrigger = true;
+            Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+            if (body != null)
+                body.bodyType = RigidbodyType2D.Kinematic;
+            CrewHealth member = player.AddComponent<CrewHealth>();
+            player.transform.SetParent(transform, true);
+            Destroy(staging);
+            targets.Add(member);
+            return member;
+        }
+
+        internal void RemoveRemoteCrew(CrewHealth member)
+        {
+            targets.Remove(member);
+            if (member != null)
+                Destroy(member.gameObject);
         }
 
         private void Populate(bool allowHeavyLoot)
@@ -398,7 +442,10 @@ namespace HaulBots.Gameplay
                 viewedPlayer = FirstSurvivor() ?? viewedPlayer;
 
             workLight.enabled = viewedPlayer.IsAlive;
-            Vector2Int room = Layout.RoomAt(viewedPlayer.Position);
+            // Online shift: a downed robot watches a teammate who is still playing.
+            Vector2 viewPosition = viewedPlayer.IsAlive ? viewedPlayer.Position
+                : HaulBots.Networking.CoopShift.SpectatePosition ?? viewedPlayer.Position;
+            Vector2Int room = Layout.RoomAt(viewPosition);
             hud.Visit(room);
             GrabbableItem held = viewedPlayer.Grab.HeldItem;
             Sound.SetHauling(!IsPaused && !economy.Extracted && viewedPlayer.IsAlive && held != null &&
@@ -450,6 +497,7 @@ namespace HaulBots.Gameplay
                 looseLoot.RemoveAt(i);
                 item.gameObject.SetActive(false);
                 economy.Deposit(item.SalePrice);
+                HaulBots.Networking.CoopShift.ReportDeposit(item);
                 deposited = true;
             }
 
@@ -457,6 +505,28 @@ namespace HaulBots.Gameplay
             if (deposited)
                 PlayLootDeposited(justMet);
 
+            if (justMet)
+            {
+                rooms.MarkCargoSecured();
+                RecoverCrew();
+            }
+        }
+
+        // A teammate banked an item on their phone (item is null for value-only deposits such as souls).
+        internal void ApplyRemoteDeposit(GrabbableItem item, int value)
+        {
+            if (economy == null || economy.Extracted || Lost)
+                return;
+            if (item != null)
+            {
+                if (!looseLoot.Remove(item))
+                    return;
+                item.gameObject.SetActive(false);
+            }
+            bool wasMet = economy.QuotaMet;
+            economy.Deposit(value);
+            bool justMet = !wasMet && economy.QuotaMet;
+            PlayLootDeposited(justMet);
             if (justMet)
             {
                 rooms.MarkCargoSecured();
@@ -486,6 +556,7 @@ namespace HaulBots.Gameplay
             {
                 playedDefeat = true;
                 PlayShiftEnded(false);
+                RecordDefeat();
             }
 
             Keyboard keyboard = Keyboard.current;
@@ -560,6 +631,22 @@ namespace HaulBots.Gameplay
             if (!CanExtract)
                 return;
 
+            FinishExtraction();
+            HaulBots.Networking.CoopShift.ReportExtract();
+        }
+
+        // Online shift: a teammate extracted, so this phone's crew leaves with them (downed robots too).
+        internal void ExtractWithCrew()
+        {
+            if (economy == null || economy.Extracted || !economy.QuotaMet)
+                return;
+
+            ReleasePause();
+            FinishExtraction();
+        }
+
+        private void FinishExtraction()
+        {
             long previousRecord = economy.BestMoney;
             if (!economy.Extract())
                 return;
@@ -591,7 +678,9 @@ namespace HaulBots.Gameplay
             {
                 timeScaleBeforePause = Time.timeScale;
                 IsPaused = true;
-                Time.timeScale = 0f;
+                // Online room: the menu opens but the world keeps running, otherwise the captain's pause
+                // would freeze every teammate's monsters.
+                Time.timeScale = HaulBots.Networking.CoopShift.IsOnlineShift ? timeScaleBeforePause : 0f;
             }
 
             mobileControls.SetActive(!IsPaused);
@@ -645,7 +734,7 @@ namespace HaulBots.Gameplay
 
         private void RecoverCrew()
         {
-            if (FirstSurvivor() == null)
+            if (FirstSurvivor() == null && !HaulBots.Networking.CoopShift.AnyTeammateAlive)
                 return;
             for (int i = 0; i < crew.Count; i++)
                 crew[i].ReviveAt(TruckSpawn(i));
@@ -782,6 +871,7 @@ namespace HaulBots.Gameplay
         internal void Fire(FacilityEnemy shooter, Vector2 origin, Vector2 direction)
         {
             Sound.PlayOldManShot(origin);
+            HaulBots.Networking.CoopShift.ReportEnemyShot(shooter, origin, direction);
             StartCoroutine(TravelShot(shooter, origin, direction, false));
         }
 
@@ -849,7 +939,7 @@ namespace HaulBots.Gameplay
                 new Color(1f, 0.35f, 0.15f, 0.55f), 8);
             Destroy(blast.gameObject, 0.24f);
             StartCoroutine(AnimateExplosion(position, animation));
-            foreach (CrewHealth player in crew)
+            foreach (CrewHealth player in targets)
             {
                 if (player != null && player.IsAlive && Vector2.Distance(position, player.Position) <= radius &&
                     IsClear(position, player.Position))

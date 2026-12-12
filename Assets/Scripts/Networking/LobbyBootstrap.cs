@@ -17,6 +17,7 @@ namespace HaulBots.Networking
         static Color Muted => GamePreferences.HighContrast ? Hex("CED8E8") : Hex("94A4BB");
         static readonly Color Ink = Hex("121622"), Mint = Hex("79E2CA"), Gold = Hex("F8C971"), White = Hex("F1F5FA");
         RectTransform root;
+        Canvas canvasScale;
         Font font;
         bool dirty = true, joinPage, inShift;
         bool Portrait => Screen.height > Screen.width;
@@ -61,6 +62,7 @@ namespace HaulBots.Networking
             if (playerName == "Bot-01" || playerName == "Бот-01") playerName = ""; // old default name
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var canvas = gameObject.AddComponent<Canvas>();
+            canvasScale = canvas;
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 50;
             gameObject.AddComponent<GraphicRaycaster>();
@@ -112,9 +114,13 @@ namespace HaulBots.Networking
             {
                 lastWidth = Screen.width; lastHeight = Screen.height; lastSafe = Screen.safeArea;
                 root.sizeDelta = Portrait ? new Vector2(900, 1200) : new Vector2(1400, 850);
-                root.localScale = Vector3.one * Mathf.Min(lastSafe.width / (Portrait ? 940f : 1440f), lastSafe.height / (Portrait ? 1240f : 890f));
+                // Scale through the canvas, not the transform: text is then rasterised at its final size
+                // and stays sharp on high-density phones (a stretched small font looks blurry).
+                float uiScale = Mathf.Min(lastSafe.width / (Portrait ? 940f : 1440f), lastSafe.height / (Portrait ? 1240f : 890f));
+                canvasScale.scaleFactor = Mathf.Max(.01f, uiScale);
+                root.localScale = Vector3.one;
                 dirty = true;
-                root.anchoredPosition = lastSafe.center - new Vector2(Screen.width, Screen.height) * .5f;
+                root.anchoredPosition = (lastSafe.center - new Vector2(Screen.width, Screen.height) * .5f) / canvasScale.scaleFactor;
             }
             if (dirty) { dirty = false; Draw(); }
         }
