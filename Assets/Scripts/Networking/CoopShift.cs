@@ -94,6 +94,9 @@ namespace HaulBots.Networking
             get { var lobby = LobbyBootstrap.Lobby; return lobby != null && lobby.Started && lobby.IsConnected; }
         }
 
+        /// <summary>Identifies the current room, so the online wallet and gear reset in a new room.</summary>
+        public static string RoomKey => LobbyBootstrap.Lobby != null ? LobbyBootstrap.Lobby.RoomCode : "";
+
         /// <summary>
         /// Called once by FacilityRun after the cart and the loot are spawned. Does nothing offline.
         /// applyRemoteDeposit(item, value) must bank a teammate's deposit locally (item may be null).
