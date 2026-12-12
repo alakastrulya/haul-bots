@@ -29,11 +29,11 @@ namespace HaulBots.Editor
                 throw new InvalidOperationException(
                     "Turn on Custom Keystore in Player Settings > Android > Publishing Settings.");
 
-            string keystore = Path.GetFullPath(PlayerSettings.Android.keystoreName);
-            if (!File.Exists(keystore))
-                throw new FileNotFoundException("Keystore not found: " + keystore);
-
             string project = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string keystore = ResolveKeystore(PlayerSettings.Android.keystoreName, project);
+            if (keystore == null)
+                throw new FileNotFoundException("Keystore not found: " + PlayerSettings.Android.keystoreName);
+
             if (keystore.StartsWith(project + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException(
                     "Keep the keystore outside the project folder: the repository is public.");
@@ -43,6 +43,23 @@ namespace HaulBots.Editor
                 string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
                 throw new InvalidOperationException(
                     "Enter the keystore password, the alias and its password in Publishing Settings.");
+        }
+
+        // Keystore Manager stores a keystore made "in dedicated location" relative to the user's home
+        // folder (e.g. "Desktop/haulbot.keystore"), so a relative path is tried there as well as in the project.
+        static string ResolveKeystore(string stored, string project)
+        {
+            if (string.IsNullOrEmpty(stored)) return null;
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string[] candidates = Path.IsPathRooted(stored)
+                ? new[] { stored }
+                : new[] { Path.Combine(home, stored), Path.Combine(project, stored) };
+            foreach (var candidate in candidates)
+            {
+                string full = Path.GetFullPath(candidate);
+                if (File.Exists(full)) return full;
+            }
+            return null;
         }
 
         static void Build(string relativePath, bool appBundle, bool signed)
