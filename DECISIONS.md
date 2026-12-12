@@ -262,4 +262,47 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 - **Checked** — A Unity Play Mode test checked the minimap's initial room visibility and sent pointer clicks through the Canvas raycaster. It verified the extraction quota gate, victory screen, a shop purchase, next-floor continuation, defeat retry, and return to `SampleScene`.
 
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
-TODO
+
+Tools — Codex for implementation, asset integration, and testing. ImageGen for room props.
+
+### 1. Use recorded audio and separate the Stealer’s voice cues
+
+- **Asked** — Add footsteps, enemy sounds, loot and quota feedback, menu music, and separate volume controls for effects and background audio.
+- **What went wrong** — The first sound effects sounded artificial. The Stealer’s chase cry and laugh overlapped when it grabbed an item.
+- **How I noticed** — I listened to the effects in-game and heard both voice cues during the theft.
+- **What I changed** — Replaced key effects with recordings and documented their sources. The chase cry now stops when the Stealer takes an item, and the laugh starts half a second later. [PR #18](https://github.com/alakastrulya/haul-bots/pull/18)
+
+### 2. Localize the HUD and supply shop
+
+- **Asked** — Make the game’s interface follow the language selected in settings.
+- **What went wrong** — The supply shop mixed English and Russian on the same screen.
+- **How I noticed** — With English selected, the return-to-menu button still read «В меню».
+- **What I changed** — Connected the HUD, shop, and end-of-floor text to the existing localization system for English, Russian, and Kazakh. [PR #18](https://github.com/alakastrulya/haul-bots/pull/18)
+
+### 3. Give rooms a consistent scale and clearer decoration
+
+- **Asked** — Add about 25 decorative sprites and integrate them into the generated rooms.
+- **What went wrong** — Some props looked out of scale or appeared to sit on the walls. During review, one door panel overlapped its opening and a rug could clip into a pit.
+- **How I noticed** — I compared the room layouts with the reference and reviewed Unity Play Mode captures from floors 1, 3, 7, and 12.
+- **What I changed** — Used 64 pixels per unit for the room artwork, grouped props by room theme, and fixed door and rug placement. [PR #19](https://github.com/alakastrulya/haul-bots/pull/19)
+
+### 4. Place crew pings below the minimap
+
+- **Asked** — Add touch buttons for “Come here”, “Danger”, and “Need help”.
+- **What went wrong** — The map covered “Need help” on a 1080×2340 phone layout, and the buttons floated over the room on Tablet Small.
+- **How I noticed** — The two layouts showed that the buttons were positioned independently of the map.
+- **What I changed** — Moved the buttons into the bottom of the minimap card and removed the “Test ping” prefix in solo mode. Compilation passed. Visibility and tap handling on both device layouts still need Play Mode verification. [PR #26](https://github.com/alakastrulya/haul-bots/pull/26)
+
+### 5. Remove the Stealer’s grey backdrop
+
+- **Asked** — Remove the grey patch visible behind the Stealer.
+- **What went wrong** — The original transparency filter left parts of the backdrop baked into the animation sheet visible.
+- **How I noticed** — I inspected the 24 frames against a contrasting background.
+- **What I changed** — Added a cleanup step for the Stealer sheet that clears the remaining backdrop around the character. [PR #26](https://github.com/alakastrulya/haul-bots/pull/26)
+
+### 6. Make the Google Play draft match the game
+
+- **Asked** — Prepare a store listing draft with screenshots, an icon, a feature graphic, and a public privacy policy.
+- **What went wrong** — The first graphics showed a robot that looked different from the in-game character. The listing only mentioned solo play and lacked a public policy link.
+- **How I noticed** — I compared the draft with the game and reviewed the submission feedback.
+- **What I changed** — Rebuilt the icon and feature graphic using the actual robot sprite, described the online rooms and team pings, and added the public policy link to the English, Russian, and Kazakh listings. Android screenshots and FPS measurements on three phones are still pending. [Privacy Policy](https://github.com/alakastrulya/haul-bots/blob/store-privacy/PRIVACY.md)
