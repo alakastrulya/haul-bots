@@ -31,6 +31,9 @@ namespace HaulBots.Networking
         public const int MaxPlayers = 4;
         // Parallel shift: every phone builds the same floor from the captain's seed.
         public const int RaceFloor = 3;
+        // Bumped whenever shift messages change: phones with different builds are refused at the door
+        // instead of desyncing in the middle of a shift.
+        public const string Protocol = "hb-coop-3";
         const float CrewBroadcastInterval = .125f;
         public event Action Changed;
         public event Action MatchStarted;
@@ -140,7 +143,7 @@ namespace HaulBots.Networking
                     client.EndConnect(result);
                     if (token.IsCancellationRequested) { client.Close(); return; }
                     var peer = new Peer(client);
-                    Post(() => { if (token.IsCancellationRequested) { peer.Close(); return; } server = peer; Send(peer, "HELLO|" + code + "|" + localName); ReadLoop(peer, token); });
+                    Post(() => { if (token.IsCancellationRequested) { peer.Close(); return; } server = peer; Send(peer, "HELLO|" + code + "|" + localName + "|" + Protocol); ReadLoop(peer, token); });
                 }
                 catch (Exception e) { Post(() => { if (!token.IsCancellationRequested) { CloseTransport(); LastErrorDetail = e.Message; Error = "Подключение не удалось. Проверь адрес и сеть."; Changed?.Invoke(); } }); }
             });
@@ -198,7 +201,7 @@ namespace HaulBots.Networking
                     var peer = new Peer(message => transport.Send(id, message), message => transport.SendUnreliable(id, message), () => transport.Close(id));
                     relayPeers[id] = peer;
                     if (host) peers.Add(peer);
-                    else { server = peer; Send(peer, "HELLO|" + RoomCode + "|" + localName); }
+                    else { server = peer; Send(peer, "HELLO|" + RoomCode + "|" + localName + "|" + Protocol); }
                 });
                 transport.Received += (id, message) => Post(() =>
                 {
@@ -272,7 +275,12 @@ namespace HaulBots.Networking
             var parts = line.Split('|');
             if (IsHost)
             {
-                if (parts[0] == "HELLO" && parts.Length == 3 && peer.Id == 0)
+                if (parts[0] == "HELLO" && peer.Id == 0 && (parts.Length != 4 || parts[3] != Protocol))
+                {
+                    Send(peer, "REJECT|version");
+                    peer.Close(); return;
+                }
+                if (parts[0] == "HELLO" && parts.Length == 4 && peer.Id == 0)
                 {
                     if (parts[1] != RoomCode || Players.Count >= MaxPlayers || Started)
                     {
@@ -303,7 +311,7 @@ namespace HaulBots.Networking
             else
             {
                 if (parts[0] == "WELCOME" && parts.Length == 2 && int.TryParse(parts[1], out var id)) { localId = id; IsConnecting = false; IsConnected = true; Error = ""; Changed?.Invoke(); }
-                else if (parts[0] == "REJECT" && parts.Length == 2) { Error = parts[1] == "bad_code" ? "Неверный код комнаты" : "Комната недоступна"; CloseTransport(); Changed?.Invoke(); }
+                else if (parts[0] == "REJECT" && parts.Length == 2) { Error = parts[1] == "bad_code" ? "Неверный код комнаты" : parts[1] == "version" ? "У игроков разные версии игры — установите одну сборку" : "Комната недоступна"; CloseTransport(); Changed?.Invoke(); }
                 else if (parts[0] == "STATE" && parts.Length >= 2)
                 {
                     Players.Clear();

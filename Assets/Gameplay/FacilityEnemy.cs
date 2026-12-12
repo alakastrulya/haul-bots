@@ -54,6 +54,9 @@ namespace HaulBots.Gameplay
         internal EnemyPose NetworkPose => CurrentPose();
         internal bool NetworkFlip => visual != null && visual.flipX;
 
+        // The room closed mid-shift: this phone runs the monster itself again.
+        internal void ClearNetworkPose() => networkPose = null;
+
         internal void ApplyNetworkPose(Vector2 position, EnemyPose pose, bool flip)
         {
             transform.position = position;
@@ -270,6 +273,10 @@ namespace HaulBots.Gameplay
 
         private static bool CanSteal(CrewHealth player)
         {
+            // Online room, captain's phone: a teammate's stand-in "holds" what the teammate carries.
+            GrabbableItem carried = HaulBots.Networking.CoopShift.HeldItemOf(player);
+            if (carried != null)
+                return !carried.IsCargoCart;
             GrabbableItem item = player.Grab.HeldItem;
             return item != null && !item.IsCargoCart && item.HolderCount == 1;
         }
@@ -385,9 +392,9 @@ namespace HaulBots.Gameplay
 
         private bool TrySteal()
         {
-            GrabbableItem item = target.Grab.HeldItem;
+            GrabbableItem item = HaulBots.Networking.CoopShift.HeldItemOf(target) ?? target.Grab.HeldItem;
             if (!CanSteal(target) || !run.IsClear(Position, item.Body.position) ||
-                !target.Grab.ReleaseHeldItem())
+                !(HaulBots.Networking.CoopShift.TakeFromTeammate(target, item) || target.Grab.ReleaseHeldItem()))
                 return false;
 
             stolen = item;

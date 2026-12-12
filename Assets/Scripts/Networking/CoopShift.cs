@@ -14,7 +14,8 @@ namespace HaulBots.Networking
     ///  - a grab is announced (G), and on the other phones the item is taken out of physics and follows
     ///    the carrier's reported position, so you see what a teammate is hauling;
     ///  - a drop is announced with the resting pose and velocity (R), and physics resumes everywhere;
-    ///  - whoever last touched a free item keeps reporting it while it still moves (pushed cart, slide);
+    ///  - a free item that moves on a phone (pushed by a robot, carried in the cart, sliding, stolen) is
+    ///    reported by that phone; a phone that is following another phone's reports stays quiet (no echo);
     ///  - a deposit is announced (D), and every phone banks it once: the crew shares one bank and quota.
     /// Monsters: the captain's phone runs the monster AI (host authority). Teammates exist there as hidden
     /// stand-ins (FacilityRun.SpawnRemoteCrew), so monsters chase and hit them; the damage a stand-in takes
@@ -23,13 +24,16 @@ namespace HaulBots.Networking
     /// Message formats (payload of LobbyService.SendShift):
     ///   G|id   R|id|x|y|rot|vx|vy   D|id|value (id -1: value only, e.g. a monster soul)   I|id,x,y,rot;...
     ///   E|i,x,y,pose,flip;...   K|i|x|y   F|i|x|y|dx|dy   T|i|damage   H|player|damage
+    ///   C|action (shared wallet/gear/ammo)   V|player (extract)   N|x|y|radius (noise for the captain's monsters)
+    ///   B|x|y|dx|dy (crew blaster shot, picture only)   S|id|x|y (monster soul = new shared item)
+    ///   X|id|player (the captain's Stealer took the item from that teammate)
     /// </summary>
     public sealed class CoopShift : MonoBehaviour
     {
         const float SendInterval = .125f;   // positions: 8 per second, like the crew status
         const float Smoothing = 14f;        // how fast a remote-carried item catches up with reports
-        const float FreeCorrection = .2f;   // a free item further than this from its owner's report is moved
-        const float MovedEnough = .015f;
+        const float MovedEnough = .03f;     // smaller moves are physics settling, not worth a message
+        const float FollowQuiet = .4f;      // after another phone's report, stay quiet about that item this long
 
         sealed class Net
         {
@@ -42,6 +46,7 @@ namespace HaulBots.Networking
             public float TargetRotation;
             public Vector2 SentPosition;
             public float SentRotation;
+            public float LastRemoteAt = -10f;   // last time another phone reported this item
         }
 
         const float EnemyInterval = .1f;    // monster snapshots: 10 per second
@@ -91,7 +96,9 @@ namespace HaulBots.Networking
         /// </summary>
         public static bool IsOnlineShift
         {
-            get { var lobby = LobbyBootstrap.Lobby; return lobby != null && lobby.Started && lobby.IsConnected; }
+            // Stays true for the rest of the shift even if the connection drops, so an online wallet is never
+            // written into the solo campaign.
+            get { var lobby = LobbyBootstrap.Lobby; return lobby != null && lobby.Started; }
         }
 
         /// <summary>Identifies the current room, so the online wallet and gear reset in a new room.</summary>
@@ -173,6 +180,68 @@ namespace HaulBots.Networking
             active != null && active.FirstPlayingTeammate(out string name, out _) ? name : null;
 
         static bool applyingEconomy;
+        int pendingSoulId = -1;
+
+        /// <summary>Called by FacilityRun.ReportNoise. A teammate's noise is sent to the captain's monsters.</summary>
+        public static void ShareNoise(Vector2 position, float radius)
+        {
+            if (active == null || active.lobby.IsHost || active.applyingNoise) return;
+            active.lobby.SendShift("N|" + N(position.x) + "|" + N(position.y) + "|" + N(radius), true);
+        }
+        bool applyingNoise;
+
+        /// <summary>Called by FacilityRun.FireBlaster so the crew sees the shot (damage stays on the shooter's phone / captain).</summary>
+        public static void ReportCrewShot(Vector2 origin, Vector2 direction)
+        {
+            if (active == null) return;
+            active.lobby.SendShift("B|" + N(origin.x) + "|" + N(origin.y) + "|" + N(direction.x) + "|" + N(direction.y), true);
+        }
+
+        /// <summary>
+        /// Called by FacilityRun.SpawnSoul. Souls appear on the captain's phone (monsters die there); the captain
+        /// gives the soul the next item id and the other phones spawn it with the same id, so it can be shared.
+        /// </summary>
+        internal static void RegisterSoul(GrabbableItem soul)
+        {
+            if (active == null || soul == null) return;
+            if (active.lobby.IsHost)
+            {
+                int id = active.items.Count;
+                active.Add(soul);
+                Vector2 p = soul.Body.position;
+                active.lobby.SendShift("S|" + id + "|" + N(p.x) + "|" + N(p.y), true);
+            }
+            else if (active.pendingSoulId >= 0)
+            {
+                while (active.items.Count < active.pendingSoulId) active.items.Add(new Net());
+                if (active.items.Count == active.pendingSoulId) active.Add(soul);
+            }
+        }
+
+        /// <summary>Captain's phone: the item a teammate (shown by its stand-in) is carrying, or null.</summary>
+        internal static GrabbableItem HeldItemOf(CrewHealth player)
+        {
+            if (active == null || !active.lobby.IsHost || player == null) return null;
+            foreach (var pair in active.standIns)
+            {
+                if (pair.Value.Body != player) continue;
+                foreach (Net net in active.items)
+                    if (net.Item != null && !net.Banked && net.RemoteHolder == pair.Key) return net.Item;
+            }
+            return null;
+        }
+
+        /// <summary>Captain's phone: the Stealer takes an item from a teammate. Returns false for local crew.</summary>
+        internal static bool TakeFromTeammate(CrewHealth player, GrabbableItem item)
+        {
+            if (item == null || HeldItemOf(player) != item || !active.byItem.TryGetValue(item, out Net net)) return false;
+            int victim = net.RemoteHolder;
+            net.RemoteHolder = -1;
+            net.Owner = active.lobby.LocalId;
+            net.LastRemoteAt = -10f;
+            active.lobby.SendShift("X|" + active.items.IndexOf(net) + "|" + victim, true);
+            return true;
+        }
 
         /// <summary>
         /// Called by FacilityEconomy after a purchase or after using a blaster round / the speed boost.
@@ -254,6 +323,9 @@ namespace HaulBots.Networking
 
         void OnDestroy()
         {
+            if (lobby != null && !lobby.IsHost)
+                foreach (Monster monster in monsters)
+                    if (monster.Enemy != null) monster.Enemy.ClearNetworkPose();
             if (dot != null) Destroy(dot);
             if (dotTexture != null) Destroy(dotTexture);
             if (active == this) active = null;
@@ -321,6 +393,33 @@ namespace HaulBots.Networking
                         hit.Enemy.TakeShot(shot);
                     break;
                 case "C": ApplyEconomy(parts[1]); break;
+                case "N":
+                    if (lobby.IsHost && parts.Length == 4 && TryF(parts[1], out float nx) && TryF(parts[2], out float ny) &&
+                        TryF(parts[3], out float nr))
+                    {
+                        applyingNoise = true;
+                        try { run.ReportNoise(new Vector2(nx, ny), nr); }
+                        finally { applyingNoise = false; }
+                    }
+                    break;
+                case "B":
+                    if (parts.Length == 5 && TryF(parts[1], out float bx) && TryF(parts[2], out float by) &&
+                        TryF(parts[3], out float bdx) && TryF(parts[4], out float bdy))
+                        StartCoroutine(ShowCrewShot(new Vector2(bx, by), new Vector2(bdx, bdy)));
+                    break;
+                case "S":
+                    if (!lobby.IsHost && parts.Length == 4 && int.TryParse(parts[1], out int soulId) &&
+                        TryF(parts[2], out float sx) && TryF(parts[3], out float sy) && soulId >= items.Count)
+                    {
+                        pendingSoulId = soulId;
+                        try { run.SpawnSoul(new Vector2(sx, sy)); }
+                        finally { pendingSoulId = -1; }
+                    }
+                    break;
+                case "X":
+                    if (parts.Length == 3 && TryNet(parts[1], out Net stolen) && int.TryParse(parts[2], out int robbed))
+                        Stolen(stolen, robbed);
+                    break;
                 case "V":
                     // A teammate extracted: leave with them. Don't announce it again.
                     extractSent = true;
@@ -375,6 +474,37 @@ namespace HaulBots.Networking
             else run.Sound.PlayEnemyDeath(enemy.Kind, position);
             enemy.gameObject.SetActive(false);
             Destroy(enemy.gameObject);
+        }
+
+        // The captain's Stealer took this item: the carrier lets go, everyone follows the captain's reports.
+        void Stolen(Net net, int victim)
+        {
+            if (net.Banked || net.Item == null) return;
+            if (victim == lobby.LocalId && net.HeldHere)
+            {
+                net.HeldHere = false;   // so the drop below is not announced as a normal drop
+                foreach (CrewHealth member in run.Crew)
+                    if (member != null && member.Grab.HeldItem == net.Item) member.Grab.ReleaseHeldItem();
+            }
+            net.RemoteHolder = -1;
+            net.Item.Body.simulated = true;
+            net.LastRemoteAt = Time.unscaledTime;
+        }
+
+        System.Collections.IEnumerator ShowCrewShot(Vector2 position, Vector2 direction)
+        {
+            run.Sound.PlayBlaster(position);
+            SpriteRenderer shot = run.Draw(run.transform, "Crew shot", Dot(), position, Vector2.one * 0.18f,
+                new Color(0.5f, 0.93f, 1f), 8);
+            for (float elapsed = 0f; elapsed < .65f; elapsed += Time.deltaTime)
+            {
+                Vector2 next = position + direction * (13f * Time.deltaTime);
+                if (!run.IsClear(position, next)) break;
+                position = next;
+                shot.transform.position = position;
+                yield return null;
+            }
+            Destroy(shot.gameObject);
         }
 
         // Shots on other phones are only a picture: the damage is decided on the captain's phone.
@@ -519,7 +649,7 @@ namespace HaulBots.Networking
             if (net.Banked || net.Item == null || net.RemoteHolder != sender) return;
             net.RemoteHolder = -1;
             net.Owner = sender;
-            Place(net.Item, position, rotation);
+            Follow(net, position, rotation);
             Rigidbody2D body = net.Item.Body;
             body.simulated = true;
             body.linearVelocity = velocity;
@@ -551,10 +681,13 @@ namespace HaulBots.Networking
                     net.Target = position;
                     net.TargetRotation = rot;
                 }
-                else if (net.RemoteHolder < 0 && net.Owner == sender && net.Item.Body.simulated &&
-                         Vector2.Distance(net.Item.Body.position, position) > FreeCorrection)
+                else if (net.RemoteHolder < 0 && net.Item.Body.simulated)
                 {
-                    Place(net.Item, position, rot);
+                    net.Owner = sender;
+                    if (Vector2.Distance(net.Item.Body.position, position) > MovedEnough ||
+                        Mathf.Abs(Mathf.DeltaAngle(net.Item.Body.rotation, rot)) > 2f)
+                        Follow(net, position, rot);
+                    net.LastRemoteAt = Time.unscaledTime;
                 }
             }
         }
@@ -562,6 +695,15 @@ namespace HaulBots.Networking
         void Update()
         {
             if (lobby == null || !lobby.Started) { Destroy(gameObject); return; }
+            if (!lobby.IsConnected)
+            {
+                // The room is gone (e.g. the captain left): finish the shift alone. Items a teammate was
+                // carrying drop where they were, and with this component gone the monsters run local AI again.
+                foreach (Net net in items)
+                    if (net.Item != null && net.RemoteHolder >= 0) { net.RemoteHolder = -1; net.Item.Body.simulated = true; }
+                Destroy(gameObject);
+                return;
+            }
             float blend = 1f - Mathf.Exp(-Smoothing * Time.deltaTime);
             if (lobby.IsHost) UpdateCaptain(blend);
             else UpdatePuppets(blend);
@@ -590,8 +732,10 @@ namespace HaulBots.Networking
             for (int i = 0; i < items.Count; i++)
             {
                 Net net = items[i];
-                if (net.Item == null || net.Banked || !net.Item.isActiveAndEnabled || net.Owner != lobby.LocalId ||
-                    net.RemoteHolder >= 0)
+                if (net.Item == null || net.Banked || !net.Item.isActiveAndEnabled || net.RemoteHolder >= 0)
+                    continue;
+                // Another phone is moving this item right now: follow it instead of reporting it back.
+                if (!net.HeldHere && Time.unscaledTime - net.LastRemoteAt < FollowQuiet)
                     continue;
                 Rigidbody2D body = net.Item.Body;
                 bool moved = Vector2.Distance(body.position, net.SentPosition) > MovedEnough ||
@@ -604,6 +748,15 @@ namespace HaulBots.Networking
                     .Append(',').Append(N(body.position.y)).Append(',').Append(N(body.rotation));
             }
             if (batch.Length > 0) lobby.SendShift(batch.ToString(), false);
+        }
+
+        // Moves an item to a reported pose and remembers it as already known, so it is not reported back.
+        static void Follow(Net net, Vector2 position, float rotation)
+        {
+            Place(net.Item, position, rotation);
+            net.SentPosition = position;
+            net.SentRotation = rotation;
+            net.LastRemoteAt = Time.unscaledTime;
         }
 
         static void Place(GrabbableItem item, Vector2 position, float rotation)
