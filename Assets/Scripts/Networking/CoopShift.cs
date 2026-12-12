@@ -172,6 +172,39 @@ namespace HaulBots.Networking
         public static string SpectatedName =>
             active != null && active.FirstPlayingTeammate(out string name, out _) ? name : null;
 
+        static bool applyingEconomy;
+
+        /// <summary>
+        /// Called by FacilityEconomy after a purchase or after using a blaster round / the speed boost.
+        /// In an online room the crew shares one wallet, one gear set and one ammo pool, so every phone
+        /// repeats the same action ("hull", "motor", "boost", "blaster", "use-boost", "use-round").
+        /// </summary>
+        public static void ReportEconomy(string action)
+        {
+            if (active == null || applyingEconomy) return;
+            active.lobby.SendShift("C|" + action, true);
+        }
+
+        void ApplyEconomy(string action)
+        {
+            FacilityEconomy economy = run.Economy;
+            if (economy == null) return;
+            applyingEconomy = true;
+            try
+            {
+                switch (action)
+                {
+                    case "hull": economy.BuyHull(); break;
+                    case "motor": economy.BuyMotor(); break;
+                    case "boost": economy.BuyBoost(); break;
+                    case "blaster": economy.BuyBlaster(); break;
+                    case "use-boost": economy.UseBoost(); break;
+                    case "use-round": economy.UseRound(); break;
+                }
+            }
+            finally { applyingEconomy = false; }
+        }
+
         /// <summary>Called by FacilityRun.Extract: one robot extracting takes the whole crew home.</summary>
         public static void ReportExtract()
         {
@@ -287,6 +320,7 @@ namespace HaulBots.Networking
                         int.TryParse(parts[2], out int shot) && hit.Enemy != null)
                         hit.Enemy.TakeShot(shot);
                     break;
+                case "C": ApplyEconomy(parts[1]); break;
                 case "V":
                     // A teammate extracted: leave with them. Don't announce it again.
                     extractSent = true;
