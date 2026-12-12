@@ -68,6 +68,7 @@ namespace HaulBots.Networking
         readonly Dictionary<int, StandIn> standIns = new Dictionary<int, StandIn>();
         readonly StringBuilder enemyBatch = new StringBuilder();
         float nextEnemySend;
+        bool extractSent;
         Sprite dot;
         Texture2D dotTexture;
 
@@ -148,6 +149,49 @@ namespace HaulBots.Networking
             item.Grabbed += grabbed;
             item.Dropped += dropped;
             subscriptions.Add((item, grabbed, dropped));
+        }
+
+        const float TeammateTimeout = 5f;   // no status for this long: the teammate no longer counts as alive
+
+        /// <summary>
+        /// Online shift: true while another crew member is still playing (connected, not down or extracted).
+        /// FacilityRun uses it so a downed robot spectates instead of losing the floor, and is revived with
+        /// the crew when the shared quota is met. A teammate who already extracted still counts, because their
+        /// extraction (V) takes this phone along and must not lose the race with their status update.
+        /// </summary>
+        public static bool AnyTeammateAlive => active != null && active.FirstPlayingTeammate(out _, out _, true);
+
+        /// <summary>Where a downed robot looks: the first teammate who is still playing (null if none).</summary>
+        public static Vector2? SpectatePosition =>
+            active != null && active.FirstPlayingTeammate(out _, out Vector2 position) ? position : (Vector2?)null;
+
+        /// <summary>Name of the teammate a downed robot is watching, or null.</summary>
+        public static string SpectatedName =>
+            active != null && active.FirstPlayingTeammate(out string name, out _) ? name : null;
+
+        /// <summary>Called by FacilityRun.Extract: one robot extracting takes the whole crew home.</summary>
+        public static void ReportExtract()
+        {
+            if (active == null || active.extractSent) return;
+            active.extractSent = true;
+            active.lobby.SendShift("V|" + active.lobby.LocalId, true);
+        }
+
+        bool FirstPlayingTeammate(out string name, out Vector2 position, bool countExtracted = false)
+        {
+            foreach (var player in lobby.Players)
+            {
+                if (player.Id == lobby.LocalId || !lobby.Crew.TryGetValue(player.Id, out CrewStatus status) ||
+                    !(status.State == CrewState.Playing || (countExtracted && status.State == CrewState.Extracted)) ||
+                    Time.unscaledTime - status.ReceivedAt > TeammateTimeout)
+                    continue;
+                name = player.Name;
+                position = status.Position;
+                return true;
+            }
+            name = null;
+            position = default;
+            return false;
         }
 
         /// <summary>Non-captain phones in an online shift: monster AI is off, monsters follow the captain.</summary>
@@ -239,6 +283,11 @@ namespace HaulBots.Networking
                     if (lobby.IsHost && parts.Length == 3 && TryMonster(parts[1], out Monster hit) &&
                         int.TryParse(parts[2], out int shot) && hit.Enemy != null)
                         hit.Enemy.TakeShot(shot);
+                    break;
+                case "V":
+                    // A teammate extracted: leave with them. Don't announce it again.
+                    extractSent = true;
+                    run.ExtractWithCrew();
                     break;
                 case "H":
                     if (parts.Length == 3 && int.TryParse(parts[1], out int victim) && victim == lobby.LocalId &&

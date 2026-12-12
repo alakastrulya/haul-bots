@@ -62,11 +62,19 @@ namespace HaulBots.Networking
             if (Time.unscaledTime >= nextSend)
             {
                 nextSend = Time.unscaledTime + SendInterval;
-                var state = run.Economy.Extracted ? CrewState.Extracted : run.Lost ? CrewState.Down : CrewState.Playing;
+                // Down as soon as this phone's crew is down, even while teammates keep playing.
+                var state = run.Economy.Extracted ? CrewState.Extracted : run.Lost || !LocalCrewAlive() ? CrewState.Down : CrewState.Playing;
                 lobby.SendCrewStatus(me.Position, run.Economy.Banked, state);
             }
             UpdateGhosts();
             UpdateBoard();
+        }
+
+        bool LocalCrewAlive()
+        {
+            foreach (CrewHealth member in run.Crew)
+                if (member != null && member.IsAlive) return true;
+            return false;
         }
 
         void FindTemplate(CrewHealth me)
@@ -237,7 +245,9 @@ namespace HaulBots.Networking
                     }
             // With shared loot the whole crew fills one bank, so the title shows it instead of per-player money.
             bool shared = CoopShift.IsActive;
-            boardTitle.text = firstOut.Length > 0
+            string watched = !LocalCrewAlive() && !run.Economy.Extracted ? CoopShift.SpectatedName : null;
+            boardTitle.text = watched != null ? LobbyText.Format("Робот выбыл · смотришь за {0}", watched)
+                : firstOut.Length > 0
                 ? LobbyText.Format("{0} эвакуировался первым!", firstOut)
                 : shared ? LobbyText.Format("Общая смена · ${0:N0} из ${1:N0}", run.Economy.Banked, quota)
                 : LobbyText.Format("Параллельная смена · квота ${0:N0}", quota);
@@ -250,7 +260,7 @@ namespace HaulBots.Networking
                 if (player.Id == lobby.LocalId)
                 {
                     banked = run.Economy.Banked;
-                    state = run.Economy.Extracted ? LobbyText.Get("эвакуирован") : run.Lost ? LobbyText.Get("выбыл") : LobbyText.Get("в смене");
+                    state = run.Economy.Extracted ? LobbyText.Get("эвакуирован") : run.Lost || !LocalCrewAlive() ? LobbyText.Get("выбыл") : LobbyText.Get("в смене");
                 }
                 else if (lobby.Crew.TryGetValue(player.Id, out var status))
                 {
