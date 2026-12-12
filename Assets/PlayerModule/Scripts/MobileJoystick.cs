@@ -10,11 +10,19 @@ public sealed class MobileJoystick : MonoBehaviour, IPointerDownHandler, IDragHa
     [SerializeField] private Image baseImage;
     [SerializeField, Range(0f, 0.9f)] private float deadZone = 0.15f;
     [SerializeField, Min(0f)] private float smoothingTime = 0.06f;
+    [Tooltip("Invisible extra touch area around the joystick circle, so a thumb that lands a little off still catches it.")]
+    [SerializeField, Min(0f)] private float extraTouchRadius = 70f;
 
     private int activePointerId = int.MinValue;
     private Vector2 targetInput;
     private Vector2 currentInput;
     private Vector2 inputVelocity;
+
+    private void Awake()
+    {
+        if (baseImage != null)
+            baseImage.raycastPadding = -Vector4.one * extraTouchRadius;
+    }
 
     public void OnPointerDown(PointerEventData eventData)
     {

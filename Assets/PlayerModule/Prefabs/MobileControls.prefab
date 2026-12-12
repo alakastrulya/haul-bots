@@ -383,6 +383,7 @@ MonoBehaviour:
   baseImage: {fileID: 6725273269906443374}
   deadZone: 0.15
   smoothingTime: 0.06
+  extraTouchRadius: 70
 --- !u!1 &5231335127795709817
 GameObject:
   m_ObjectHideFlags: 0
@@ -738,6 +739,7 @@ GameObject:
   - component: {fileID: 2255339384013854785}
   - component: {fileID: 7555093593146140309}
   - component: {fileID: 6007984384849376714}
+  - component: {fileID: 4815162342108157001}
   m_Layer: 0
   m_Name: Safe Area
   m_TagString: Untagged
@@ -798,6 +800,31 @@ MonoBehaviour:
   rotateRightImage: {fileID: 5356168928620138590}
   idleButtonColor: {r: 1, g: 1, b: 1, a: 1}
   activeButtonColor: {r: 0.8784314, g: 0.69411767, b: 0.28627452, a: 1}
+--- !u!114 &4815162342108157001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8254353198385201519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe84cf84bbc24771b102feee2a783e2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MobileControlsLayout
+  joystick: {fileID: 5540962683176741952}
+  grabButton: {fileID: 1190953468385147903}
+  rotateLeftButton: {fileID: 360202366468399742}
+  rotateRightButton: {fileID: 4023303967455266855}
+  avoidFacilityHudView: 1
+  edgePadding: 28
+  columnPadding: 12
+  buttonGap: 16
+  minimumScale: 0.6
+  maximumScale: 1.4
+  minimumButtonMillimeters: 11
+  minimumHeightShare: 0.22
+  joystickSizeMultiplier: 1.35
 --- !u!1 &8388853997703626181
 GameObject:
   m_ObjectHideFlags: 0
