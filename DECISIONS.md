@@ -277,6 +277,7 @@ I used Codex to help implement and test my enemy designs and the procedural faci
 
 ### 11. COOP Room
 - Fixed bugs with co-op rooms, before that players go in parallel shift, everything was parallel for them
+- All stuffs now is common
 
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
 Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
@@ -338,6 +339,9 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 ### Changes in teammates’ files
 
 - **Amanova Gulnura — [PlayerGrab.cs](Assets/PlayerModule/Scripts/PlayerGrab.cs).** Grab input is ignored while paused. The behavior change is an early return in `Update()`. Line-ending changes account for the rest of the file diff. [PR #32](https://github.com/alakastrulya/haul-bots/pull/32)
+
+### 9. Coop Room
+- UI is common, and changes every time for everyone
 
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
 

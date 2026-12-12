@@ -151,6 +151,7 @@ namespace HaulBots.Gameplay
             save.credits -= HullPrice;
             save.reinforcedHull = true;
             Persist();
+            HaulBots.Networking.CoopShift.ReportEconomy("hull");
             return true;
         }
 
@@ -162,6 +163,7 @@ namespace HaulBots.Gameplay
             save.credits -= MotorPrice;
             save.upgradedMotor = true;
             Persist();
+            HaulBots.Networking.CoopShift.ReportEconomy("motor");
             return true;
         }
 
@@ -173,6 +175,7 @@ namespace HaulBots.Gameplay
             save.credits -= BoostPrice;
             save.speedBoost = true;
             Persist();
+            HaulBots.Networking.CoopShift.ReportEconomy("boost");
             return true;
         }
 
@@ -184,6 +187,7 @@ namespace HaulBots.Gameplay
             save.credits -= BlasterPrice;
             save.blasterKit = true;
             Persist();
+            HaulBots.Networking.CoopShift.ReportEconomy("blaster");
             return true;
         }
 
@@ -192,6 +196,7 @@ namespace HaulBots.Gameplay
             if (Extracted || !BoostAvailable)
                 return false;
             BoostAvailable = false;
+            HaulBots.Networking.CoopShift.ReportEconomy("use-boost");
             return true;
         }
 
@@ -200,6 +205,7 @@ namespace HaulBots.Gameplay
             if (Extracted || Ammo == 0)
                 return false;
             Ammo--;
+            HaulBots.Networking.CoopShift.ReportEconomy("use-round");
             return true;
         }
 
