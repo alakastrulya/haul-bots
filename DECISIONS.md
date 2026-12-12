@@ -314,6 +314,10 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 ### 8. Changed size
 - In different devices text was really small, I have changed it
 
+### Changes in teammates’ files
+
+- **Amanova Gulnura — [PlayerGrab.cs](Assets/PlayerModule/Scripts/PlayerGrab.cs).** Grab input is ignored while paused. The behavior change is an early return in `Update()`. Line-ending changes account for the rest of the file diff. [PR #32](https://github.com/alakastrulya/haul-bots/pull/32)
+
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
 
 Tools — Codex for implementation, asset integration, and testing. ImageGen for room props.
