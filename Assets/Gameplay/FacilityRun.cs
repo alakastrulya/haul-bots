@@ -365,9 +365,6 @@ namespace HaulBots.Gameplay
             for (int i = 0; i < pixels.Length; i++)
                 pixels[i].a = (byte)Mathf.Clamp((pixels[i].a - art.minimumAlpha) * 10, 0, 255);
 
-            if (art.kind == EnemyKind.Stealer)
-                RemoveStealerBackdrop(pixels, art.sheet.width, art.sheet.height);
-
             var sheet = new Texture2D(art.sheet.width, art.sheet.height, TextureFormat.RGBA32, false)
             {
                 name = art.sheet.name,
@@ -378,36 +375,6 @@ namespace HaulBots.Gameplay
             sheet.Apply(false, true);
             enemyTextures.Add(sheet);
             return sheet;
-        }
-
-        private static void RemoveStealerBackdrop(Color32[] pixels, int width, int height)
-        {
-            // Keep the dark pixel-art outline around the warm figure and its light clothing.
-            const int outline = 4;
-            var foreground = new bool[pixels.Length];
-            for (int y = 0; y < height; y++)
-            for (int x = 0; x < width; x++)
-            {
-                Color32 pixel = pixels[y * width + x];
-                int darkest = Mathf.Min(pixel.r, Mathf.Min(pixel.g, pixel.b));
-                int lightest = Mathf.Max(pixel.r, Mathf.Max(pixel.g, pixel.b));
-                bool warm = pixel.r >= 75 && pixel.r - pixel.b >= 16;
-                bool lightNeutral = darkest >= 100 && lightest - darkest <= 36;
-                if (pixel.a == 0 || !(warm || lightNeutral))
-                    continue;
-
-                for (int row = Mathf.Max(0, y - outline); row <= Mathf.Min(height - 1, y + outline); row++)
-                {
-                    int left = row * width + Mathf.Max(0, x - outline);
-                    int right = row * width + Mathf.Min(width - 1, x + outline);
-                    for (int index = left; index <= right; index++)
-                        foreground[index] = true;
-                }
-            }
-
-            for (int i = 0; i < pixels.Length; i++)
-                if (!foreground[i])
-                    pixels[i].a = 0;
         }
 
         private void LateUpdate()
