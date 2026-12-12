@@ -214,6 +214,10 @@ I used Codex to help implement and test my enemy designs and the procedural faci
 - **What I changed** — With Codex, added the enemy growth rate, explicit unlock floors, deterministic seed step, and pit interval to Facility Difficulty. Preserved the existing progression and documented the opening floors in the [balance table and level overview](Docs/LEVEL_BALANCE.md).
 - **Checked** — Ran generator checks for floors 1–40 and verified that changing the asset settings affected the generated output.
 
+### 9. Solo shift
+- Changed logic in solo shift, in solo shift u can see only items that isn't heavy so player is able to grab them
+- Added logic that every player has parallel shift
+
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
 Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
 
