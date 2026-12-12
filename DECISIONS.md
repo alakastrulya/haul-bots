@@ -340,6 +340,9 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 
 - **Amanova Gulnura — [PlayerGrab.cs](Assets/PlayerModule/Scripts/PlayerGrab.cs).** Grab input is ignored while paused. The behavior change is an early return in `Update()`. Line-ending changes account for the rest of the file diff. [PR #32](https://github.com/alakastrulya/haul-bots/pull/32)
 
+### 9. Coop Room
+- UI is common, and changes every time for everyone
+
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
 
 Tools — Codex for implementation, asset integration, and testing. ImageGen for room props.
