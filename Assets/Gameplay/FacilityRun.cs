@@ -165,7 +165,8 @@ namespace HaulBots.Gameplay
                 new Vector2(6.4f, 4.1f), Color.white, -1);
 
             CreateCart(spawn + new Vector2(4.5f, -1.3f));
-            Populate(allowHeavyLoot: crew.Count > 1 || (lobby != null && lobby.Started));
+            // Remote crew in parallel shifts are visual ghosts. Heavy loot requires two local carriers.
+            Populate(allowHeavyLoot: crew.Count > 1);
             int available = 0;
             foreach (GrabbableItem item in looseLoot)
                 available += item.SalePrice;
