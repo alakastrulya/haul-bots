@@ -106,6 +106,7 @@ namespace HaulBots.Gameplay
             extract = MakeButton(cargo, new Rect(91, 172, 89, 44), LobbyText.Get("Extract"), run.Extract);
             boost = MakeButton(cargo, new Rect(14, 222, 90, 44), LobbyText.Get("Boost"), () => run.UseSpeedBoost(run.ViewedPlayer));
             fire = MakeButton(cargo, new Rect(110, 222, 70, 44), LobbyText.Get("Fire"), () => run.FireBlaster(run.ViewedPlayer));
+            fire.button.gameObject.name = "Blaster fire";
 
             map = Card(canvasRect, LobbyText.Format("FACILITY MAP / FLOOR {0}", run.Floor), Green, MapHeight);
             roomName = Label(map, new Rect(14, 27, 166, 24), "", 17, Paper, true);
