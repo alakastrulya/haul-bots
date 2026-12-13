@@ -8,7 +8,7 @@ A mobile co-op game about small robots, fragile loot and teamwork. Team **Star S
 
 | Member | Part (the system they code) | Main scripts |
 |---|---|---|
-| Issabayeva Aisha (captain) | Networking, lobby, settings, builds | `Assets/Scripts/Networking/`, `Assets/Editor/HaulBotsBuild.cs` |
+| Issabayeva Aisha (captain) | Networking, lobby, settings, Android test ads and builds | `Assets/Scripts/Networking/`, `Assets/Editor/HaulBotsBuild.cs` |
 | Amanova Gulnura | Player controller, grab/physics, touch controls | `Assets/PlayerModule/Scripts/` |
 | Seitkazy Nurym | Monster AI and level generator | `Assets/Gameplay/FacilityEnemy*.cs`, `EnemyStats.cs`, `FacilityLayout.cs`, `FacilityDifficulty.cs`; balance in `Docs/LEVEL_BALANCE.md` |
 | Abissaliyeva Aruzhan | UI/HUD, shop and economy | `Assets/Gameplay/FacilityHud.cs` (uGUI HUD, shop, victory and defeat screens), `FacilityEconomy.cs` |
@@ -24,11 +24,15 @@ Open `Assets/Scenes/SampleScene.unity` and press **Play**. The game runs in land
 - **Solo shift:** starts a shift on this device without a room.
 - **A shift:** meet the floor's quota and extract in the truck to win the floor, then shop and start the next one. Floors continue without end and get harder (see `Docs/LEVEL_BALANCE.md`); the best floor and money are saved. If the whole crew goes down, the floor is lost. Both screens offer **Back to menu**.
 - A room needs 2–4 ready players. When the captain leaves, the room closes.
-- **Parallel shift (room):** when the captain starts, every phone builds the same floor from the captain's seed, with the same loot. Each robot keeps its lobby colour; the others appear as translucent ghosts with names, and a live scoreboard shows everyone's payout and who extracted first. Crew pings (Come here / Danger / Need help) reach the whole room. After the shift everyone returns to the same room and the captain can start another one.
+- **Online co-op** lets two players grab the same heavy item and carry it to the truck. Deposits count once toward the crew's shared quota. Use crew pings to call for help or warn teammates about danger.
 
 **Settings** (in the lobby): language (қазақша, русский, English), master volume, interface sounds with a test button, 30/60/120 FPS, graphics quality, text size, high contrast and keep-screen-awake. Changes apply at once and are saved on the phone, so they stay in force during the shift. Esc/Back closes the window; reset asks for confirmation.
 
-**Current limit:** in a parallel shift, loot and monsters are local to each phone; positions, scores and pings are shared. Full co-op (shared physics, loot and monsters through a host) and voice chat are the next steps.
+## How online shifts work
+
+The captain sends a seed so each phone generates the same floor and loot in the same order. [CoopShift.cs](Assets/Scripts/Networking/CoopShift.cs) uses each item's position in that list as its network ID. When two players carry the same item, the phone of the carrier with the lower player ID sends its position and rotation. The other phone follows those updates.
+
+The captain's phone runs monster AI. It represents each remote player with a hidden copy that tracks movement and takes hits. The captain sends damage to the affected player before reviving the copy, so a lethal hit reaches the player's phone.
 
 The project uses Unity Multiplayer Services 2.5.0 with anonymous sign-in. If you move the game to another Unity Cloud project, enable Authentication and Relay in its Unity Dashboard.
 
@@ -40,6 +44,18 @@ Install **Android Build Support** in Unity Hub.
 - **Signed release:** in *Player Settings → Android → Publishing Settings* turn on **Custom Keystore**, pick the keystore and enter its passwords (Unity does not save them). Then **Haul Bots → Build signed release (APK + AAB)** → `Builds/HaulBots.apk` and `Builds/HaulBots.aab`.
 
 The keystore stays **outside** the project folder and is never committed: the repository is public. The build menu refuses a keystore inside the project.
+
+Both build commands apply the Android launcher icons automatically. To inspect them before building, choose **Haul Bots → Apply Android launcher icons** and open **Player Settings → Android → Icon**. The adaptive preview should show the robot over the orange background.
+
+## Release and testing
+
+The team built the Android APK and AAB and tested an online shift with four players. Install the APK directly on a phone. Use the AAB for Google Play.
+
+The [Android FPS report](Docs/HAUL-BOTS-Android-FPS-Report.pdf) covers a separate solo test on three phones. Average frame rates exceeded 30 FPS in all three measured gameplay windows. The Galaxy A50 briefly dropped below 30 FPS.
+
+- [Google Play listing draft](Docs/Haul-Bots-Google-Play-Draft.pdf)
+- [Privacy policy](PRIVACY.md)
+- [Team decisions and AI notes](DECISIONS.md)
 
 ## Android test ads
 

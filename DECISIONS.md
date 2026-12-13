@@ -6,7 +6,7 @@ Format for every entry: **Asked** → **What went wrong** → **How I noticed** 
 
 ---
 
-## Issabayeva Aisha — networking, lobby, settings, builds
+## Issabayeva Aisha — networking, lobby, settings, Android test ads and builds
 
 Tools: Codex (lobby code, lobby illustration), Claude (merge, shift start, build script, README).
 
@@ -84,6 +84,43 @@ Tools: Codex (lobby code, lobby illustration), Claude (merge, shift start, build
 
 ### 16. Landscape only — `d48344e`
 - **Decision:** the whole game, lobby included, runs in landscape: portrait is off in Player Settings and the lobby only turns between the two landscape sides. This replaces the rotating lobby from item 12.
+
+### 17. Lethal hits and footsteps in co-op — [`eaaab8b`](https://github.com/alakastrulya/haul-bots/commit/eaaab8b10880ddc38a233dacd5ba6a7d0a2800ea) and [`6ee3e4b`](https://github.com/alakastrulya/haul-bots/commit/6ee3e4b110272b4fced5126153031461fa398333)
+
+- **Asked** — I asked Codex to fix remote players surviving lethal hits and the Old Man missing their footsteps.
+- **What went wrong** — In the earlier version, the captain revived a remote player's hidden copy before comparing its health with the previous value. The copy also had a disabled movement controller.
+- **How I noticed** — The ghost could hit a teammate without killing them. The Old Man often reacted only at close range. Both symptoms pointed to the captain's copy of the player.
+- **What I changed** — With Codex, I moved the damage message ahead of revival in `UpdateCaptain()`. A living copy that was hidden becomes active again. I used changes in network position to report movement for 0.3 seconds after each step. Once Gulnura added `SetNetworkMovement`, I removed the temporary workaround and called her method directly.
+
+### 18. Two players carrying one item — [`eaaab8b`](https://github.com/alakastrulya/haul-bots/commit/eaaab8b10880ddc38a233dacd5ba6a7d0a2800ea)
+
+- **Asked** — I asked Codex to make heavy loot work across two phones.
+- **What went wrong** — The first remote grab disabled physics on the other phone. That also removed the collider the second player needed to grab. The floor generator excluded heavy items from online shifts.
+- **How I noticed** — A teammate could see an item being carried but could not join in. Checking the spawn condition showed why changing the grab logic alone would leave heavy loot unavailable.
+- **What I changed** — I enabled heavy loot online and kept the collider available for a second grab. Both phones track the carriers. The carrier with the lower ID sends the item's position and rotation so two phones cannot give it conflicting positions.
+
+### 19. Optional solo payout before the shop — [`195d7fc`](https://github.com/alakastrulya/haul-bots/commit/195d7fc580735afd158a43eeac7b7d7266bd54a8)
+
+- **Asked** — I asked Codex for a menu banner and an optional AdMob test ad after a solo win.
+- **What went wrong** — During Android setup, Unity could not copy `mainTemplate.gradle` and Gradle failed to resolve dependencies.
+- **How I noticed** — Unity showed `Resolution Failed` in the Console. I checked the bundled Android tools and later saw dependency resolution succeed.
+- **What I changed** — I chose to double only the current floor's payout. In `ShiftAds.cs`, only the reward callback calls `earned()`, and the `paid` flag blocks a second payment. Closing the ad alone gives no bonus. A player who goes straight to the shop keeps the normal payout.
+
+### 20. Restarting a solo campaign — [`7b742d9`](https://github.com/alakastrulya/haul-bots/commit/7b742d9aec94bb96fab318ef36e1d677681b2352)
+
+- **Asked** — My teammates supplied a patch for a solo reset button and asked me to integrate it.
+- **What went wrong** — The economy code could clear solo progress, but players needed a way to trigger it safely from the lobby.
+- **How I noticed** — The patch connected the lobby to the existing `FacilityEconomy.ResetSoloCampaign()` method.
+- **What I changed** — I integrated the localized button and confirmation dialog with Codex. Only confirmation calls the reset method. Cancelling leaves the campaign intact.
+
+### 21. Android launcher icon — [`d5e8617`](https://github.com/alakastrulya/haul-bots/commit/d5e8617f53a1e10e6f2ecd0fd9ff81307e207319), [`03b9ae1`](https://github.com/alakastrulya/haul-bots/commit/03b9ae127ec01e49da414fba0776e07fb666ff44) and [`8625a25`](https://github.com/alakastrulya/haul-bots/commit/8625a25cd42f9aedc056809ea55e67d948f134cb)
+
+- **Asked** — I asked Codex to make our robot appear as the installed app icon.
+- **What went wrong** — The first change covered the default and legacy icons. The APK still contained Unity artwork. The next change assigned both adaptive layers, but the phone showed only the orange background.
+- **How I noticed** — Teammates reported the default icon. I shared the APK resources for inspection and then a photo of the orange icon on an Android phone.
+- **What I changed** — With Codex, I updated both build commands to apply the launcher icons and reversed the adaptive layer order to `SetTextures(background, foreground)`. The check on a newly installed build is whether the robot appears over the orange background.
+
+**Team check** — We played an online shift with four players and built both the APK and AAB. The three-phone FPS measurements in the [performance report](Docs/HAUL-BOTS-Android-FPS-Report.pdf) came from a separate solo session.
 
 ---
 
