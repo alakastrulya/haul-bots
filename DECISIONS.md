@@ -186,7 +186,7 @@ Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration)
 - **Asked:** after the team review: fix the button overlap, move Fire next to Grab, add `SetNetworkMovement()` for the online Old Man fix.
 - **What went wrong:** the HUD cards became larger (PR #32, #33) and covered the touch controls; Fire was on the quota card, far from the right thumb; on the captain's phone a teammate's stand-in never counted as walking, so the Old Man could not hear it.
 - **How I noticed:** team testing on phones and reading FacilityEnemy.Detect, which checks `ActualMovementDirection`.
-- **What I changed:** the layout reads where the visible HUD cards are and keeps the controls below them (one row if there is not enough height); on touch screens it places the HUD button named "Blaster fire" above Grab; PlayerController gets `SetNetworkMovement()`. Only PlayerModule files changed; the HUD button name and the CoopShift call are Aruzhan's and Aisha's parts.
+- **What I changed:** the layout reads where the visible HUD cards are and keeps the controls below them (one row if there is not enough height); on touch screens it places the HUD button named "Blaster fire" above Grab; PlayerController gets `SetNetworkMovement()`. After the Simulator check I hid the two rotate buttons on phones (item rotation is not needed there; Q/R still work on a keyboard) and centred Grab in the strip beside the room, level with the joystick ([7e1ea12](https://github.com/alakastrulya/haul-bots/commit/7e1ea12)). Only PlayerModule files changed; the HUD button name and the CoopShift call are Aruzhan's and Aisha's parts.
 
 ### Testing and limitations
 
