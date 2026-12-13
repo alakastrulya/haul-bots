@@ -360,6 +360,11 @@ Team notes for review. Codex helped implement the initial HUD, economy, and shop
 ### 9. Coop Room
 - UI is common, and changes every time for everyone
 
+### 10. Show remaining blaster ammo on the mobile HUD
+
+- **Asked** — Restore the ammo count on phones after PR #55 changed the touch Fire control to a crosshair.
+- **What changed** — Added a localized ammo counter to the quota card. The Fire action and counter appear with the blaster kit. On desktop the Fire button still shows the shortcut and remaining rounds. [Facility HUD](Assets/Gameplay/FacilityHud.cs) · [Touch icon in PR #55](https://github.com/alakastrulya/haul-bots/pull/55)
+
 ## Abubakirov Nurtas — art, sound, voice/pings, testing
 
 Tools — Codex for implementation, asset integration, and testing. ImageGen for room props.

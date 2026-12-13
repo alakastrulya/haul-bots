@@ -59,6 +59,7 @@ namespace HaulBots.Gameplay
         private readonly (Button button, Text label) extract;
         private readonly (Button button, Text label) boost;
         private readonly (Button button, Text label) fire;
+        private readonly Text ammoCount;
         private readonly (Button button, Text label) outcomeAction;
         private readonly (Button button, Text label, int price, Func<bool> owned)[] purchases;
         private readonly (RectTransform doors, Image edge, Image center, Image dot)[,] markers;
@@ -107,6 +108,8 @@ namespace HaulBots.Gameplay
             boost = MakeButton(cargo, new Rect(14, 222, 90, 44), LobbyText.Get("Boost"), () => run.UseSpeedBoost(run.ViewedPlayer));
             fire = MakeButton(cargo, new Rect(110, 222, 70, 44), LobbyText.Get("Fire"), () => run.FireBlaster(run.ViewedPlayer));
             fire.button.gameObject.name = "Blaster fire";
+            ammoCount = Label(cargo, new Rect(106, 222, 78, 44), "", 14, Paper, true, TextAnchor.MiddleCenter);
+            ammoCount.gameObject.SetActive(false);
 
             map = Card(canvasRect, LobbyText.Format("FACILITY MAP / FLOOR {0}", run.Floor), Green, MapHeight);
             roomName = Label(map, new Rect(14, 27, 166, 24), "", 17, Paper, true);
@@ -292,7 +295,7 @@ namespace HaulBots.Gameplay
             hullMeter.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
                 166f * Mathf.Clamp01(player.Health / (float)Mathf.Max(1, player.MaxHealth)));
             bool hasPartner = run.Crew.Count > 1;
-            bool showKeys = !HasTouch;
+            bool showKeys = !HasTouch && !Application.isMobilePlatform;
             partnerStatus.text = hasPartner ? (run.Crew[1].IsAlive ?
                 LobbyText.Format(showKeys ? "P2 hull {0} · Tab view" : "P2 hull {0}", run.Crew[1].Health) :
                 economy.QuotaMet ? LobbyText.Get("P2 down   ·   Return to truck") : LobbyText.Get("P2 down   ·   Reach quota")) :
@@ -310,14 +313,17 @@ namespace HaulBots.Gameplay
             bool partnerViewed = viewed != player;
             bool hasGear = economy.BoostPacked || economy.BlasterPacked;
             boost.button.gameObject.SetActive(hasGear);
-            fire.button.gameObject.SetActive(hasGear);
+            fire.button.gameObject.SetActive(economy.BlasterPacked);
+            ammoCount.gameObject.SetActive(!showKeys && economy.BlasterPacked);
             boost.button.interactable = economy.BoostAvailable && viewed.IsAlive;
             fire.button.interactable = economy.Ammo > 0 && viewed.IsAlive;
             float boostRemaining = viewed.Controller.SpeedBoostRemaining;
             boost.label.text = boostRemaining > 0f ? LobbyText.Format("Boost {0}s", Mathf.CeilToInt(boostRemaining)) :
                 showKeys ? LobbyText.Format("Boost [{0}]", partnerViewed ? "N" : "B") : LobbyText.Get("Boost");
-            fire.label.text = showKeys ? LobbyText.Format("Fire [{0}] {1}", partnerViewed ? "H" : "G", economy.Ammo) :
-                LobbyText.Format("Fire {0}", economy.Ammo);
+            if (showKeys)
+                fire.label.text = LobbyText.Format("Fire [{0}] {1}", partnerViewed ? "H" : "G", economy.Ammo);
+            else
+                ammoCount.text = LobbyText.Format("Ammo {0}", economy.Ammo);
         }
 
         internal void Visit(Vector2Int room)
