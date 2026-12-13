@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -63,6 +64,43 @@ namespace HaulBots.Editor
             return null;
         }
 
+        // Use the sizes declared by the installed Android module, including round launchers.
+        [MenuItem("Haul Bots/Apply Android launcher icons")]
+        public static void ApplyLauncherIcons()
+        {
+            Texture2D Load(string suffix)
+            {
+                string path = "Assets/AppIcon" + suffix + ".png";
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if (texture == null) throw new InvalidOperationException("Missing launcher texture: " + path);
+                return texture;
+            }
+
+            var flat = Load("");
+            var foreground = Load("Foreground");
+            var background = Load("Background");
+            var target = NamedBuildTarget.Android;
+            int adaptive = 0;
+            foreach (var kind in PlayerSettings.GetSupportedIconKinds(target))
+            {
+                var icons = PlayerSettings.GetPlatformIcons(target, kind);
+                foreach (var icon in icons)
+                {
+                    if (icon.maxLayerCount >= 2 && icon.minLayerCount <= 2)
+                    {
+                        icon.SetTextures(foreground, background);
+                        adaptive++;
+                    }
+                    else if (icon.maxLayerCount == 1)
+                        icon.SetTexture(flat);
+                }
+                PlayerSettings.SetPlatformIcons(target, kind, icons);
+            }
+            if (adaptive == 0)
+                throw new InvalidOperationException("No adaptive launcher icons found. Check Android Build Support.");
+            Debug.Log($"Haul Bots: configured {adaptive} adaptive Android icon sizes.");
+        }
+
         static void Build(string relativePath, bool appBundle, bool signed)
         {
             var path = Path.GetFullPath(relativePath);
@@ -71,6 +109,7 @@ namespace HaulBots.Editor
             if (scenes.Length == 0 || Array.TrueForAll(scenes, scene => !scene.enabled))
                 throw new InvalidOperationException("Add a scene to Build Profiles before building.");
 
+            ApplyLauncherIcons();
             bool savedBundle = EditorUserBuildSettings.buildAppBundle;
             bool savedKeystore = PlayerSettings.Android.useCustomKeystore;
             try

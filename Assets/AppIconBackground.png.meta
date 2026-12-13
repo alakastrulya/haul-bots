@@ -1,0 +1,21 @@
+fileFormatVersion: 2
+guid: 215a159e9f254e3a94e4d1314cc74a30
+TextureImporter:
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+    sRGBTexture: 1
+  isReadable: 1
+  alphaUsage: 1
+  textureType: 0
+  textureShape: 1
+  maxTextureSize: 512
+  textureCompression: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    textureFormat: -1
+    textureCompression: 0
+    overridden: 0
