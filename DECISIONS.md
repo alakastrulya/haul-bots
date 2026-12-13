@@ -182,6 +182,12 @@ Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration)
 - **How I noticed:** Device Simulator on several devices, then the game on my iPhone 13 Pro Max.
 - **What I changed:** MobileControlsLayout puts the joystick and the buttons beside the room inside the safe area, with a minimum size in millimetres and a larger joystick with a wider touch area; all values are in the Inspector.
 
+### 17. Controls under the bigger HUD, Fire button, stand-in footsteps — [d5a72e6](https://github.com/alakastrulya/haul-bots/commit/d5a72e6), [5c313bf](https://github.com/alakastrulya/haul-bots/commit/5c313bf), [1c6c0c8](https://github.com/alakastrulya/haul-bots/commit/1c6c0c8)
+- **Asked:** after the team review: fix the button overlap, move Fire next to Grab, add `SetNetworkMovement()` for the online Old Man fix.
+- **What went wrong:** the HUD cards became larger (PR #32, #33) and covered the touch controls; Fire was on the quota card, far from the right thumb; on the captain's phone a teammate's stand-in never counted as walking, so the Old Man could not hear it.
+- **How I noticed:** team testing on phones and reading FacilityEnemy.Detect, which checks `ActualMovementDirection`.
+- **What I changed:** the layout reads where the visible HUD cards are and keeps the controls below them (one row if there is not enough height); on touch screens it places the HUD button named "Blaster fire" above Grab; PlayerController gets `SetNetworkMovement()`. After the Simulator check I hid the two rotate buttons on phones (item rotation is not needed there; Q/R still work on a keyboard) and centred Grab in the strip beside the room, level with the joystick ([7e1ea12](https://github.com/alakastrulya/haul-bots/commit/7e1ea12)). Only PlayerModule files changed; the HUD button name and the CoopShift call are Aruzhan's and Aisha's parts.
+
 ### Testing and limitations
 
 - Local testing was performed with two players in PlayerTest.

@@ -21,6 +21,12 @@ public sealed class PlayerController : MonoBehaviour
 
     public Vector2 MovementDirection { get; private set; }
     public Vector2 ActualMovementDirection { get; private set; }
+
+    /// <summary>
+    /// Online shift: a teammate's stand-in on the captain's phone has this controller turned off and is moved
+    /// by the network, so the network sets the direction it is walking (enemies listen for footsteps by it).
+    /// </summary>
+    public void SetNetworkMovement(Vector2 direction) => ActualMovementDirection = direction;
     public float MotorMultiplier { get; set; } = 1f;
     private float speedBoostUntil;
     public float SpeedBoostRemaining => Mathf.Max(0f, speedBoostUntil - Time.time);

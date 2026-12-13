@@ -825,6 +825,9 @@ MonoBehaviour:
   minimumButtonMillimeters: 11
   minimumHeightShare: 0.22
   joystickSizeMultiplier: 1.35
+  hudCanvasName: Facility HUD Canvas
+  fireButtonName: Blaster fire
+  showRotateButtons: 0
 --- !u!1 &8388853997703626181
 GameObject:
   m_ObjectHideFlags: 0
