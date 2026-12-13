@@ -41,6 +41,19 @@ Install **Android Build Support** in Unity Hub.
 
 The keystore stays **outside** the project folder and is never committed: the repository is public. The build menu refuses a keystore inside the project.
 
+## Android test ads
+
+Unity resolves Google Mobile Ads 11.5.0 and its dependency manager from OpenUPM. Allow package resolution and Android dependency resolution to finish before building. If Android libraries are missing, use **Assets → External Dependency Manager → Android Resolver → Force Resolve**. No separate unitypackage import is needed.
+
+This build uses Google demo IDs only. Ads are disabled in the Editor and outside Android. Before any public release, review consent, audience settings, Data safety, and the store listing for the SDK.
+
+Check on Android with the same starting wallet and a $700 floor payout:
+
+- Main menu shows a test banner below controls. Open settings or join a room and confirm the banner disappears.
+- Solo victory → shop directly adds $700. Closing the ad before earning a reward also leaves the original payout.
+- Solo victory → watch to completion adds $1,400 total. The shop displays the new balance. Relaunch to check persistence. The loot record still counts $700.
+- Without network, the shop remains available. Defeat, a local partner and online rooms have no bonus offer.
+
 ## Asset licences
 
 Credits for recorded Foley, ambience and menu music are listed in [Audio recordings](Docs/audio-sources.md).

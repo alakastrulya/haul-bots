@@ -12,6 +12,10 @@ HAUL BOTS uses preset pings for in-game communication. The game does not record 
 
 We use Unity as a service provider for sign-in and online connectivity. See [Unity’s Privacy Policy](https://unity.com/legal/privacy-policy) for information about Unity’s processing.
 
+### Android test ads
+
+The main menu displays a test banner. After a solo win you can watch a test ad for an extra floor payout or go directly to the shop. Google Mobile Ads SDK may process IP addresses, device identifiers, app interactions and diagnostics for ad delivery, measurement and fraud prevention. The game uses Google demo IDs and requests restricted treatment for teens. [Google Privacy Policy](https://policies.google.com/privacy).
+
 ### Information stored on your device
 
 The game stores your nickname, language, audio and display preferences, and local game progress on your device. Unity Authentication also stores a session token so the game can recognize your anonymous account. You can remove local data by clearing the app’s storage in Android settings. This may remove your ability to recover the anonymous account. For server-side deletion, use the contact below before clearing the app’s storage.
@@ -28,7 +32,7 @@ To ask a privacy question or request access to, correction of, or deletion of yo
 
 We will post updates on this page and revise the effective date when the policy changes.
 
-Effective date — December 12, 2026
+Effective date — December 13, 2026
 
 ## Политика конфиденциальности HAUL BOTS
 
@@ -43,6 +47,10 @@ Effective date — December 12, 2026
 Для общения используются готовые сигналы. Игра не записывает ваш голос и не использует микрофон для отправки сигналов.
 
 Unity предоставляет нам сервисы входа и сетевого подключения. Подробнее об обработке данных читайте в [Политике конфиденциальности Unity](https://unity.com/legal/privacy-policy).
+
+### Тестовая реклама на Android
+
+В главном меню есть тестовый баннер. После победы в одиночной игре можно посмотреть тестовую рекламу за дополнительную выплату или сразу перейти в магазин. Google Mobile Ads SDK может обрабатывать IP-адрес, идентификаторы устройства, действия в приложении и диагностические данные для показа рекламы, измерения её эффективности и предотвращения мошенничества. Игра использует тестовые идентификаторы Google и запрашивает ограниченный режим для подростков. [Политика конфиденциальности Google](https://policies.google.com/privacy).
 
 ### Хранение на устройстве
 
@@ -60,7 +68,7 @@ Unity предоставляет нам сервисы входа и сетев�
 
 Мы публикуем обновления на этой странице и меняем дату вступления в силу при изменении политики.
 
-Дата вступления в силу — 12 декабря 2026 года.
+Дата вступления в силу — 13 декабря 2026 года.
 
 ## HAUL BOTS құпиялық саясаты
 
@@ -75,6 +83,10 @@ Unity предоставляет нам сервисы входа и сетев�
 Ойын ішінде байланысу үшін дайын сигналдар қолданылады. Ойын даусыңызды жазбайды және сигнал жіберу үшін микрофонды пайдаланбайды.
 
 Unity жүйеге кіру және желілік байланыс қызметтерін көрсетеді. Unity деректерді қалай өңдейтіні туралы [Unity құпиялық саясатынан](https://unity.com/legal/privacy-policy) оқи аласыз.
+
+### Android жүйесіндегі сынақ жарнамасы
+
+Басты мәзірде сынақ баннері көрсетіледі. Жеке ойында жеңген соң қосымша төлем үшін сынақ жарнамасын көруге немесе бірден дүкенге өтуге болады. Google Mobile Ads SDK жарнаманы көрсету, тиімділігін өлшеу және алаяқтықтың алдын алу үшін IP мекенжайын, құрылғы идентификаторларын, қолданбадағы әрекеттерді және диагностикалық деректерді өңдеуі мүмкін. Ойын Google сынақ идентификаторларын пайдаланады және жасөспірімдерге арналған шектеулі режимді сұратады. [Google құпиялық саясаты](https://policies.google.com/privacy).
 
 ### Құрылғыда сақталатын деректер
 
@@ -92,4 +104,4 @@ Unity мәліметі бойынша, Relay дербес деректерді 3
 
 Саясат өзгерсе, жаңартылған нұсқасын осы бетте жариялап, күшіне ену күнін өзгертеміз.
 
-Күшіне ену күні — 2026 жылғы 12 желтоқсан.
+Күшіне ену күні — 2026 жылғы 13 желтоқсан.

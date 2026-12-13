@@ -24,6 +24,7 @@ namespace HaulBots.Networking
         string playerName = "", code = "", notice = "";
         int lastWidth, lastHeight;
         Rect lastSafe;
+        readonly ShiftAds.MenuBanner banner = new ShiftAds.MenuBanner();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatic() { Lobby = null; }
@@ -110,9 +111,12 @@ namespace HaulBots.Networking
         void LateUpdate()
         {
             if (inShift || root == null || Lobby == null) return;
-            if (lastWidth != Screen.width || lastHeight != Screen.height || lastSafe != Screen.safeArea)
+            Rect safe = Screen.safeArea;
+            float inset = banner.Update(!settingsOpen && !joinPage && !Lobby.IsConnected && !Lobby.IsConnecting && !Lobby.Started);
+            safe.yMin += inset;
+            if (lastWidth != Screen.width || lastHeight != Screen.height || lastSafe != safe)
             {
-                lastWidth = Screen.width; lastHeight = Screen.height; lastSafe = Screen.safeArea;
+                lastWidth = Screen.width; lastHeight = Screen.height; lastSafe = safe;
                 root.sizeDelta = Portrait ? new Vector2(900, 1200) : new Vector2(1400, 850);
                 // Scale through the canvas, not the transform: text is then rasterised at its final size
                 // and stays sharp on high-density phones (a stretched small font looks blurry).
@@ -124,7 +128,7 @@ namespace HaulBots.Networking
             }
             if (dirty) { dirty = false; Draw(); }
         }
-        void OnDisable() { GamePreferences.Save(); if (Lobby != null) { Lobby.Changed -= Changed; Lobby.MatchStarted -= OnMatchStarted; Lobby.Dispose(); Lobby = null; } }
+        void OnDisable() { banner.Dispose(); GamePreferences.Save(); if (Lobby != null) { Lobby.Changed -= Changed; Lobby.MatchStarted -= OnMatchStarted; Lobby.Dispose(); Lobby = null; } }
         // The host sends START to every peer, then every device loads the shift scene.
         // Gameplay is not synchronised yet: after the lobby each device runs its own shift.
         void OnMatchStarted() { StartCoroutine(LoadShift(1f)); }
@@ -132,6 +136,7 @@ namespace HaulBots.Networking
         {
             // Give START time to reach the crew before loading the shift.
             if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+            banner.Dispose();
             menuAudio.Stop();
             if (Lobby.Started)
             {

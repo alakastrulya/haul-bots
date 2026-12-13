@@ -29,6 +29,10 @@ namespace HaulBots.Networking
 
         static readonly Dictionary<string, string[]> Entries = new Dictionary<string, string[]>
         {
+            { "Watch ad: 2x payout (+${0:N0})", new[] { "Реклама: выплата ×2 (+${0:N0})", "Watch ad: 2× payout (+${0:N0})", "Жарнама: төлем ×2 (+${0:N0})" } },
+            { "Ad unavailable", new[] { "Реклама недоступна", "Ad unavailable", "Жарнама қолжетімсіз" } },
+            { "Loading ad", new[] { "Загрузка рекламы…", "Loading ad…", "Жарнама жүктелуде…" } },
+            { "Watching ad", new[] { "Просмотр рекламы…", "Watching ad…", "Жарнама көрсетілуде…" } },
             { "Собери команду. Забери ценности. Вернись целым.", new[] { "Собери команду. Забери ценности. Вернись целым.", "Gather your crew. Grab the loot. Get home safe.", "Топ жина. Олжаны ал. Аман орал." } },
             { "ЭКИПАЖ  /  2–4", new[] { "ЭКИПАЖ  /  2–4", "CREW  /  2–4", "ТОП  /  2–4" } },
             { "ТВОЙ БОТ", new[] { "ТВОЙ БОТ", "YOUR BOT", "СЕНІҢ БОТЫҢ" } },

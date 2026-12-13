@@ -64,6 +64,11 @@ namespace HaulBots.Gameplay
         private readonly (RectTransform doors, Image edge, Image center, Image dot)[,] markers;
         private Vector2Int current = new Vector2Int(-1, -1);
         private bool shopOpen;
+        private readonly ShiftAds.Offer offer = new ShiftAds.Offer();
+        private readonly (Button button, Text label) doublePayout;
+        private readonly Button outcomeMenu;
+        private readonly RectTransform outcomeFill;
+        private bool CanOffer => ShiftAds.Supported && !CoopShift.IsOnlineShift && run.Crew.Count == 1;
         private Rect lastSafeArea;
         private Vector2Int lastScreenSize;
         private bool lastTouchLayout;
@@ -143,19 +148,37 @@ namespace HaulBots.Gameplay
             MakeButton(shop, new Rect(14, 218, 207, 27), LobbyText.Get("Start next floor"), run.RestartOrContinue);
             MakeButton(shop, new Rect(230, 218, 100, 27), LobbyText.Get("В меню"), run.ReturnToMenu);
 
-            outcome = Panel(canvasRect, "Floor result", 320, 166);
+            outcome = Box(canvasRect, new Rect(0, 0, 320, 166), Border).rectTransform;
+            outcome.gameObject.name = "Floor result";
+            outcomeFill = Box(outcome, new Rect(1, 1, 318, 164), Ink).rectTransform;
             outcomeAccent = Box(outcome, new Rect(1, 1, 318, 3), Green);
             outcomeTitle = Label(outcome, new Rect(16, 15, 288, 34), "", 25, Green, true);
             outcomeSubtitle = Label(outcome, new Rect(16, 53, 288, 24), "", 15, Paper, true);
             outcomeDetails = Label(outcome, new Rect(16, 81, 288, 20), "", 12, Muted);
             outcomeAction = MakeButton(outcome, new Rect(16, 117, 176, 33), "", () =>
             {
+                if (offer.Showing) return;
                 if (economy.Extracted)
+                {
+                    offer.Dispose();
                     shopOpen = true;
+                }
                 else
                     run.RestartOrContinue();
             });
-            MakeButton(outcome, new Rect(202, 117, 102, 33), LobbyText.Get("В меню"), run.ReturnToMenu);
+            outcomeMenu = MakeButton(outcome, new Rect(202, 117, 102, 33), LobbyText.Get("В меню"), run.ReturnToMenu).button;
+            doublePayout = MakeButton(outcome, new Rect(16, 158, 288, 33), "", () =>
+            {
+                if (!CanOffer || shopOpen || !economy.Extracted || economy.BonusPaid) return;
+                offer.Show(() =>
+                {
+                    if (run != null && CanOffer && !shopOpen && economy.TryPayAdBonus())
+                        shopOpen = true;
+                });
+            });
+            doublePayout.button.gameObject.name = "Optional floor bonus";
+            doublePayout.label.color = Gold;
+            doublePayout.button.gameObject.SetActive(false);
 
             pause = Panel(canvasRect, "Pause", 320, 146);
             Label(pause, new Rect(16, 14, 288, 35), LobbyText.Get("Pause"), 25, Gold, true, TextAnchor.MiddleCenter);
@@ -169,7 +192,11 @@ namespace HaulBots.Gameplay
             outcome.gameObject.SetActive(false);
         }
 
-        internal void Dispose() => UnityEngine.Object.Destroy(root);
+        internal void Dispose()
+        {
+            offer.Dispose();
+            UnityEngine.Object.Destroy(root);
+        }
 
         internal void Refresh(string room, CrewHealth player)
         {
@@ -177,7 +204,15 @@ namespace HaulBots.Gameplay
             Rect safe = Screen.safeArea;
             bool touchLayout = HasTouch || Application.isMobilePlatform;
             float dpi = Screen.dpi;
-            if (screenSize != lastScreenSize || safe != lastSafeArea || touchLayout != lastTouchLayout || dpi != lastDpi)
+            bool showOffer = run.Economy.Extracted && CanOffer && !shopOpen;
+            float height = showOffer ? 207 : 166;
+            bool resized = outcome.sizeDelta.y != height;
+            if (resized)
+            {
+                outcome.sizeDelta = new Vector2(320, height);
+                outcomeFill.sizeDelta = new Vector2(318, height - 2);
+            }
+            if (resized || screenSize != lastScreenSize || safe != lastSafeArea || touchLayout != lastTouchLayout || dpi != lastDpi)
             {
                 lastScreenSize = screenSize;
                 lastSafeArea = safe;
@@ -208,7 +243,7 @@ namespace HaulBots.Gameplay
             outcome.gameObject.SetActive(ended && !shopOpen);
             if (won && shopOpen)
             {
-                shopBalance.text = LobbyText.Format("Payout ${0:N0}    Wallet ${1:N0}", economy.Banked, economy.Credits);
+                shopBalance.text = LobbyText.Format("Payout ${0:N0}    Wallet ${1:N0}", economy.Payout, economy.Credits);
                 foreach (var purchase in purchases)
                 {
                     bool owned = purchase.owned();
@@ -218,6 +253,16 @@ namespace HaulBots.Gameplay
             }
             else if (ended)
             {
+                doublePayout.button.gameObject.SetActive(showOffer);
+                if (showOffer)
+                {
+                    offer.Prepare();
+                    doublePayout.button.interactable = offer.Available;
+                    doublePayout.label.text = offer.Available
+                        ? LobbyText.Format("Watch ad: 2x payout (+${0:N0})", economy.Banked)
+                        : LobbyText.Get(offer.Failed ? "Ad unavailable" : offer.Showing ? "Watching ad" : "Loading ad");
+                    outcomeAction.button.interactable = outcomeMenu.interactable = !offer.Showing;
+                }
                 outcomeAccent.color = outcomeTitle.color = won ? Green : Red;
                 outcomeTitle.text = won ? LobbyText.Get("Победа") : LobbyText.Get("Поражение");
                 outcomeSubtitle.text = won ? LobbyText.Format("Floor {0} cleared", run.Floor) : LobbyText.Format("Crew lost on floor {0}", run.Floor);
