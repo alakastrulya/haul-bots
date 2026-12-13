@@ -188,6 +188,13 @@ Tools: GitHub Copilot CLI (gameplay implementation, physics, prefab integration)
 - **How I noticed:** team testing on phones and reading FacilityEnemy.Detect, which checks `ActualMovementDirection`.
 - **What I changed:** the layout reads where the visible HUD cards are and keeps the controls below them (one row if there is not enough height); on touch screens it places the HUD button named "Blaster fire" above Grab; PlayerController gets `SetNetworkMovement()`. After the Simulator check I hid the two rotate buttons on phones (item rotation is not needed there; Q/R still work on a keyboard) and centred Grab in the strip beside the room, level with the joystick ([7e1ea12](https://github.com/alakastrulya/haul-bots/commit/7e1ea12)). Only PlayerModule files changed; the HUD button name and the CoopShift call are Aruzhan's and Aisha's parts.
 
+### 18. Fire as a round icon button beside Grab
+- **Asked:** team feedback: the "Fire" text button next to Grab looked out of place; it should be a round icon button like Grab.
+- **What went wrong:** after the first change Fire stood in one row right next to Grab, which is easy to mis-tap. Without the blaster Grab was pushed to the screen edge: the layout still kept room for the Fire button that the HUD had hidden.
+- **How I noticed:** Device Simulator (iOS Notch Device Large). I gave the test save the blaster through a temporary editor script and logged the layout numbers, which showed a hidden Fire button being counted.
+- **What I changed:** on touch screens Fire gets Grab's round background, size and press colours, plus a new 32×32 crosshair icon (`UI_IconFire.png`, same palette as the Grab hand); the text is hidden. Fire sits up and to the left of Grab, on the arc of the right thumb, with `fireGap` between them. The layout only counts Fire while it is visible and lays out again when it appears; without it Grab sits at `grabAlonePosition` in the strip beside the room. The temporary test script was deleted. The HUD still shows, enables and counts the ammo; the separate ammo label is in Aruzhan's HUD change.
+- **Idea for later:** let players drag the joystick and the buttons to their own places, as in many mobile shooters. Not done before the deadline.
+
 ### Testing and limitations
 
 - Local testing was performed with two players in PlayerTest.
