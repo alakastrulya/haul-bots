@@ -20,6 +20,7 @@ namespace HaulBots.Networking
         Canvas canvasScale;
         Font font;
         bool dirty = true, joinPage, inShift;
+        bool confirmSoloReset;
         bool Portrait => Screen.height > Screen.width;
         string playerName = "", code = "", notice = "";
         int lastWidth, lastHeight;
@@ -96,7 +97,8 @@ namespace HaulBots.Networking
             if (inShift) return;
             if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (confirmReset) { confirmReset = false; dirty = true; }
+                if (confirmSoloReset) { confirmSoloReset = false; dirty = true; }
+                else if (confirmReset) { confirmReset = false; dirty = true; }
                 else SetSettingsOpen(!settingsOpen);
             }
         }
@@ -239,6 +241,7 @@ namespace HaulBots.Networking
             string status = !string.IsNullOrEmpty(Lobby.Error) ? Lobby.Error : Lobby.IsConnecting ? T(Lobby.IsHost ? "Создаём комнату…" : "Подключаемся…") : T(notice);
             Label(root, status, 24, Portrait ? 1130 : 801, Portrait ? 850 : 1350, 65, 21, string.IsNullOrEmpty(Lobby.Error) ? Mint : Gold);
             if (settingsOpen) DrawSettings();
+            if (confirmSoloReset) DrawSoloResetConfirmation();
         }
         void Home(RectTransform p)
         {
@@ -256,9 +259,30 @@ namespace HaulBots.Networking
             Label(b, T("Подключись к друзьям"), 22, 120, 340, 36, 21, Muted);
             var joinButton = Button(b, "OpenJoin", T("Ввести код"), 18, 170, 348, 60, Gold, () => { joinPage = true; notice = ""; dirty = true; });
             joinButton.interactable = !Lobby.IsConnecting;
-            var solo = Button(p, "SoloShift", T("Одиночная смена"), 32, 490, 792, 52, Gold, () => StartCoroutine(LoadShift(0f)));
+            var solo = Button(p, "SoloShift", T("Одиночная смена"), 32, 490, 462, 66, Gold, () => StartCoroutine(LoadShift(0f)));
             solo.interactable = !Lobby.IsConnecting;
-            Label(p, T("Играй с друзьями из любой сети по коду комнаты."), 32, 548, 790, 50, 22, Muted);
+            var reset = Button(p, "ResetSoloCampaign", T("Сбросить одиночный прогресс"), 510, 490, 314, 66, Muted,
+                () => { confirmSoloReset = true; dirty = true; });
+            reset.interactable = !Lobby.IsConnecting;
+        }
+        void DrawSoloResetConfirmation()
+        {
+            Vector2 size = root.sizeDelta;
+            var blocker = Box(root, "Solo reset backdrop", 0, 0, size.x, size.y, new Color(0, 0, 0, .88f));
+            blocker.GetComponent<Image>().raycastTarget = true;
+            var panel = Frame(blocker, "Solo reset confirmation", (size.x - 720) * .5f, (size.y - 310) * .5f, 720, 310);
+            Label(panel, T("Сбросить одиночный прогресс"), 30, 24, 660, 58, 32, White, true);
+            Label(panel, T("Следующая одиночная смена начнётся с первого этажа. Деньги и улучшения сбросятся, рекорды сохранятся."),
+                30, 98, 660, 95, 23, White);
+            Button(panel, "CancelSoloReset", T("Отмена"), 30, 220, 320, 62, Muted,
+                () => { confirmSoloReset = false; dirty = true; });
+            Button(panel, "ConfirmSoloReset", T("Сбросить"), 370, 220, 320, 62, Gold, () =>
+            {
+                if (!Lobby.IsConnected && !Lobby.IsConnecting && !Lobby.Started)
+                    HaulBots.Gameplay.FacilityEconomy.ResetSoloCampaign();
+                confirmSoloReset = false;
+                dirty = true;
+            });
         }
         void Join(RectTransform p)
         {
