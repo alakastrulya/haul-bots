@@ -185,8 +185,8 @@ namespace HaulBots.Gameplay
             workLight.pointLightOuterAngle = 65f;
 
             CreateCart(spawn + new Vector2(4.5f, -1.3f));
-            // Remote crew in parallel shifts are visual ghosts. Heavy loot requires two local carriers.
-            Populate(allowHeavyLoot: crew.Count > 1 && !HaulBots.Networking.CoopShift.IsOnlineShift);
+            // Online peers share the same loot pool regardless of local crew size.
+            Populate(allowHeavyLoot: crew.Count > 1 || HaulBots.Networking.CoopShift.IsOnlineShift);
             HaulBots.Networking.CoopShift.Begin(this, cart.Item, looseLoot, ApplyRemoteDeposit);
             int available = 0;
             foreach (GrabbableItem item in looseLoot)

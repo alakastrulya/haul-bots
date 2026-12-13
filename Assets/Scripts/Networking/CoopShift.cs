@@ -11,9 +11,8 @@ namespace HaulBots.Networking
     /// Shared loot for an online shift. Every phone builds the same floor from the captain's seed, so the
     /// cart and the loot are spawned in the same order everywhere and an item's index is its network id
     /// (0 = cart, 1.. = loot in spawn order). This component keeps those items in step:
-    ///  - a grab is announced (G), and on the other phones the item is taken out of physics and follows
-    ///    the carrier's reported position, so you see what a teammate is hauling;
-    ///  - a drop is announced with the resting pose and velocity (R), and physics resumes everywhere;
+    ///  - G/R register and release carriers. The lowest carrier id reports the shared pose.
+    ///    Other phones keep the collider available for a second grab.
     ///  - a free item that moves on a phone (pushed by a robot, carried in the cart, sliding, stolen) is
     ///    reported by that phone; a phone that is following another phone's reports stays quiet (no echo);
     ///  - a deposit is announced (D), and every phone banks it once: the crew shares one bank and quota.
@@ -38,8 +37,9 @@ namespace HaulBots.Networking
         sealed class Net
         {
             public GrabbableItem Item;
-            public int RemoteHolder = -1;   // player id carrying it on another phone, -1 = nobody
-            public int Owner = -1;          // player id that last touched it and reports its motion
+            public readonly Dictionary<int, Rigidbody2D> Carriers = new Dictionary<int, Rigidbody2D>();
+            public int Owner = -1;
+            public bool UpdatingCarriers;
             public bool HeldHere;
             public bool Banked;
             public Vector2 Target;
@@ -66,6 +66,8 @@ namespace HaulBots.Networking
         {
             public CrewHealth Body;
             public int LastHealth;
+            public Vector2 Reported, Heading;
+            public float MovedAt = -10f;
         }
 
         static CoopShift active;
@@ -127,6 +129,7 @@ namespace HaulBots.Networking
             {
                 if (net.Banked) return;
                 net.Banked = true;
+                active.ClearCarriers(net);
                 active.lobby.SendShift("D|" + active.items.IndexOf(net) + "|" + item.SalePrice, true);
             }
             else active.lobby.SendShift("D|-1|" + item.SalePrice, true);
@@ -226,7 +229,8 @@ namespace HaulBots.Networking
             {
                 if (pair.Value.Body != player) continue;
                 foreach (Net net in active.items)
-                    if (net.Item != null && !net.Banked && net.RemoteHolder == pair.Key) return net.Item;
+                    if (net.Item != null && !net.Banked && net.Item.HolderCount == 1 &&
+                        net.Carriers.ContainsKey(pair.Key)) return net.Item;
             }
             return null;
         }
@@ -235,9 +239,10 @@ namespace HaulBots.Networking
         internal static bool TakeFromTeammate(CrewHealth player, GrabbableItem item)
         {
             if (item == null || HeldItemOf(player) != item || !active.byItem.TryGetValue(item, out Net net)) return false;
-            int victim = net.RemoteHolder;
-            net.RemoteHolder = -1;
-            net.Owner = active.lobby.LocalId;
+            int victim = -1;
+            foreach (var pair in active.standIns)
+                if (pair.Value.Body == player) victim = pair.Key;
+            active.Stolen(net, victim);
             net.LastRemoteAt = -10f;
             active.lobby.SendShift("X|" + active.items.IndexOf(net) + "|" + victim, true);
             return true;
@@ -326,6 +331,7 @@ namespace HaulBots.Networking
             if (lobby != null && !lobby.IsHost)
                 foreach (Monster monster in monsters)
                     if (monster.Enemy != null) monster.Enemy.ClearNetworkPose();
+            foreach (Net net in items) ClearCarriers(net);
             if (dot != null) Destroy(dot);
             if (dotTexture != null) Destroy(dotTexture);
             if (active == this) active = null;
@@ -340,16 +346,17 @@ namespace HaulBots.Networking
 
         void OnLocalGrab(Net net)
         {
-            if (net.HeldHere) return;
+            if (net.UpdatingCarriers || net.HeldHere || net.Banked) return;
             net.HeldHere = true;
-            net.Owner = lobby.LocalId;
+            ChooseOwner(net);
             lobby.SendShift("G|" + items.IndexOf(net), true);
         }
 
         void OnLocalDrop(Net net)
         {
-            if (!net.HeldHere || net.Item.IsHeld) return;
+            if (net.UpdatingCarriers || !net.HeldHere || net.Banked || net.Item.HolderCount > net.Carriers.Count) return;
             net.HeldHere = false;
+            ChooseOwner(net);
             Rigidbody2D body = net.Item.Body;
             net.SentPosition = body.position;
             net.SentRotation = body.rotation;
@@ -486,8 +493,7 @@ namespace HaulBots.Networking
                 foreach (CrewHealth member in run.Crew)
                     if (member != null && member.Grab.HeldItem == net.Item) member.Grab.ReleaseHeldItem();
             }
-            net.RemoteHolder = -1;
-            net.Item.Body.simulated = true;
+            ClearCarriers(net);
             net.LastRemoteAt = Time.unscaledTime;
         }
 
@@ -564,24 +570,38 @@ namespace HaulBots.Networking
                     if (status.State != CrewState.Playing) continue;
                     CrewHealth body = run.SpawnRemoteCrew(status.Position);
                     if (body == null) continue;
-                    standIn = new StandIn { Body = body, LastHealth = body.Health };
+                    standIn = new StandIn { Body = body, LastHealth = body.Health, Reported = status.Position };
                     standIns[player.Id] = standIn;
                 }
                 CrewHealth stand = standIn.Body;
                 if (stand == null) { standIns.Remove(player.Id); break; }
                 if (status.State != CrewState.Playing)
                 {
+                    standIn.Reported = status.Position;
+                    standIn.MovedAt = -10f;
                     if (stand.gameObject.activeSelf) stand.gameObject.SetActive(false);
                     continue;
-                }
-                if (!stand.gameObject.activeSelf || !stand.IsAlive)
-                {
-                    stand.ReviveAt(status.Position);
-                    standIn.LastHealth = stand.Health;
                 }
                 if (stand.Health < standIn.LastHealth)
                     lobby.SendShift("H|" + player.Id + "|" + (standIn.LastHealth - stand.Health), true);
                 standIn.LastHealth = stand.Health;
+                if (!stand.IsAlive)
+                {
+                    stand.ReviveAt(status.Position);
+                    standIn.LastHealth = stand.Health;
+                }
+                else if (!stand.gameObject.activeSelf)
+                    stand.gameObject.SetActive(true);
+
+                Vector2 step = status.Position - standIn.Reported;
+                if (step.sqrMagnitude > .0004f)
+                {
+                    standIn.Heading = step.normalized;
+                    standIn.Reported = status.Position;
+                    standIn.MovedAt = Time.unscaledTime;
+                }
+                stand.Controller.SetNetworkMovement(Time.unscaledTime - standIn.MovedAt < .3f
+                    ? standIn.Heading : Vector2.zero);
                 Rigidbody2D rb = stand.GetComponent<Rigidbody2D>();
                 Vector2 next = Vector2.Lerp(stand.Position, status.Position, blend);
                 if (rb != null) rb.position = next;
@@ -622,37 +642,90 @@ namespace HaulBots.Networking
             if (enemyBatch.Length > 0) lobby.SendShift(enemyBatch.ToString(), false);
         }
 
-        void RemoteGrab(int sender, Net net)
+        void ChooseOwner(Net net)
         {
-            if (net.Banked || net.Item == null) return;
-            if (net.HeldHere)
-            {
-                // Both grabbed at the same moment: the lower player id keeps it, the other lets go.
-                if (lobby.LocalId < sender) return;
-                foreach (CrewHealth member in run.Crew)
-                    if (member != null && member.Grab.HeldItem == net.Item) member.Grab.ReleaseHeldItem();
-                net.HeldHere = false;
-            }
-            net.RemoteHolder = sender;
-            net.Owner = sender;
+            int owner = net.HeldHere ? lobby.LocalId : -1;
+            foreach (int id in net.Carriers.Keys)
+                if (owner < 0 || id < owner) owner = id;
+            if (net.Owner == owner) return;
+            net.Owner = owner;
             Rigidbody2D body = net.Item.Body;
             net.Target = body.position;
             net.TargetRotation = body.rotation;
+            if (owner < 0) return;
             body.linearVelocity = Vector2.zero;
             body.angularVelocity = 0f;
-            // Out of physics: it can't be grabbed, deposited or pushed here while a teammate carries it.
-            body.simulated = false;
+            body.bodyType = owner == lobby.LocalId ? RigidbodyType2D.Dynamic : RigidbodyType2D.Kinematic;
+        }
+
+        void RemoveCarrier(Net net, int id)
+        {
+            if (net.Item != null && net.HeldHere && net.Item.HolderCount == net.Carriers.Count)
+                OnLocalDrop(net);
+            Rigidbody2D proxy = net.Carriers[id];
+            net.Carriers.Remove(id);
+            net.UpdatingCarriers = true;
+            try
+            {
+                if (net.Item != null && proxy != null) net.Item.Release(proxy);
+            }
+            finally
+            {
+                net.UpdatingCarriers = false;
+                if (proxy != null) Destroy(proxy.gameObject);
+            }
+            if (net.Item != null) ChooseOwner(net);
+        }
+
+        void ClearCarriers(Net net)
+        {
+            if (net.Carriers.Count == 0) return;
+            foreach (int id in new List<int>(net.Carriers.Keys)) RemoveCarrier(net, id);
+        }
+
+        void RemoteGrab(int sender, Net net)
+        {
+            if (net.Banked || net.Item == null || sender == lobby.LocalId || net.Carriers.ContainsKey(sender)) return;
+            // Resolve simultaneous grabs beyond the two slots identically on every phone.
+            if (net.Item.HolderCount >= 2)
+            {
+                int highest = net.HeldHere ? lobby.LocalId : -1;
+                foreach (int id in net.Carriers.Keys) highest = Math.Max(highest, id);
+                if (sender >= highest) return;
+                if (highest == lobby.LocalId)
+                {
+                    foreach (CrewHealth member in run.Crew)
+                        if (member != null && member.Grab.HeldItem == net.Item) member.Grab.ReleaseHeldItem();
+                }
+                else RemoveCarrier(net, highest);
+            }
+
+            // No collider or controller. TryGrab includes this body in the normal carry forces.
+            var proxy = new GameObject("Remote carrier").AddComponent<Rigidbody2D>();
+            proxy.bodyType = RigidbodyType2D.Kinematic;
+            proxy.position = lobby.Crew.TryGetValue(sender, out CrewStatus status)
+                ? status.Position : net.Item.Body.position;
+            net.UpdatingCarriers = true;
+            try
+            {
+                if (!net.Item.TryGrab(proxy)) { Destroy(proxy.gameObject); return; }
+                net.Carriers.Add(sender, proxy);
+            }
+            finally { net.UpdatingCarriers = false; }
+            ChooseOwner(net);
         }
 
         void RemoteDrop(int sender, Net net, Vector2 position, float rotation, Vector2 velocity)
         {
-            if (net.Banked || net.Item == null || net.RemoteHolder != sender) return;
-            net.RemoteHolder = -1;
-            net.Owner = sender;
+            if (net.Banked || net.Item == null || !net.Carriers.ContainsKey(sender)) return;
+            bool wasOwner = net.Owner == sender;
+            RemoveCarrier(net, sender);
+            if (!wasOwner) return;
+            net.Target = position;
+            net.TargetRotation = rotation;
             Follow(net, position, rotation);
-            Rigidbody2D body = net.Item.Body;
-            body.simulated = true;
-            body.linearVelocity = velocity;
+            net.Item.Body.linearVelocity = velocity;
+            net.LastRemoteAt = Time.unscaledTime;
         }
 
         void RemoteDeposit(int id, int value)
@@ -662,8 +735,7 @@ namespace HaulBots.Networking
             Net net = items[id];
             if (net.Banked || net.Item == null) return;
             net.Banked = true;
-            net.RemoteHolder = -1;
-            net.Item.Body.simulated = true;
+            ClearCarriers(net);
             applyRemoteDeposit?.Invoke(net.Item, net.Item.SalePrice);
         }
 
@@ -672,18 +744,17 @@ namespace HaulBots.Networking
             foreach (string entry in data.Split(';'))
             {
                 string[] f = entry.Split(',');
-                if (f.Length != 4 || !TryNet(f[0], out Net net) || net.Banked || net.HeldHere || net.Item == null ||
+                if (f.Length != 4 || !TryNet(f[0], out Net net) || net.Banked || (net.HeldHere && net.Owner == lobby.LocalId) || net.Item == null ||
                     !TryF(f[1], out float x) || !TryF(f[2], out float y) || !TryF(f[3], out float rot))
                     continue;
                 var position = new Vector2(x, y);
-                if (net.RemoteHolder == sender)
+                if (net.Carriers.Count > 0 && net.Owner == sender)
                 {
                     net.Target = position;
                     net.TargetRotation = rot;
                 }
-                else if (net.RemoteHolder < 0 && net.Item.Body.simulated)
+                else if (net.Carriers.Count == 0 && net.Item.Body.simulated)
                 {
-                    net.Owner = sender;
                     if (Vector2.Distance(net.Item.Body.position, position) > MovedEnough ||
                         Mathf.Abs(Mathf.DeltaAngle(net.Item.Body.rotation, rot)) > 2f)
                         Follow(net, position, rot);
@@ -699,8 +770,7 @@ namespace HaulBots.Networking
             {
                 // The room is gone (e.g. the captain left): finish the shift alone. Items a teammate was
                 // carrying drop where they were, and with this component gone the monsters run local AI again.
-                foreach (Net net in items)
-                    if (net.Item != null && net.RemoteHolder >= 0) { net.RemoteHolder = -1; net.Item.Body.simulated = true; }
+                foreach (Net net in items) ClearCarriers(net);
                 Destroy(gameObject);
                 return;
             }
@@ -710,17 +780,22 @@ namespace HaulBots.Networking
             foreach (Net net in items)
             {
                 if (net.Item == null || net.Banked) continue;
-                if (net.RemoteHolder >= 0)
+                if (net.Carriers.Count == 0) continue;
+                // Dropped fires only on the last release. Detect a local release while a proxy remains.
+                if (net.HeldHere && net.Item.HolderCount == net.Carriers.Count) OnLocalDrop(net);
+                int left = -1;
+                foreach (var carrier in net.Carriers)
                 {
-                    if (!lobby.Players.Exists(p => p.Id == net.RemoteHolder))
-                    {
-                        // The carrier left the room: the item drops where it was last seen.
-                        net.RemoteHolder = -1;
-                        net.Owner = -1;
-                        net.Item.Body.simulated = true;
-                        continue;
-                    }
+                    if (!lobby.Players.Exists(p => p.Id == carrier.Key)) left = carrier.Key;
+                    else if (lobby.Crew.TryGetValue(carrier.Key, out CrewStatus status))
+                        carrier.Value.position = status.Position;
+                }
+                if (left >= 0) RemoveCarrier(net, left);
+                if (net.Owner >= 0 && net.Owner != lobby.LocalId)
+                {
                     Rigidbody2D body = net.Item.Body;
+                    body.linearVelocity = Vector2.zero;
+                    body.angularVelocity = 0f;
                     Place(net.Item, Vector2.Lerp(body.position, net.Target, blend),
                         Mathf.LerpAngle(body.rotation, net.TargetRotation, blend));
                 }
@@ -732,7 +807,7 @@ namespace HaulBots.Networking
             for (int i = 0; i < items.Count; i++)
             {
                 Net net = items[i];
-                if (net.Item == null || net.Banked || !net.Item.isActiveAndEnabled || net.RemoteHolder >= 0)
+                if (net.Item == null || net.Banked || !net.Item.isActiveAndEnabled || (net.Owner >= 0 && net.Owner != lobby.LocalId))
                     continue;
                 // Another phone is moving this item right now: follow it instead of reporting it back.
                 if (!net.HeldHere && Time.unscaledTime - net.LastRemoteAt < FollowQuiet)
@@ -780,5 +855,17 @@ namespace HaulBots.Networking
             float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
 
         static string N(float value) => value.ToString("F2", CultureInfo.InvariantCulture);
+    }
+
+    // Temporary bridge for PlayerModule versions without SetNetworkMovement.
+    // C# prefers the instance method as soon as PlayerController provides it.
+    internal static class StandInMovement
+    {
+        static readonly Action<PlayerController, Vector2> SetDirection =
+            (Action<PlayerController, Vector2>)Delegate.CreateDelegate(typeof(Action<PlayerController, Vector2>),
+                typeof(PlayerController).GetProperty(nameof(PlayerController.ActualMovementDirection)).GetSetMethod(true));
+
+        internal static void SetNetworkMovement(this PlayerController controller, Vector2 direction)
+            => SetDirection(controller, direction);
     }
 }
