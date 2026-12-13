@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 // Places the touch controls inside the safe area. The facility room is drawn as a square in the
 // middle of the HUD view, so on wide screens there is free space left and right of it: the joystick
-// goes into the left space and the grab and rotate buttons are stacked into the right one.
+// goes into the left space and grab/drop (plus Fire, and the rotate buttons if enabled) into the right one.
 // The controls never get smaller than a physical size that is comfortable for a thumb, and they
 // stay below the HUD cards: if there is not enough room under a card the buttons form one row.
 [RequireComponent(typeof(RectTransform))]
@@ -15,6 +15,8 @@ public sealed class MobileControlsLayout : MonoBehaviour
     [SerializeField] private RectTransform grabButton;
     [SerializeField] private RectTransform rotateLeftButton;
     [SerializeField] private RectTransform rotateRightButton;
+    [Tooltip("The game does not need item rotation on phones, so the two rotate buttons are hidden by default.")]
+    [SerializeField] private bool showRotateButtons;
 
     [Tooltip("Keep the controls beside the square room that the facility HUD shows in its view area.")]
     [SerializeField] private bool avoidFacilityHudView = true;
@@ -51,6 +53,7 @@ public sealed class MobileControlsLayout : MonoBehaviour
     private readonly List<Rect> lastHudPanels = new List<Rect>();
     private readonly Vector3[] corners = new Vector3[4];
     private RectTransform fireButton;
+    private float joystickCenterY;
 
     private void Awake()
     {
@@ -101,6 +104,8 @@ public sealed class MobileControlsLayout : MonoBehaviour
             rightColumn = Mathf.Max(0f, safe.xMax - roomCenter - roomHalf) / scaleFactor;
         }
 
+        rotateLeftButton.gameObject.SetActive(showRotateButtons);
+        rotateRightButton.gameObject.SetActive(showRotateButtons);
         float areaWidth = area.rect.width;
         float sideWidth = areaWidth / 3f * scaleFactor;
         float leftHeight = FreeHeight(safe.xMin, safe.xMin + sideWidth, safe, scaleFactor);
@@ -109,7 +114,9 @@ public sealed class MobileControlsLayout : MonoBehaviour
         float physicalScale = Screen.dpi > 0f && smallestButton > 0f
             ? minimumButtonMillimeters / 25.4f * Screen.dpi / scaleFactor / smallestButton
             : 0f;
-        float clusterWidth = Mathf.Max(2f * rotateLeftButton.rect.width + buttonGap, grabButton.rect.width);
+        float clusterWidth = showRotateButtons
+            ? Mathf.Max(2f * rotateLeftButton.rect.width + buttonGap, grabButton.rect.width)
+            : grabButton.rect.width;
         float heightScale = minimumHeightShare * area.rect.height / Mathf.Max(1f, clusterWidth);
         physicalScale = Mathf.Max(physicalScale, heightScale);
         PlaceJoystick(leftColumn, areaWidth, physicalScale, leftHeight);
@@ -125,28 +132,38 @@ public sealed class MobileControlsLayout : MonoBehaviour
         float half = size * scale * 0.5f;
         float x = edgePadding + half;
         joystick.localScale = Vector3.one * scale;
-        Place(joystick, 0f, x, edgePadding + half);
+        joystickCenterY = edgePadding + half;
+        Place(joystick, 0f, x, joystickCenterY);
     }
 
     private void PlaceButtons(float column, float areaWidth, float physicalScale, float freeHeight)
     {
         Vector2 rotate = rotateLeftButton.rect.size;
         Vector2 grab = grabButton.rect.size;
-        float clusterWidth = Mathf.Max(2f * rotate.x + buttonGap, grab.x);
+        float clusterWidth = showRotateButtons ? Mathf.Max(2f * rotate.x + buttonGap, grab.x) : grab.x;
         float scale = Limit(Mathf.Max(FitScale(clusterWidth, column, areaWidth), physicalScale), clusterWidth, areaWidth);
 
+        float rotateRow = showRotateButtons ? rotate.y + buttonGap : 0f;
         float fireHeight = fireButton != null ? grab.y + buttonGap : 0f;
-        if ((rotate.y + buttonGap + grab.y + fireHeight) * scale > freeHeight)
+        if ((rotateRow + grab.y + fireHeight) * scale > freeHeight)
         {
             PlaceButtonRow(column, areaWidth, physicalScale, freeHeight, rotate, grab);
             return;
         }
 
+        // The group sits in the middle of the strip beside the room, not pressed against the screen edge,
+        // and grab/drop is level with the joystick when there is room for that under the HUD card.
+        float halfWidth = clusterWidth * scale * 0.5f;
+        float center = Mathf.Max(edgePadding + halfWidth, column * 0.5f);
+        float needed = (rotateRow + grab.y + fireHeight) * scale;
+        float bottom = edgePadding;
+        if (!showRotateButtons)
+            bottom = Mathf.Clamp(joystickCenterY - grab.y * scale * 0.5f, edgePadding, edgePadding + freeHeight - needed);
+
         // Rotate left and right sit side by side at the bottom, grab/drop is centred above them.
-        float center = edgePadding + clusterWidth * scale * 0.5f;
         float sideOffset = (rotate.x + buttonGap) * 0.5f * scale;
-        float rotateY = edgePadding + rotate.y * 0.5f * scale;
-        float grabY = edgePadding + (rotate.y + buttonGap + grab.y * 0.5f) * scale;
+        float rotateY = bottom + rotate.y * 0.5f * scale;
+        float grabY = bottom + (rotateRow + grab.y * 0.5f) * scale;
 
         foreach (RectTransform button in new[] { rotateLeftButton, rotateRightButton, grabButton })
             button.localScale = Vector3.one * scale;
@@ -172,9 +189,10 @@ public sealed class MobileControlsLayout : MonoBehaviour
     private void PlaceButtonRow(float column, float areaWidth, float physicalScale, float freeHeight,
         Vector2 rotate, Vector2 grab)
     {
-        float rowHeight = Mathf.Max(rotate.y, grab.y);
+        float rowHeight = showRotateButtons ? Mathf.Max(rotate.y, grab.y) : grab.y;
+        float rotateWidth = showRotateButtons ? 2f * rotate.x + 2f * buttonGap : 0f;
         float fireWidth = fireButton != null ? FireWidth(rowHeight) + buttonGap : 0f;
-        float rowWidth = 2f * rotate.x + grab.x + 2f * buttonGap + fireWidth;
+        float rowWidth = grab.x + rotateWidth + fireWidth;
         float scale = Limit(Mathf.Max(FitScale(rowWidth, column, areaWidth), physicalScale), rowWidth, areaWidth);
         scale = FitHeight(scale, rowHeight, freeHeight);
         float y = edgePadding + rowHeight * 0.5f * scale;
@@ -184,7 +202,7 @@ public sealed class MobileControlsLayout : MonoBehaviour
         Place(grabButton, 1f, -(edgePadding + grab.x * 0.5f * scale), y);
         Place(rotateRightButton, 1f, -(edgePadding + (grab.x + buttonGap + rotate.x * 0.5f) * scale), y);
         Place(rotateLeftButton, 1f, -(edgePadding + (grab.x + 2f * buttonGap + rotate.x * 1.5f) * scale), y);
-        PlaceFire(scale, rowHeight, -(edgePadding + (grab.x + 3f * buttonGap + 2f * rotate.x +
+        PlaceFire(scale, rowHeight, -(edgePadding + (grab.x + rotateWidth + buttonGap +
             FireWidth(rowHeight) * 0.5f) * scale), y);
     }
 
