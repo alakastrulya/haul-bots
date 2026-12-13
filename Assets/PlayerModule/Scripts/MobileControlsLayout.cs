@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HaulBots.Gameplay;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // Places the touch controls inside the safe area. The facility room is drawn as a square in the
 // middle of the HUD view, so on wide screens there is free space left and right of it: the joystick
@@ -35,6 +36,8 @@ public sealed class MobileControlsLayout : MonoBehaviour
     [SerializeField, Range(1f, 2f)] private float joystickSizeMultiplier = 1.35f;
     [Tooltip("Root canvas whose visible panels (the HUD cards) the controls must stay below.")]
     [SerializeField] private string hudCanvasName = "Facility HUD Canvas";
+    [Tooltip("HUD button that is moved next to grab/drop on touch screens, so the right thumb can fire.")]
+    [SerializeField] private string fireButtonName = "Blaster fire";
 
     private RectTransform area;
     private Canvas canvas;
@@ -47,6 +50,7 @@ public sealed class MobileControlsLayout : MonoBehaviour
     private readonly List<Rect> hudPanels = new List<Rect>();
     private readonly List<Rect> lastHudPanels = new List<Rect>();
     private readonly Vector3[] corners = new Vector3[4];
+    private RectTransform fireButton;
 
     private void Awake()
     {
@@ -131,7 +135,8 @@ public sealed class MobileControlsLayout : MonoBehaviour
         float clusterWidth = Mathf.Max(2f * rotate.x + buttonGap, grab.x);
         float scale = Limit(Mathf.Max(FitScale(clusterWidth, column, areaWidth), physicalScale), clusterWidth, areaWidth);
 
-        if ((rotate.y + buttonGap + grab.y) * scale > freeHeight)
+        float fireHeight = fireButton != null ? grab.y + buttonGap : 0f;
+        if ((rotate.y + buttonGap + grab.y + fireHeight) * scale > freeHeight)
         {
             PlaceButtonRow(column, areaWidth, physicalScale, freeHeight, rotate, grab);
             return;
@@ -148,14 +153,28 @@ public sealed class MobileControlsLayout : MonoBehaviour
         Place(rotateLeftButton, 1f, -(center + sideOffset), rotateY);
         Place(rotateRightButton, 1f, -(center - sideOffset), rotateY);
         Place(grabButton, 1f, -center, grabY);
+        // Fire sits above grab/drop, as tall as it.
+        PlaceFire(scale, grab.y, -center, grabY + (grab.y + buttonGap) * scale);
+    }
+
+    private float FireWidth(float height) =>
+        fireButton == null ? 0f : fireButton.rect.width * height / Mathf.Max(1f, fireButton.rect.height);
+
+    private void PlaceFire(float scale, float height, float x, float y)
+    {
+        if (fireButton == null)
+            return;
+        fireButton.localScale = Vector3.one * (scale * height / Mathf.Max(1f, fireButton.rect.height));
+        Place(fireButton, 1f, x, y);
     }
 
     // Not enough height under the HUD card: grab/drop in the corner, the rotate buttons to its left.
     private void PlaceButtonRow(float column, float areaWidth, float physicalScale, float freeHeight,
         Vector2 rotate, Vector2 grab)
     {
-        float rowWidth = 2f * rotate.x + grab.x + 2f * buttonGap;
         float rowHeight = Mathf.Max(rotate.y, grab.y);
+        float fireWidth = fireButton != null ? FireWidth(rowHeight) + buttonGap : 0f;
+        float rowWidth = 2f * rotate.x + grab.x + 2f * buttonGap + fireWidth;
         float scale = Limit(Mathf.Max(FitScale(rowWidth, column, areaWidth), physicalScale), rowWidth, areaWidth);
         scale = FitHeight(scale, rowHeight, freeHeight);
         float y = edgePadding + rowHeight * 0.5f * scale;
@@ -165,6 +184,8 @@ public sealed class MobileControlsLayout : MonoBehaviour
         Place(grabButton, 1f, -(edgePadding + grab.x * 0.5f * scale), y);
         Place(rotateRightButton, 1f, -(edgePadding + (grab.x + buttonGap + rotate.x * 0.5f) * scale), y);
         Place(rotateLeftButton, 1f, -(edgePadding + (grab.x + 2f * buttonGap + rotate.x * 1.5f) * scale), y);
+        PlaceFire(scale, rowHeight, -(edgePadding + (grab.x + 3f * buttonGap + 2f * rotate.x +
+            FireWidth(rowHeight) * 0.5f) * scale), y);
     }
 
     private float FitHeight(float scale, float height, float freeHeight) =>
@@ -192,6 +213,8 @@ public sealed class MobileControlsLayout : MonoBehaviour
         }
         if (hudCanvas == null)
             return;
+        if (fireButton == null)
+            AdoptFireButton();
 
         float screenArea = (float)Screen.width * Screen.height;
         foreach (Transform child in hudCanvas.transform)
@@ -204,6 +227,24 @@ public sealed class MobileControlsLayout : MonoBehaviour
             // Full-screen overlays (pause, results) are modal and hide the controls anyway.
             if (rect.width * rect.height < screenArea * 0.4f)
                 hudPanels.Add(rect);
+        }
+    }
+
+    // Touch screens only. The HUD still shows, hides and labels the button; it is only placed here.
+    // Until the HUD gives the button this name, nothing is found and the button stays on its card.
+    private void AdoptFireButton()
+    {
+        if (string.IsNullOrEmpty(fireButtonName) || (Touchscreen.current == null && !Application.isMobilePlatform))
+            return;
+        foreach (RectTransform child in hudCanvas.GetComponentsInChildren<RectTransform>(true))
+        {
+            if (child.name != fireButtonName)
+                continue;
+            fireButton = child;
+            fireButton.SetParent(area, false);
+            fireButton.pivot = new Vector2(0.5f, 0.5f);
+            lastScaleFactor = 0f;   // lay out again with the new button
+            return;
         }
     }
 
