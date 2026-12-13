@@ -827,6 +827,9 @@ MonoBehaviour:
   joystickSizeMultiplier: 1.35
   hudCanvasName: Facility HUD Canvas
   fireButtonName: Blaster fire
+  fireIcon: {fileID: 21300000, guid: 64c9574d2de54f159038e9663582088d, type: 3}
+  fireGap: 24
+  grabAlonePosition: 0.48
   showRotateButtons: 0
 --- !u!1 &8388853997703626181
 GameObject:
