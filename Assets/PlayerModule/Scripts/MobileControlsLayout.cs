@@ -1,10 +1,12 @@
+using System.Collections.Generic;
 using HaulBots.Gameplay;
 using UnityEngine;
 
 // Places the touch controls inside the safe area. The facility room is drawn as a square in the
 // middle of the HUD view, so on wide screens there is free space left and right of it: the joystick
 // goes into the left space and the grab and rotate buttons are stacked into the right one.
-// The controls never get smaller than a physical size that is comfortable for a thumb.
+// The controls never get smaller than a physical size that is comfortable for a thumb, and they
+// stay below the HUD cards: if there is not enough room under a card the buttons form one row.
 [RequireComponent(typeof(RectTransform))]
 public sealed class MobileControlsLayout : MonoBehaviour
 {
@@ -31,6 +33,8 @@ public sealed class MobileControlsLayout : MonoBehaviour
     [SerializeField, Range(0f, 0.4f)] private float minimumHeightShare = 0.22f;
     [Tooltip("How much bigger the joystick is than the buttons' scale; a thumb needs more room to steer.")]
     [SerializeField, Range(1f, 2f)] private float joystickSizeMultiplier = 1.35f;
+    [Tooltip("Root canvas whose visible panels (the HUD cards) the controls must stay below.")]
+    [SerializeField] private string hudCanvasName = "Facility HUD Canvas";
 
     private RectTransform area;
     private Canvas canvas;
@@ -38,6 +42,11 @@ public sealed class MobileControlsLayout : MonoBehaviour
     private Rect lastSafeArea;
     private float lastScaleFactor;
     private Vector2 lastAreaSize;
+    private Canvas hudCanvas;
+    private float nextHudSearch;
+    private readonly List<Rect> hudPanels = new List<Rect>();
+    private readonly List<Rect> lastHudPanels = new List<Rect>();
+    private readonly Vector3[] corners = new Vector3[4];
 
     private void Awake()
     {
@@ -55,9 +64,13 @@ public sealed class MobileControlsLayout : MonoBehaviour
         float scaleFactor = canvas != null ? canvas.rootCanvas.scaleFactor : 1f;
         var screen = new Vector2Int(Screen.width, Screen.height);
         Vector2 areaSize = area.rect.size;
+        CollectHudPanels();
         if (screen == lastScreen && Screen.safeArea == lastSafeArea && areaSize == lastAreaSize
-            && Mathf.Approximately(scaleFactor, lastScaleFactor))
+            && Mathf.Approximately(scaleFactor, lastScaleFactor) && SameHudPanels())
             return;
+
+        lastHudPanels.Clear();
+        lastHudPanels.AddRange(hudPanels);
 
         lastScreen = screen;
         lastSafeArea = Screen.safeArea;
@@ -85,6 +98,9 @@ public sealed class MobileControlsLayout : MonoBehaviour
         }
 
         float areaWidth = area.rect.width;
+        float sideWidth = areaWidth / 3f * scaleFactor;
+        float leftHeight = FreeHeight(safe.xMin, safe.xMin + sideWidth, safe, scaleFactor);
+        float rightHeight = FreeHeight(safe.xMax - sideWidth, safe.xMax, safe, scaleFactor);
         float smallestButton = Mathf.Min(rotateLeftButton.rect.width, rotateLeftButton.rect.height);
         float physicalScale = Screen.dpi > 0f && smallestButton > 0f
             ? minimumButtonMillimeters / 25.4f * Screen.dpi / scaleFactor / smallestButton
@@ -92,27 +108,34 @@ public sealed class MobileControlsLayout : MonoBehaviour
         float clusterWidth = Mathf.Max(2f * rotateLeftButton.rect.width + buttonGap, grabButton.rect.width);
         float heightScale = minimumHeightShare * area.rect.height / Mathf.Max(1f, clusterWidth);
         physicalScale = Mathf.Max(physicalScale, heightScale);
-        PlaceJoystick(leftColumn, areaWidth, physicalScale);
-        PlaceButtons(rightColumn, areaWidth, physicalScale);
+        PlaceJoystick(leftColumn, areaWidth, physicalScale, leftHeight);
+        PlaceButtons(rightColumn, areaWidth, physicalScale, rightHeight);
     }
 
-    private void PlaceJoystick(float column, float areaWidth, float physicalScale)
+    private void PlaceJoystick(float column, float areaWidth, float physicalScale, float freeHeight)
     {
         float size = Mathf.Max(joystick.rect.width, joystick.rect.height);
         float scale = Limit(Mathf.Max(FitScale(size, column, areaWidth), physicalScale) * joystickSizeMultiplier,
             size, areaWidth);
+        scale = FitHeight(scale, size, freeHeight);
         float half = size * scale * 0.5f;
         float x = edgePadding + half;
         joystick.localScale = Vector3.one * scale;
         Place(joystick, 0f, x, edgePadding + half);
     }
 
-    private void PlaceButtons(float column, float areaWidth, float physicalScale)
+    private void PlaceButtons(float column, float areaWidth, float physicalScale, float freeHeight)
     {
         Vector2 rotate = rotateLeftButton.rect.size;
         Vector2 grab = grabButton.rect.size;
         float clusterWidth = Mathf.Max(2f * rotate.x + buttonGap, grab.x);
         float scale = Limit(Mathf.Max(FitScale(clusterWidth, column, areaWidth), physicalScale), clusterWidth, areaWidth);
+
+        if ((rotate.y + buttonGap + grab.y) * scale > freeHeight)
+        {
+            PlaceButtonRow(column, areaWidth, physicalScale, freeHeight, rotate, grab);
+            return;
+        }
 
         // Rotate left and right sit side by side at the bottom, grab/drop is centred above them.
         float center = edgePadding + clusterWidth * scale * 0.5f;
@@ -125,6 +148,73 @@ public sealed class MobileControlsLayout : MonoBehaviour
         Place(rotateLeftButton, 1f, -(center + sideOffset), rotateY);
         Place(rotateRightButton, 1f, -(center - sideOffset), rotateY);
         Place(grabButton, 1f, -center, grabY);
+    }
+
+    // Not enough height under the HUD card: grab/drop in the corner, the rotate buttons to its left.
+    private void PlaceButtonRow(float column, float areaWidth, float physicalScale, float freeHeight,
+        Vector2 rotate, Vector2 grab)
+    {
+        float rowWidth = 2f * rotate.x + grab.x + 2f * buttonGap;
+        float rowHeight = Mathf.Max(rotate.y, grab.y);
+        float scale = Limit(Mathf.Max(FitScale(rowWidth, column, areaWidth), physicalScale), rowWidth, areaWidth);
+        scale = FitHeight(scale, rowHeight, freeHeight);
+        float y = edgePadding + rowHeight * 0.5f * scale;
+
+        foreach (RectTransform button in new[] { rotateLeftButton, rotateRightButton, grabButton })
+            button.localScale = Vector3.one * scale;
+        Place(grabButton, 1f, -(edgePadding + grab.x * 0.5f * scale), y);
+        Place(rotateRightButton, 1f, -(edgePadding + (grab.x + buttonGap + rotate.x * 0.5f) * scale), y);
+        Place(rotateLeftButton, 1f, -(edgePadding + (grab.x + 2f * buttonGap + rotate.x * 1.5f) * scale), y);
+    }
+
+    private float FitHeight(float scale, float height, float freeHeight) =>
+        Mathf.Min(scale, Mathf.Max(minimumScale, freeHeight / Mathf.Max(1f, height)));
+
+    // Height in canvas units between the bottom padding and the lowest HUD card above this strip.
+    private float FreeHeight(float xMin, float xMax, Rect safe, float scaleFactor)
+    {
+        float ceiling = safe.yMax;
+        foreach (Rect panel in hudPanels)
+            if (panel.xMax > xMin && panel.xMin < xMax && panel.yMin > safe.yMin)
+                ceiling = Mathf.Min(ceiling, panel.yMin);
+        return (ceiling - safe.yMin) / scaleFactor - edgePadding - columnPadding;
+    }
+
+    private void CollectHudPanels()
+    {
+        hudPanels.Clear();
+        if (hudCanvas == null && !string.IsNullOrEmpty(hudCanvasName) && Time.unscaledTime >= nextHudSearch)
+        {
+            nextHudSearch = Time.unscaledTime + 0.5f;
+            foreach (Canvas candidate in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                if (candidate.isRootCanvas && candidate.name == hudCanvasName)
+                    hudCanvas = candidate;
+        }
+        if (hudCanvas == null)
+            return;
+
+        float screenArea = (float)Screen.width * Screen.height;
+        foreach (Transform child in hudCanvas.transform)
+        {
+            if (!child.gameObject.activeInHierarchy || !(child is RectTransform panel))
+                continue;
+            // On a screen-space overlay canvas the world corners are screen pixels.
+            panel.GetWorldCorners(corners);
+            Rect rect = Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+            // Full-screen overlays (pause, results) are modal and hide the controls anyway.
+            if (rect.width * rect.height < screenArea * 0.4f)
+                hudPanels.Add(rect);
+        }
+    }
+
+    private bool SameHudPanels()
+    {
+        if (hudPanels.Count != lastHudPanels.Count)
+            return false;
+        for (int i = 0; i < hudPanels.Count; i++)
+            if (hudPanels[i] != lastHudPanels[i])
+                return false;
+        return true;
     }
 
     private bool HasColumn(float width, float column) =>
