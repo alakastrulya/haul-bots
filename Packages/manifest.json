@@ -1,5 +1,13 @@
 {
+  "scopedRegistries": [
+    {
+      "name": "OpenUPM",
+      "url": "https://package.openupm.com",
+      "scopes": ["com.google.ads.mobile", "com.google.external-dependency-manager"]
+    }
+  ],
   "dependencies": {
+    "com.google.ads.mobile": "11.5.0",
     "com.unity.2d.animation": "16.0.1",
     "com.unity.2d.aseprite": "6.0.0",
     "com.unity.2d.psdimporter": "15.0.1",

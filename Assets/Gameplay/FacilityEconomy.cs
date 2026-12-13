@@ -103,6 +103,19 @@ namespace HaulBots.Gameplay
                 Banked += value;
         }
 
+        public bool BonusPaid { get; private set; }
+        public long Payout => BonusPaid ? 2L * Banked : Banked;
+
+        // One economy instance per floor. Banked and records measure actual loot.
+        internal bool TryPayAdBonus()
+        {
+            if (Online || !Extracted || BonusPaid || Banked <= 0) return false;
+            BonusPaid = true;
+            save.credits = (int)Math.Min(int.MaxValue, (long)save.credits + Banked);
+            Persist();
+            return true;
+        }
+
         public bool Extract()
         {
             if (!QuotaMet || Extracted)
