@@ -88,7 +88,8 @@ namespace HaulBots.Editor
                 {
                     if (icon.maxLayerCount >= 2 && icon.minLayerCount <= 2)
                     {
-                        icon.SetTextures(foreground, background);
+                        // Android adaptive layers are ordered back to front.
+                        icon.SetTextures(background, foreground);
                         adaptive++;
                     }
                     else if (icon.maxLayerCount == 1)
