@@ -58,7 +58,7 @@ namespace HaulBots.Gameplay
         {
             Save previous = ReadSave();
             save = previous.lost && !retryFloor
-                ? new Save { bestFloor = previous.bestFloor, bestMoney = previous.bestMoney }
+                ? FreshCampaign(previous)
                 : previous;
             save.lost = false;
             BoostAvailable = BoostPacked;
@@ -134,6 +134,11 @@ namespace HaulBots.Gameplay
             return true;
         }
 
+        internal static void ResetSoloCampaign() => WriteSoloSave(FreshCampaign(ReadSoloSave()));
+
+        private static Save FreshCampaign(Save previous) =>
+            new Save { bestFloor = previous.bestFloor, bestMoney = previous.bestMoney };
+
         private static Save ReadSave()
         {
             if (Online)
@@ -146,6 +151,11 @@ namespace HaulBots.Gameplay
                 }
                 return onlineSave;
             }
+            return ReadSoloSave();
+        }
+
+        private static Save ReadSoloSave()
+        {
             try
             {
                 return JsonUtility.FromJson<Save>(PlayerPrefs.GetString(SaveKey, "{}")) ?? new Save();
@@ -229,7 +239,12 @@ namespace HaulBots.Gameplay
                 onlineSave = save;
                 return;
             }
-            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(save));
+            WriteSoloSave(save);
+        }
+
+        private static void WriteSoloSave(Save soloSave)
+        {
+            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(soloSave));
             PlayerPrefs.Save();
         }
     }
