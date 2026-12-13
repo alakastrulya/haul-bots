@@ -856,16 +856,4 @@ namespace HaulBots.Networking
 
         static string N(float value) => value.ToString("F2", CultureInfo.InvariantCulture);
     }
-
-    // Temporary bridge for PlayerModule versions without SetNetworkMovement.
-    // C# prefers the instance method as soon as PlayerController provides it.
-    internal static class StandInMovement
-    {
-        static readonly Action<PlayerController, Vector2> SetDirection =
-            (Action<PlayerController, Vector2>)Delegate.CreateDelegate(typeof(Action<PlayerController, Vector2>),
-                typeof(PlayerController).GetProperty(nameof(PlayerController.ActualMovementDirection)).GetSetMethod(true));
-
-        internal static void SetNetworkMovement(this PlayerController controller, Vector2 direction)
-            => SetDirection(controller, direction);
-    }
 }
