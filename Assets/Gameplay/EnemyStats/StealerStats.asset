@@ -16,12 +16,12 @@ MonoBehaviour:
   hitboxRadius: 0.36
   navigationRadius: 0.34
   patrolSpeed: 1.35
-  chaseSpeed: 4.7
+  chaseSpeed: 3.1
   sightRange: 7
   pursuitMemorySeconds: 3
   attackRange: 1
   recoverySeconds: 2
-  escapeSpeed: 4.5
+  escapeSpeed: 3.2
   escapeSeconds: 8
   missingLootRecoverySeconds: 1
   dropNoiseRadius: 5

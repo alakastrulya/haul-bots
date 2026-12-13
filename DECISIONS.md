@@ -285,6 +285,10 @@ I used Codex to help implement and test my enemy designs and the procedural faci
 - Fixed bugs with co-op rooms, before that players go in parallel shift, everything was parallel for them
 - All stuffs now is common
 
+### 12. Change stats
+- Stealer is too fast, that's really hard to bring something from his, made slower
+- Old man couldnt land any damage, when u are fast, changed cooldown and bullet speed
+
 ## Abissaliyeva Aruzhan — UI/HUD, shop and economy
 Team notes for review. Codex helped implement the initial HUD, economy, and shop on the gameplay branch. The scoped commit restores that work with its original author attribution.
 
